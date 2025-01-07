@@ -1,0 +1,193 @@
+export default {
+  darkMode: ["class"],
+  content: [
+    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+  ],
+  safelist: [
+    // 기본 테마 색상
+    'bg-border', 'text-border', 'border-border',
+    'bg-input', 'text-input', 'border-input',
+    'bg-ring', 'text-ring', 'border-ring',
+    'bg-background', 'text-background',
+    'bg-foreground', 'text-foreground',
+
+    // Primary 색상
+    'bg-primary', 'text-primary', 'border-primary',
+    'bg-primary-foreground', 'text-primary-foreground',
+
+    // Secondary 색상
+    'bg-secondary', 'text-secondary', 'border-secondary',
+    'bg-secondary-foreground', 'text-secondary-foreground',
+
+    // Destructive 색상
+    'bg-destructive', 'text-destructive', 'border-destructive',
+    'bg-destructive-foreground', 'text-destructive-foreground',
+
+    // Muted 색상
+    'bg-muted', 'text-muted', 'border-muted',
+    'bg-muted-foreground', 'text-muted-foreground',
+
+    // Accent 색상
+    'bg-accent', 'text-accent', 'border-accent',
+    'bg-accent-foreground', 'text-accent-foreground',
+
+    // Popover 색상
+    'bg-popover', 'text-popover', 'border-popover',
+    'bg-popover-foreground', 'text-popover-foreground',
+
+    // Card 색상
+    'bg-card', 'text-card', 'border-card',
+    'bg-card-foreground', 'text-card-foreground',
+
+    // Chart 색상
+    ...[1, 2, 3, 4, 5].map(n => `bg-chart-${n}`),
+    ...[1, 2, 3, 4, 5].map(n => `text-chart-${n}`),
+
+    // Neutral 색상
+    ...[50, 100, 200, 300, 400, 500, 600, 700].map(n => [
+      `bg-neutral-${n}`,
+      `text-neutral-${n}`,
+      `border-neutral-${n}`
+    ]).flat(),
+
+    // Brand 색상
+    ...[50, 100, 200, 300, 400, 500, 600, 700].map(n => [
+      `bg-brand-${n}`,
+      `text-brand-${n}`,
+      `border-brand-${n}`
+    ]).flat(),
+
+    // Success 색상
+    ...[50, 100, 200, 300, 400, 500, 600, 700].map(n => [
+      `bg-success-${n}`,
+      `text-success-${n}`,
+      `border-success-${n}`
+    ]).flat(),
+
+    // Danger 색상
+    ...[50, 100, 200, 300, 400, 500, 600, 700].map(n => [
+      `bg-danger-${n}`,
+      `text-danger-${n}`,
+      `border-danger-${n}`
+    ]).flat(),
+
+    // Border Radius
+    'rounded-lg', 'rounded-md', 'rounded-sm',
+
+    // 자주 사용되는 상태 클래스
+    'hover:bg-primary',
+    'hover:bg-secondary',
+    'hover:bg-destructive',
+    'hover:bg-muted',
+    'hover:bg-accent',
+    'active:bg-primary',
+    'active:bg-secondary',
+    'focus:ring-2',
+    'focus:ring-offset-2',
+    'disabled:opacity-50',
+    'disabled:pointer-events-none',
+
+    // Dark mode 관련
+    'dark:bg-background',
+    'dark:text-foreground',
+    'dark:border-border',
+
+    // Animation 관련 (tailwindcss-animate 플러그인)
+    'animate-in',
+    'fade-in',
+    'zoom-in',
+    'slide-in'
+  ],
+  theme: {
+    extend: {
+      colors: {
+        border: 'hsl(var(--border))',
+        input: 'hsl(var(--input))',
+        ring: 'hsl(var(--ring))',
+        background: 'hsl(var(--background))',
+        foreground: 'hsl(var(--foreground))',
+        primary: {
+          DEFAULT: 'hsl(var(--primary))',
+          foreground: 'hsl(var(--primary-foreground))'
+        },
+        secondary: {
+          DEFAULT: 'hsl(var(--secondary))',
+          foreground: 'hsl(var(--secondary-foreground))'
+        },
+        destructive: {
+          DEFAULT: 'hsl(var(--destructive))',
+          foreground: 'hsl(var(--destructive-foreground))'
+        },
+        muted: {
+          DEFAULT: 'hsl(var(--muted))',
+          foreground: 'hsl(var(--muted-foreground))'
+        },
+        accent: {
+          DEFAULT: 'hsl(var(--accent))',
+          foreground: 'hsl(var(--accent-foreground))'
+        },
+        popover: {
+          DEFAULT: 'hsl(var(--popover))',
+          foreground: 'hsl(var(--popover-foreground))'
+        },
+        card: {
+          DEFAULT: 'hsl(var(--card))',
+          foreground: 'hsl(var(--card-foreground))'
+        },
+        chart: {
+          '1': 'hsl(var(--chart-1))',
+          '2': 'hsl(var(--chart-2))',
+          '3': 'hsl(var(--chart-3))',
+          '4': 'hsl(var(--chart-4))',
+          '5': 'hsl(var(--chart-5))'
+        },
+        neutral: {
+          50: '#F4F4F4',
+          100: '#E7E7E7',
+          200: '#BBBBBB',
+          300: '#7A7A7A',
+          400: '#6E6E6E',
+          500: '#222222',
+          600: '#1F1F1F',
+          700: '#181818',
+        },
+        brand: {
+          50: '#F8F8FF',
+          100: '#ece0d2',
+          200: '#ecc9a2',
+          300: '#eab67b',
+          400: '#f1ac65',
+          500: '#FFA84D',
+          600: '#ff9d39',
+          700: '#F18C23',
+        },
+        success: {
+          50: '#E9F7E7',
+          100: '#BCE6B3',
+          200: '#9DD98F',
+          300: '#6EC85C',
+          400: '#52BD3C',
+          500: '#27AD0B',
+          600: '#239D0A',
+          700: '#1C7B08',
+        },
+        danger: {
+          50: '#FFEAE8',
+          100: '#FFBDB8',
+          200: '#FF9D96',
+          300: '#FF7066',
+          400: '#FF5448',
+          500: '#FF291A',
+          600: '#E82518',
+          700: '#B51D12',
+        },
+      },
+      borderRadius: {
+        lg: 'var(--radius)',
+        md: 'calc(var(--radius) - 2px)',
+        sm: 'calc(var(--radius) - 4px)'
+      }
+    }
+  },
+  plugins: [require("tailwindcss-animate")]
+}
