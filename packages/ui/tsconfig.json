@@ -6,11 +6,13 @@
     "target": "ES2022",
     "outDir": "./dist",
     "declaration": true,
+    "declarationMap": true,  // 추가
+    "sourceMap": true,   // 추가
     "jsx": "react-jsx",
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "strict": true
+    "strict": true,
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", ".storybook/**/*"],
   "exclude": ["node_modules", "dist"]
 }

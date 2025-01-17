@@ -1,3 +1,8 @@
 packages:
-  - "apps/*"
+  - "apps/user/*"
+  - "apps/admin/*"
   - "packages/*"
+
+link-workspace-packages: true
+shared-workspace-lockfile: true
+
