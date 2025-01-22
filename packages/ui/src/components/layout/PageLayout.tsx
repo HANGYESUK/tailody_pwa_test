@@ -6,7 +6,7 @@ import { useLocation } from "react-use";
 interface PageLayoutProps {
   children: React.ReactNode;
   className?: string;
-  excludePaths?: string[];
+  navExcludePaths?: string[];
   forceNavVisible?: boolean;
   showHeader?: boolean;
 }
@@ -14,7 +14,7 @@ interface PageLayoutProps {
 const PageLayout = ({
   children,
   className,
-  excludePaths = [""],
+  navExcludePaths = [""],
   forceNavVisible,
   showHeader = true,
 }: PageLayoutProps) => {
@@ -31,12 +31,14 @@ const PageLayout = ({
     if (!pathname) return;
 
     const pathParts = pathname.split("/").filter(Boolean);
-    const isExcludePath = excludePaths.some((path) => pathname.includes(path));
+    const isExcludePath = navExcludePaths.some((path) =>
+      pathname.includes(path),
+    );
     const shouldShowNav =
       pathname === "/" || (!isExcludePath && pathParts.length <= 1);
 
     setNavVisible(shouldShowNav);
-  }, [pathname, excludePaths, forceNavVisible]);
+  }, [pathname, navExcludePaths, forceNavVisible]);
 
   return (
     <main
@@ -61,7 +63,9 @@ const PageLayout = ({
         className,
       )}
     >
-      {children}
+      <div className="w-full max-w-[500px] px-4 flex flex-col flex-1">
+        {children}
+      </div>
     </main>
   );
 };

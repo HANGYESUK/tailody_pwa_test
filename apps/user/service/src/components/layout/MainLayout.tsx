@@ -14,13 +14,20 @@ import { useHeaderStore } from "@/stores/headerData";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Home } from "lucide-react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 interface MainLayoutProps {
   children: React.ReactNode;
 }
 
-const authPaths = ["/signin", "/signup", "/find-password", "/find-email"];
-const excludePaths = [""];
+const navExcludePaths = [
+  "/login",
+  "/signup",
+  "/signup_complete",
+  "/find-password",
+  "/find-email",
+];
+const headerExcludePaths = ["/login", "/signup_complete"];
 
 const navItems: NavItemsType[] = [
   {
@@ -50,29 +57,50 @@ const navItems: NavItemsType[] = [
   },
 ];
 
+const queryClient = new QueryClient();
+
 const MainLayout = ({ children }: MainLayoutProps) => {
   const pathname = usePathname();
   const [navVisible, setNavVisible] = useState(true);
+  const [headerVisible, setHeaderVisible] = useState(true);
 
   useEffect(() => {
     const pathParts = pathname.split("/").filter(Boolean);
-    const isExcludePath = [...authPaths, ...excludePaths].some((path) =>
+    const isNavExcludePath = [...navExcludePaths].some((path) =>
       pathname.includes(path),
     );
+
+    const isHeaderExcludePath = [...headerExcludePaths].some((path) =>
+      pathname.includes(path),
+    );
+
     const shouldShowNav =
-      pathname === "/" || (!isExcludePath && pathParts.length <= 1);
+      pathname === "/" || (!isNavExcludePath && pathParts.length <= 1);
+
+    const shouldShowHeader =
+      pathname === "/" || (!isHeaderExcludePath && pathParts.length <= 1);
 
     setNavVisible(shouldShowNav);
+    setHeaderVisible(shouldShowHeader);
   }, [pathname]);
 
   const headerProps = useHeaderStore((state) => state.headerData);
 
   return (
-    <DefaultLayout>
-      <Header {...headerProps} />
-      <PageLayout excludePaths={authPaths}>{children}</PageLayout>
-      {navVisible && <BottomNav navItems={navItems} />}
-    </DefaultLayout>
+    <QueryClientProvider client={queryClient}>
+      <DefaultLayout
+        className={`flex-1 flex flex-col ${pathname === "/login" ? "self-center" : "self-stretch"}`}
+      >
+        {headerVisible && <Header {...headerProps} />}
+        <PageLayout
+          navExcludePaths={navExcludePaths}
+          showHeader={headerVisible}
+        >
+          {children}
+        </PageLayout>
+        {navVisible && <BottomNav navItems={navItems} />}
+      </DefaultLayout>
+    </QueryClientProvider>
   );
 };
 
