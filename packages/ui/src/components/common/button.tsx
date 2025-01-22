@@ -21,7 +21,9 @@ const buttonVariants = cva(
           "bg-neutral-50 text-neutral-400 disabled:bg-neutral-50 disabled:text-neutral-200 disabled:cursor-default",
       },
       size: {
-        md: "h-[52px] px-4 py-2",
+        xl: "h-16 px-8 text-lg",
+        lg: "h-14 px-6 text-base",
+        md: "h-12 px-4 py-2",
         sm: "h-11 px-4 py-2",
       },
     },
@@ -40,7 +42,18 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ hasShadow, className, variant, size, asChild = false, ...props }, ref) => {
+  (
+    {
+      hasShadow,
+      className,
+      variant,
+      size,
+      asChild = false,
+      type = "button",
+      ...props
+    },
+    ref,
+  ) => {
     const Comp = asChild ? Slot : "button";
     return (
       <Comp

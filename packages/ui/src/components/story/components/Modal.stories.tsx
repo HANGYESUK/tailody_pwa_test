@@ -1,7 +1,6 @@
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { Button } from "../../common";
-import Modal from "../../common/dialog";
+import { Button, Modal } from "../../common";
 
 const meta: Meta<typeof Modal> = {
   title: "UI/Modal",

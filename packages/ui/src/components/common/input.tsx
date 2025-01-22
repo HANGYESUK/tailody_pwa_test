@@ -2,21 +2,22 @@
 
 import React, { useState } from "react";
 import { IoCalendarOutline } from "react-icons/io5";
-
 import { useToggle } from "react-use";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
 import { cn } from "../../lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { Calendar } from "./calendar";
 
+// 상태 타입 정의
+type StatusType = "error" | "success" | "warning";
+
+interface StatusProps {
+  type: StatusType;
+  message?: React.ReactNode;
+}
+
 /**
  * 기본 입력 필드 스타일 설정
- * wrapper: 입력 필드의 기본 레이아웃
- * text: 텍스트 관련 스타일
- * border: 테두리 관련 스타일
- * focus: 포커스 상태 스타일
- * states: 비활성화 상태 스타일
- * caret: 커서 스타일
  */
 const baseInputStyles = {
   wrapper:
@@ -29,21 +30,33 @@ const baseInputStyles = {
   caret: "caret-brand-400",
 } as const;
 
-// 날짜 입력 필드용 스타일 (focus 스타일 제외)
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// 상태별 스타일 정의
+const statusStyles: Record<StatusType, string> = {
+  error: "border-danger-500 focus:border-danger-500",
+  success: "border-success-500 focus:border-success-500",
+  warning: "border-warning-500 focus:border-warning-500",
+};
+
+// 상태별 메시지 스타일 정의
+const statusMessageStyles: Record<StatusType, string> = {
+  error: "text-danger-500",
+  success: "text-success-500",
+  warning: "text-warning-500",
+};
+
+// 날짜 입력 필드용 스타일
 const { focus, ...dateInputStyles } = baseInputStyles;
 
 // 아이콘 공통 스타일
 const iconStyle =
   "absolute top-1/2 -translate-y-1/2 flex items-center text-neutral-400 peer-disabled:text-neutral-200 pointer-events-none shrink-0 text-sm font-medium";
 
-// 에러 메시지 스타일
-const errorMessageStyle =
-  "ml-1 mt-1 text-start text-xs font-medium text-danger-500";
+// 메시지 기본 스타일
+const messageBaseStyle = "ml-1 mt-1 text-start text-xs font-medium";
 
 // 기본 props 인터페이스
 interface BaseProps {
-  error?: string;
+  status?: StatusProps;
   id?: string;
 }
 
@@ -65,31 +78,26 @@ interface TextAreaProps
     BaseProps {}
 
 /**
- * 에러 메시지를 표시하는 컴포넌트
+ * 상태 메시지를 표시하는 컴포넌트
  */
-const ErrorMessage = ({ error }: { error: string }) => (
+const StatusMessage = ({ type, message }: StatusProps) => (
   <p
-    className={cn(errorMessageStyle, "absolute")}
+    className={cn(messageBaseStyle, statusMessageStyles[type], "absolute")}
     style={{ letterSpacing: "-0.36px" }}
   >
-    {error}
+    {message}
   </p>
 );
 
 /**
  * 기본 입력 필드 컴포넌트
- * @param Text - 입력 필드 레이블
- * @param prefix - 입력 필드 앞에 표시될 요소
- * @param suffix - 입력 필드 뒤에 표시될 요소
- * @param type - 입력 필드 타입
- * @param error - 에러 메시지
  */
 const Input = ({
   prefix,
   suffix,
   className,
   type,
-  error,
+  status,
   id,
   ...props
 }: InputProps) => {
@@ -100,6 +108,7 @@ const Input = ({
     Object.values(type === "date" ? dateInputStyles : baseInputStyles),
     prefix && "pl-10",
     suffix && "pr-10",
+    status && statusStyles[status.type],
     className,
   );
 
@@ -115,7 +124,7 @@ const Input = ({
   );
 
   return (
-    <div className={cn("grow", error && "pb-4")}>
+    <div className={cn("grow", status?.message && "pb-4")}>
       <div className="relative">
         {prefix && renderIcon("left", prefix)}
 
@@ -140,7 +149,9 @@ const Input = ({
         {suffix && renderIcon("right", suffix)}
       </div>
 
-      {error && <ErrorMessage error={error} />}
+      {status?.message && (
+        <StatusMessage type={status.type} message={status.message} />
+      )}
     </div>
   );
 };
@@ -213,10 +224,14 @@ const DateInput = ({ onSelectDate, ...props }: DateInputProps) => {
 };
 
 // custom TextArea
-const TextArea = ({ className, error, id, ...props }: TextAreaProps) => {
+const TextArea = ({ className, status, id, ...props }: TextAreaProps) => {
   const generatedId = React.useId();
   const textAreaId = id ?? generatedId;
-  const classes = cn(Object.values(baseInputStyles), className);
+  const classes = cn(
+    Object.values(baseInputStyles),
+    status && statusStyles[status.type],
+    className,
+  );
 
   return (
     <div className="grow">
@@ -226,10 +241,13 @@ const TextArea = ({ className, error, id, ...props }: TextAreaProps) => {
           className={cn(classes, "resize-none px-3 py-4")}
           {...props}
         />
-        {error && <ErrorMessage error={error} />}
+        {status?.message && (
+          <StatusMessage type={status.type} message={status.message} />
+        )}
       </div>
     </div>
   );
 };
 
 export { TextArea, DateInput, Input };
+export type { StatusProps };
