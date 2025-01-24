@@ -15,6 +15,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Home } from "lucide-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useBottomNavHideStore } from "@/stores/bottomNavHide";
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -37,7 +38,7 @@ const navItems: NavItemsType[] = [
   },
   {
     label: "반려동물 관리",
-    href: "/pet_manage",
+    href: "/pet-manage",
     icon: Paw,
   },
   {
@@ -64,24 +65,19 @@ const MainLayout = ({ children }: MainLayoutProps) => {
   const [navVisible, setNavVisible] = useState(true);
   const [headerVisible, setHeaderVisible] = useState(true);
 
+  const bottomNavShow = useBottomNavHideStore(
+    (state) => state.bottomNavData.isShow,
+  );
+
   useEffect(() => {
-    const pathParts = pathname.split("/").filter(Boolean);
-    const isNavExcludePath = [...navExcludePaths].some((path) =>
-      pathname.includes(path),
+    const isNavExcludePath = navExcludePaths.some((path) => pathname === path);
+
+    const isHeaderExcludePath = headerExcludePaths.some(
+      (path) => pathname === path,
     );
 
-    const isHeaderExcludePath = [...headerExcludePaths].some((path) =>
-      pathname.includes(path),
-    );
-
-    const shouldShowNav =
-      pathname === "/" || (!isNavExcludePath && pathParts.length <= 1);
-
-    const shouldShowHeader =
-      pathname === "/" || (!isHeaderExcludePath && pathParts.length <= 1);
-
-    setNavVisible(shouldShowNav);
-    setHeaderVisible(shouldShowHeader);
+    setNavVisible(!isNavExcludePath);
+    setHeaderVisible(!isHeaderExcludePath);
   }, [pathname]);
 
   const headerProps = useHeaderStore((state) => state.headerData);
@@ -98,7 +94,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
         >
           {children}
         </PageLayout>
-        {navVisible && <BottomNav navItems={navItems} />}
+        {navVisible && bottomNavShow && <BottomNav navItems={navItems} />}
       </DefaultLayout>
     </QueryClientProvider>
   );

@@ -36,7 +36,7 @@ const Header = ({
     <header className={combinedClassName}>
       <div className="relative w-full max-w-[500px] bg-white">
         <div
-          className={`flex h-12 w-full items-center px-4 py-1 border-b border-neutral-50 
+          className={`flex h-12 w-full items-center px-4 py-1 
           ${subTitle || rightButton ? "justify-between" : "justify-start"}`}
         >
           {showBack && (
@@ -59,15 +59,10 @@ const Header = ({
               />
             </a>
           )}
-          {title && <h2 className="text-base font-medium">{title}</h2>}
-          {subTitle && (
-            <>
-              <h3 className="text-center text-base font-medium">{subTitle}</h3>
-              {/* Spacer button for alignment when using justify-between */}
-              <button type="button" className="invisible">
-                <ChevronLeft size={24} />
-              </button>
-            </>
+          {title && (
+            <h2 className="flex-1 text-center text-base font-medium">
+              {title}
+            </h2>
           )}
           {rightButton}
         </div>
