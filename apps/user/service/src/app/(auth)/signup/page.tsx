@@ -55,7 +55,7 @@ export default function SignUpPage() {
 
   useHeaderUpdate({
     showBack: true,
-    subTitle: selectedTerm ? "" : "회원가입",
+    title: selectedTerm ? "" : "회원가입",
     handleBack: () => (selectedTerm ? setSelectedTerm(null) : router.back()),
   });
 

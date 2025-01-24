@@ -11,7 +11,7 @@ import Complete from "@/app/(auth)/find-password/RequsetComplete";
 export default function FindPasswordPage() {
   useHeaderUpdate({
     showBack: true,
-    subTitle: "비밀번호 재설정",
+    title: "비밀번호 재설정",
   });
 
   const {

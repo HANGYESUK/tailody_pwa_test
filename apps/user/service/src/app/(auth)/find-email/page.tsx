@@ -14,7 +14,7 @@ type FindEmailForm = {
 const FindEmailPage = () => {
   useHeaderUpdate({
     showBack: true,
-    subTitle: "이메일 찾기",
+    title: "이메일 찾기",
   });
 
   const [foundEmails, setFoundEmails] = useState<string[] | null>(null);
