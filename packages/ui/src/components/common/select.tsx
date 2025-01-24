@@ -9,14 +9,25 @@ const SelectOrigin = SelectPrimitive.Root;
 const SelectGroup = SelectPrimitive.Group;
 const SelectValue = SelectPrimitive.Value;
 
+type Size = "sm" | "md" | "lg";
+
+const sizeStyles: Record<Size, string> = {
+  sm: "h-8",
+  md: "h-12",
+  lg: "h-16",
+};
+
 const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & {
+    size?: Size;
+  }
+>(({ className, children, size = "md", ...props }, ref) => (
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "w-full h-10 px-3 py-2",
+      "w-full px-3 py-2",
+      sizeStyles[size],
       "bg-white rounded-xl",
       "border border-gray-100",
       "focus:outline-none focus:ring-0",
@@ -24,13 +35,12 @@ const SelectTrigger = React.forwardRef<
       "text-sm font-medium",
       "disabled:cursor-default disabled:opacity-50",
       "group",
-      "[&>span]:truncate [&>span]:flex-1",
+      "[&>span]:truncate [&>span]:flex-1 [&>span]:text-left [&>span]:text-neutral-200",
       className,
     )}
     {...props}
   >
     {children}
-
     <SelectPrimitive.Icon asChild>
       <FiChevronDown
         className={cn(
@@ -115,6 +125,7 @@ interface SelectProps {
   disabled?: boolean;
   visibleItemCount?: number;
   className?: string;
+  size?: Size;
 }
 
 function Select({
@@ -125,6 +136,7 @@ function Select({
   disabled,
   visibleItemCount = 6,
   className,
+  size = "md",
 }: SelectProps) {
   const itemHeight = 40;
   const maxHeight = visibleItemCount * itemHeight;
@@ -135,7 +147,7 @@ function Select({
       onValueChange={onValueChange}
       disabled={disabled}
     >
-      <SelectTrigger className={className}>
+      <SelectTrigger className={className} size={size}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
 
@@ -159,3 +171,5 @@ export {
   SelectContent,
   SelectItem,
 };
+
+export type { SelectProps };

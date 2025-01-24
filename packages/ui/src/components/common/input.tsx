@@ -16,6 +16,14 @@ interface StatusProps {
   message?: React.ReactNode;
 }
 
+type Size = "sm" | "md" | "lg";
+
+const sizeStyles: Record<Size, string> = {
+  sm: "h-8",
+  md: "h-12",
+  lg: "h-16",
+};
+
 /**
  * 기본 입력 필드 스타일 설정
  */
@@ -58,6 +66,7 @@ const messageBaseStyle = "ml-1 mt-1 text-start text-xs font-medium";
 interface BaseProps {
   status?: StatusProps;
   id?: string;
+  inputSize?: Size;
 }
 
 // Input 컴포넌트 props 인터페이스
@@ -99,6 +108,7 @@ const Input = ({
   type,
   status,
   id,
+  inputSize = "md",
   ...props
 }: InputProps) => {
   const generatedId = React.useId();
@@ -106,6 +116,7 @@ const Input = ({
 
   const classes = cn(
     Object.values(type === "date" ? dateInputStyles : baseInputStyles),
+    sizeStyles[inputSize],
     prefix && "pl-10",
     suffix && "pr-10",
     status && statusStyles[status.type],
@@ -224,11 +235,18 @@ const DateInput = ({ onSelectDate, ...props }: DateInputProps) => {
 };
 
 // custom TextArea
-const TextArea = ({ className, status, id, ...props }: TextAreaProps) => {
+const TextArea = ({
+  className,
+  status,
+  id,
+  inputSize = "md",
+  ...props
+}: TextAreaProps) => {
   const generatedId = React.useId();
   const textAreaId = id ?? generatedId;
   const classes = cn(
     Object.values(baseInputStyles),
+    sizeStyles[inputSize],
     status && statusStyles[status.type],
     className,
   );
