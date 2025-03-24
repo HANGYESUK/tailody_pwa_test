@@ -8,6 +8,16 @@
   "files": [
     "dist/**"
   ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./dist/*": "./dist/*",
+    "./index.css": "./dist/index.css",
+    "./style": "./dist/index.css"
+  },
   "sideEffects": [
     "**/*.css"
   ],

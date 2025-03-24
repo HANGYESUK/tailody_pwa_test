@@ -1,0 +1,104 @@
+/* swiper-custom.css */
+html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden !important;
+    width: 100%;
+    max-width: 100%;
+    position: relative;
+}
+
+/* 모든 컨테이너에 최대 너비 제한 */
+.root-container {
+    height: 100%;
+    max-width: 100%;
+    overflow-x: hidden !important;
+    margin: 0 auto;
+    position: relative;
+    box-sizing: border-box;
+}
+
+/* Swiper 컨테이너 설정 */
+.swiper {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    position: relative !important;
+    padding-bottom: 1.2rem !important;
+    box-sizing: border-box !important;
+}
+
+.swiper-wrapper {
+    box-sizing: border-box !important;
+    width: 100% !important;
+}
+
+.swiper-slide {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+}
+
+/* 슬라이드 내부 컨텐츠 */
+.slide-content {
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* 슬라이드 내부 모든 자식 요소에 최대 너비 제한 */
+.slide-content > * {
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* 페이지네이션 */
+.swiper-pagination {
+    position: absolute;
+    bottom: 0 !important;
+    width: 100%;
+    text-align: center;
+    z-index: 10;
+}
+
+.swiper-pagination-bullet {
+    width: 8px;
+    height: 8px;
+    background-color: #676844;
+    opacity: 0.6;
+    margin: 0 4px;
+    border-radius: 50%;
+}
+
+.swiper-pagination-bullet-active {
+    background-color: #676844;
+    opacity: 1;
+}
+
+/* 환경 카드 그리드 */
+.env-grid {
+    width: 100%;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    box-sizing: border-box;
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+
+@media (min-width: 640px) {
+    .env-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* 텍스트 요소가 너무 길어지는 것 방지 */
+.text-wrap {
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    max-width: 100%;
+}

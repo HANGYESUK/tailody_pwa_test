@@ -1,14 +1,9 @@
-import Image from "next/image";
 import React from "react";
 
-import { StaticImageData } from "next/image";
-
-import { Text } from "@repo/ui";
-
-export type ImageType = string | StaticImageData;
+type ImageType = string;
 
 type ImageCardProps = {
-  image: ImageType;
+  image?: ImageType;
   title?: string;
   titleClassName?: string;
   text?: string;
@@ -16,40 +11,76 @@ type ImageCardProps = {
   additionalEl?: React.ReactNode;
 };
 
-const ImageCard = ({
+const ImageCard: React.FC<ImageCardProps> = ({
   image,
-  title = "",
-  titleClassName,
+  title,
+  titleClassName = "",
   text,
-  imageClassName,
+  imageClassName = "",
   additionalEl,
-}: ImageCardProps) => {
+}) => {
+  const containerStyle = {
+    padding: "0.5rem",
+    backgroundColor: "white",
+    borderRadius: "0.75rem",
+    border: "1px solid #f1f1f1",
+    display: "flex",
+    flexDirection: "column" as const,
+    justifyContent: "flex-start",
+    alignItems: "center",
+    gap: "0.5rem",
+  };
+
+  const imageContainerStyle = {
+    width: "100%",
+    backgroundColor: "#f6f6f6",
+    borderRadius: "0.5rem",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+  };
+
+  const titleStyle = {
+    textAlign: "center" as const,
+    fontSize: "0.875rem",
+    fontWeight: 600,
+  };
+
+  const textStyle = {
+    textAlign: "center" as const,
+    color: "#bbbbbb",
+    fontSize: "0.75rem",
+    fontWeight: 500,
+  };
+
   return (
-    <section className=" p-2 bg-white rounded-xl border border-neutral-100 flex-col justify-start items-center gap-2 flex">
-      <div className="w-full bg-[#f6f6f6] rounded-lg justify-center items-center flex">
-        <Image
+    <section style={containerStyle}>
+      <div style={imageContainerStyle}>
+        <img
           src={image}
           width={115}
           height={115}
-          alt={title}
-          className={`"max-w-none", ${imageClassName}`}
+          alt={title || ""}
+          style={{
+            maxWidth: "none",
+
+            ...(imageClassName && { className: imageClassName }),
+          }}
         />
       </div>
 
       {title && (
-        <Text
-          variant={"label"}
-          className={`"text-center text-sm font-semibold", ${titleClassName}`}
+        <p
+          style={{
+            ...titleStyle,
+            ...(titleClassName && { className: titleClassName }),
+          }}
         >
           {title}
-        </Text>
+        </p>
       )}
 
-      {text && (
-        <Text className="text-center text-[#bbbbbb] text-xs font-medium">
-          {text}
-        </Text>
-      )}
+      {text && <p style={textStyle}>{text}</p>}
 
       {additionalEl}
     </section>

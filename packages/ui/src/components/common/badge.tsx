@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
+import { Skeleton } from "./skeleton";
 
 const badgeVariants = cva(
   "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
@@ -28,9 +29,33 @@ export interface BadgeProps
   extends React.HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof badgeVariants> {
   status?: BadgeStatus;
+  isLoading?: boolean;
+  skeletonProps?: React.HTMLAttributes<HTMLDivElement>;
 }
 
-function Badge({ className, variant, status, ...props }: BadgeProps) {
+function Badge({
+  className,
+  variant,
+  status,
+  isLoading = false,
+  skeletonProps,
+  children,
+  ...props
+}: BadgeProps) {
+  // 스켈레톤 UI 렌더링
+  if (isLoading) {
+    return (
+      <Skeleton
+        className={cn(
+          "px-1 py-2 rounded-full min-w-20", // w-full로 부모의 너비를 채움
+          skeletonProps?.className,
+        )}
+        {...skeletonProps}
+      />
+    );
+  }
+
+  // 일반 Badge 렌더링
   return (
     <div
       className={cn(
@@ -43,7 +68,9 @@ function Badge({ className, variant, status, ...props }: BadgeProps) {
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+    </div>
   );
 }
 

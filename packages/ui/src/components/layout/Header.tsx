@@ -1,4 +1,4 @@
-import React, { ReactNode } from "react";
+import { ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 
 interface HeaderProps {
@@ -53,8 +53,8 @@ const Header = ({
               <img
                 src={logoSrc}
                 alt="Logo"
-                width={166}
-                height={32}
+                width={300}
+                height={42}
                 className="h-8 w-auto"
               />
             </a>

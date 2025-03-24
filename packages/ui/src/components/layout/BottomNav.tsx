@@ -1,4 +1,4 @@
-import React, { ComponentType, ReactNode, useEffect, useState } from "react";
+import { ComponentType, ReactNode, useEffect, useState } from "react";
 import { LucideIcon } from "lucide-react";
 
 export type IconComponentType = ComponentType<{
@@ -50,10 +50,7 @@ const BottomNav = ({ className, navItems }: BottomNavProps) => {
     return null;
   }
 
-  const handleNavClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    href: string,
-  ) => {
+  const handleNavClick = (href: string) => {
     window.location.href = href;
   };
 
@@ -72,7 +69,7 @@ const BottomNav = ({ className, navItems }: BottomNavProps) => {
               <a
                 key={item.href}
                 href={item.href}
-                onClick={(e) => handleNavClick(e, item.href)}
+                onClick={(e) => handleNavClick(item.href)}
                 className="flex flex-1 flex-col items-center justify-start gap-0.5 p-1"
               >
                 {!!Icon && <Icon className={`h-6 w-6 ${activeStyle}`} />}

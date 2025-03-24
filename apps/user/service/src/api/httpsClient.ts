@@ -6,7 +6,6 @@ import axios, {
   InternalAxiosRequestConfig,
 } from "axios";
 
-// API 응답 통합 인터페이스
 export interface APIResponse<T> extends APIErrorResponse {
   success?: boolean;
   code?: string;
@@ -41,17 +40,16 @@ export class HttpClient {
   private readonly config: Required<
     Pick<HttpClientConfig, "retryCount" | "retryDelay" | "timeout">
   >;
+  private isRefreshing = false;
+  private refreshSubscribers: ((token: string) => void)[] = [];
 
   private static readonly DEFAULT_CONFIG = {
-    retryCount: 3,
+    retryCount: 1,
     retryDelay: 1000,
     timeout: 30000,
   } as const;
 
-  constructor(
-    private readonly baseURL: string,
-    config: HttpClientConfig = {},
-  ) {
+  constructor(baseURL: string, config: HttpClientConfig = {}) {
     this.config = {
       ...HttpClient.DEFAULT_CONFIG,
       ...config,
@@ -78,11 +76,27 @@ export class HttpClient {
         }
         return config;
       },
+      (error) => Promise.reject(error),
     );
 
-    // response interceptor는 단순화
     this.instance.interceptors.response.use(
       (response: AxiosResponse<APIResponse<unknown>>) => {
+        const token = response.headers?.authorization;
+        const refreshToken = response.headers?.["refresh-token"];
+
+        if (token) {
+          // 'Bearer ' 접두사를 제거하고 저장
+          const tokenValue = token.startsWith("Bearer ")
+            ? token.substring(7)
+            : token;
+          const refreshTokenValue = refreshToken.startsWith("Bearer ")
+            ? refreshToken.substring(7)
+            : refreshToken;
+          localStorage.setItem("token", tokenValue);
+          if (refreshToken) {
+            localStorage.setItem("refreshToken", refreshTokenValue);
+          }
+        }
         return response;
       },
       async (error: AxiosError<APIResponse<unknown>>) => {
@@ -91,29 +105,65 @@ export class HttpClient {
           throw error;
         }
 
+        // 401 에러 및 토큰 갱신 처리
         if (error.response?.status === 401 && !originalRequest._retry) {
-          const newToken = await this.refreshToken();
-          if (newToken) {
-            originalRequest.headers.Authorization = `Bearer ${newToken}`;
-            return this.instance(originalRequest);
+          // refresh 요청 자체가 실패한 경우
+          if (originalRequest.url?.includes("/auth/refresh")) {
+            this.handleLogout();
+            throw error;
           }
-          this.handleLogout();
-          throw error;
+
+          // 이미 토큰 갱신 중인 경우
+          if (this.isRefreshing) {
+            try {
+              const token = await new Promise<string>((resolve, reject) => {
+                this.refreshSubscribers.push(resolve);
+              });
+              originalRequest.headers.Authorization = `Bearer ${token}`;
+              return this.instance(originalRequest);
+            } catch (err) {
+              return Promise.reject(err);
+            }
+          }
+
+          // 토큰 갱신 시작
+          originalRequest._retry = true;
+          this.isRefreshing = true;
+
+          try {
+            const newToken = await this.refreshToken();
+            if (newToken) {
+              this.isRefreshing = false;
+              originalRequest.headers.Authorization = `Bearer ${newToken}`;
+              // 대기 중인 요청들에 새 토큰 전달
+              this.refreshSubscribers.forEach((callback) => callback(newToken));
+              this.refreshSubscribers = [];
+              return this.instance(originalRequest);
+            }
+            this.handleLogout();
+            throw error;
+          } catch (refreshError) {
+            this.isRefreshing = false;
+            this.refreshSubscribers = [];
+            this.handleLogout();
+            throw refreshError;
+          }
         }
 
+        // 서버 에러에 대한 재시도 로직
         if (this.shouldRetry(error) && !originalRequest._retry) {
           let retryCount = 0;
           originalRequest._retry = true;
 
           while (retryCount < this.config.retryCount) {
             try {
+              await this.delay(this.config.retryDelay * retryCount);
               return await this.instance(originalRequest);
             } catch (retryError) {
               retryCount++;
               if (retryCount === this.config.retryCount) {
                 throw retryError;
               }
-              await this.delay(this.config.retryDelay * retryCount);
             }
           }
         }
@@ -133,7 +183,7 @@ export class HttpClient {
     return {
       success: false,
       code: String(error.response?.status || "UNKNOWN"),
-      message: error.response?.data?.message || "서버 에러가 발생했습니다.",
+      message: error.message || "서버 에러가 발생했습니다.",
       data: null as T,
     };
   }
@@ -156,12 +206,23 @@ export class HttpClient {
     if (!refreshToken) return null;
 
     try {
-      const response = await this.instance.post<AuthTokens>("/auth/refresh", {
-        refreshToken,
-      });
+      const response = await this.instance.post<AuthTokens>(
+        "/api/v1/auth/refresh",
+        {},
+        {
+          headers: {
+            "Refresh-Token": refreshToken,
+          },
+        },
+      );
+
       const { token } = response.data;
-      localStorage.setItem("token", token);
-      return token;
+      // 서버에서 받은 토큰이 'Bearer '로 시작하면 제거
+      const tokenValue = token.startsWith("Bearer ")
+        ? token.substring(7)
+        : token;
+      localStorage.setItem("token", tokenValue);
+      return tokenValue;
     } catch {
       return null;
     }
@@ -176,10 +237,10 @@ export class HttpClient {
   public async request<T>(config: AxiosRequestConfig): Promise<APIResponse<T>> {
     try {
       const response = await this.instance.request<APIResponse<T>>(config);
-      return response.data; // 여기서 response.data가 APIResponse<T> 형태
+      return response.data;
     } catch (error) {
       if (error instanceof AxiosError) {
-        return this.createErrorResponse(error as AxiosError<APIResponse<T>>);
+        return this.createErrorResponse(error);
       }
       return {
         success: false,
@@ -213,6 +274,14 @@ export class HttpClient {
     return this.request({ ...config, method: "PUT", url, data });
   }
 
+  public async patch<T>(
+    url: string,
+    data?: unknown,
+    config?: AxiosRequestConfig,
+  ): Promise<APIResponse<T>> {
+    return this.request({ ...config, method: "PATCH", url, data });
+  }
+
   public async delete<T>(
     url: string,
     config?: AxiosRequestConfig,
@@ -225,11 +294,8 @@ export const createApiClient = (baseUrl: string, config?: HttpClientConfig) => {
   return new HttpClient(baseUrl, config);
 };
 
-export const apiClient = createApiClient(
-  process.env.NEXT_PUBLIC_API_URL || "",
-  {
-    timeout: 5000,
-    retryCount: 3,
-    retryDelay: 1000,
-  },
-);
+export const apiClient = createApiClient(import.meta.env.VITE_API_URL || "", {
+  timeout: 5000,
+  retryCount: 1,
+  retryDelay: 1000,
+});

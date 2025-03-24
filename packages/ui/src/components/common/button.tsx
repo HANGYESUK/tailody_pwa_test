@@ -2,6 +2,7 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
+import { Skeleton } from "./skeleton";
 
 const buttonVariants = cva(
   "outline-none w-full flex items-center justify-center whitespace-nowrap rounded-xl text-base font-semibold [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
@@ -13,7 +14,7 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 disabled:bg-neutral-50 disabled:text-neutral-200 disabled:cursor-default",
         outline:
-          "border border-input text-primary bg-background shadow-sm hover:bg-accent hover:text-accent-foreground disabled:bg-neutral-50 disabled:text-neutral-200 disabled:border-none disabled:cursor-default",
+          "border border-input text-primary bg-background shadow-sm disabled:bg-neutral-50 disabled:text-neutral-200 disabled:border-none disabled:cursor-default",
         ghost:
           "text-accent-foreground/70 hover:bg-primary/10 hover:text-neutral-400 disabled:text-neutral-200 disabled:cursor-default",
         link: "text-primary underline-offset-4 hover:underline disabled:text-neutral-200 disabled:cursor-default",
@@ -39,6 +40,8 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   hasShadow?: boolean;
+  isLoading?: boolean;
+  skeletonProps?: React.HTMLAttributes<HTMLDivElement>;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -50,10 +53,34 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       size,
       asChild = false,
       type = "button",
+      isLoading = false,
+      skeletonProps,
       ...props
     },
     ref,
   ) => {
+    // 스켈레톤 UI 렌더링
+    if (isLoading) {
+      // 버튼 크기에 따른 높이 값 매핑
+      const heightClass = {
+        sm: "h-11",
+        md: "h-12",
+        lg: "h-14",
+        xl: "h-16",
+      };
+
+      return (
+        <Skeleton
+          className={cn(
+            "w-full rounded-xl",
+            heightClass[size || "md"],
+            skeletonProps?.className,
+          )}
+          {...skeletonProps}
+        />
+      );
+    }
+
     const Comp = asChild ? Slot : "button";
     return (
       <Comp

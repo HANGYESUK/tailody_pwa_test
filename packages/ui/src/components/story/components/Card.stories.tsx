@@ -31,6 +31,14 @@ const meta: Meta<typeof Card> = {
       options: ["warning", "success", "error"],
       defaultValue: "카드의 상태값",
     },
+    isLoading: {
+      control: "boolean",
+      description: "로딩 상태를 표시합니다",
+    },
+    skeletonProps: {
+      control: "object",
+      description: "스켈레톤 컴포넌트에 전달할 props",
+    },
   },
 };
 
@@ -145,19 +153,82 @@ export const WithMultipleButtons: Story = {
   ),
 };
 
+// 스켈레톤 UI를 사용한 로딩 상태 (새로운 방식)
 export const LoadingState: Story = {
   render: () => (
-    <Card className="w-[350px]">
+    <Card className="w-[350px]" isLoading>
       <CardHeader>
-        <div className="h-7 w-1/2 bg-muted animate-pulse rounded" />
-        <div className="h-4 w-3/4 bg-muted animate-pulse rounded mt-2" />
+        <CardTitle>카드 제목</CardTitle>
+        <CardDescription>카드에 대한 간단한 설명입니다.</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="space-y-2">
-          <div className="h-4 w-full bg-muted animate-pulse rounded" />
-          <div className="h-4 w-full bg-muted animate-pulse rounded" />
-          <div className="h-4 w-2/3 bg-muted animate-pulse rounded" />
-        </div>
+        <p>카드의 주요 내용이 들어갑니다.</p>
+      </CardContent>
+    </Card>
+  ),
+};
+
+// 개별 컴포넌트의 로딩 상태
+export const IndividualComponentLoading: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <Card className="w-[350px]">
+        <CardHeader isLoading>
+          <CardTitle>카드 제목</CardTitle>
+          <CardDescription>카드 헤더가 로딩 중입니다.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p>카드 헤더만 로딩 중인 상태를 보여줍니다.</p>
+        </CardContent>
+      </Card>
+
+      <Card className="w-[350px]">
+        <CardHeader>
+          <CardTitle isLoading>카드 제목</CardTitle>
+          <CardDescription>카드 제목이 로딩 중입니다.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p>카드 제목만 로딩 중인 상태를 보여줍니다.</p>
+        </CardContent>
+      </Card>
+
+      <Card className="w-[350px]">
+        <CardHeader>
+          <CardTitle>카드 제목</CardTitle>
+          <CardDescription isLoading>카드 설명</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p>카드 설명만 로딩 중인 상태를 보여줍니다.</p>
+        </CardContent>
+      </Card>
+
+      <Card className="w-[350px]">
+        <CardHeader>
+          <CardTitle>카드 제목</CardTitle>
+          <CardDescription>카드 설명</CardDescription>
+        </CardHeader>
+        <CardContent isLoading>
+          <p>카드의 주요 내용이 들어갑니다.</p>
+        </CardContent>
+      </Card>
+    </div>
+  ),
+};
+
+// 커스텀 스켈레톤 스타일
+export const CustomSkeletonStyles: Story = {
+  render: () => (
+    <Card
+      className="w-[350px]"
+      isLoading
+      skeletonProps={{ className: "bg-blue-100" }}
+    >
+      <CardHeader>
+        <CardTitle>카드 제목</CardTitle>
+        <CardDescription>카드에 대한 간단한 설명입니다.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <p>카드의 주요 내용이 들어갑니다.</p>
       </CardContent>
     </Card>
   ),
@@ -211,6 +282,32 @@ export const Notification: Story = {
         </p>
       </CardContent>
       <CardFooter>
+        <CardDescription className="text-sm pt-1">방금 전</CardDescription>
+      </CardFooter>
+    </Card>
+  ),
+};
+
+// 로딩 중인 알림 카드
+export const LoadingNotification: Story = {
+  render: () => (
+    <Card className="w-[350px]">
+      <CardHeader className="pb-3" isLoading>
+        <div className="flex justify-between items-start">
+          <div>
+            <CardTitle className="text-base">시스템 알림</CardTitle>
+          </div>
+          <Button variant="ghost" className="h-8 w-8 p-0">
+            ×
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent isLoading>
+        <p className="text-sm">
+          시스템 업데이트가 완료되었습니다. 변경사항을 확인해주세요.
+        </p>
+      </CardContent>
+      <CardFooter isLoading>
         <CardDescription className="text-sm pt-1">방금 전</CardDescription>
       </CardFooter>
     </Card>

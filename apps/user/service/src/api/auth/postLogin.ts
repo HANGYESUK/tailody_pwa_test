@@ -1,4 +1,4 @@
-import { apiClient, APIResponse } from "@/api/httpsClient";
+import { apiClient } from "@/api/httpsClient";
 
 export type PostLoginPayload = {
   email: string;
@@ -15,7 +15,7 @@ export type PostLoginResponse = {
 };
 
 export default async function postLogin({ email, password }: PostLoginPayload) {
-  return apiClient.post<APIResponse<PostLoginResponse>>(`/api/v1/auth/login`, {
+  return apiClient.post<PostLoginResponse>(`/api/v1/auth/login`, {
     email,
     password,
   });

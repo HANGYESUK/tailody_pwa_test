@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
@@ -41,12 +39,15 @@ const DrawerContent = React.forwardRef<
     <DrawerPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] bg-background",
+        "fixed inset-x-0 bottom-0 z-50 mt-24 flex flex-col rounded-t-[10px] bg-background",
         "rounded-tl-2xl rounded-tr-2xl bg-white px-4 pb-12 pt-3",
+        // h-auto 제거: 외부에서 전달된 높이 관련 클래스가 적용될 수 있도록
         className,
       )}
       style={{
         boxShadow: "0px -4px 24px 0px rgba(0, 0, 0, 0.15)",
+        maxHeight: "90vh", // 기본 최대 높이 설정 (필요에 따라 조정)
+        ...props.style, // 외부에서 전달된 style 적용
       }}
       {...props}
     >
@@ -68,6 +69,7 @@ interface DrawerProps {
   drawerList?: DrawerListType[];
   children?: React.ReactNode;
   className?: string;
+  style?: React.CSSProperties; // style prop 추가
 }
 
 const Drawer = ({
@@ -77,6 +79,7 @@ const Drawer = ({
   onOpenChange,
   children,
   className,
+  style, // style 추가
 }: DrawerProps) => {
   return (
     <DrawerRoot open={open} onOpenChange={onOpenChange}>
@@ -84,12 +87,14 @@ const Drawer = ({
         <DrawerPrimitive.Title>Drawer</DrawerPrimitive.Title>
       </VisuallyHidden>
 
-      {/* widthClass -> modal width 화면 넓이에 맞게 제한 */}
-      <DrawerContent className={cn("mx-auto", className)}>
+      <DrawerContent
+        className={cn("mx-auto", className)}
+        style={style} // style 전달
+      >
         {children ? (
           children
         ) : (
-          <section className="flex flex-col items-center justify-start">
+          <section className="flex flex-col items-center justify-start overflow-y-auto">
             <Down className="mb-3 h-6 w-6 text-[#bbbbbb]" />
 
             <h3 className="mb-6 w-full text-lg font-bold">{title}</h3>

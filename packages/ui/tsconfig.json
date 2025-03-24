@@ -1,9 +1,9 @@
 {
   "extends": "@repo/typescript-config/react-library.json",
   "compilerOptions": {
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "target": "ES2022",
+    "module": "ESNext",        // 또는 "ES2015" 이상
+    "moduleResolution": "bundler",
+    "target": "ESNext",
     "outDir": "./dist",
     "declaration": true,
     "declarationMap": true,  // 추가

@@ -63,7 +63,7 @@ const PageLayout = ({
         className,
       )}
     >
-      <div className="w-full max-w-[500px] px-4 flex flex-col flex-1">
+      <div className="w-full max-w-[500px] flex flex-col flex-1">
         {children}
       </div>
     </main>

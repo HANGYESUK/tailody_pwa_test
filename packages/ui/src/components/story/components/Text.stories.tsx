@@ -48,7 +48,7 @@ const meta: Meta<typeof Text> = {
     },
     as: {
       control: "select",
-      options: ["span", "p", "h1", "h2", "h3", "h4", "h5", "h6", "Text"],
+      options: ["span", "p", "h1", "h2", "h3", "h4", "h5", "h6", "label"],
       description: "HTML 태그를 지정합니다.",
       defaultValue: "span",
       table: {
@@ -61,6 +61,22 @@ const meta: Meta<typeof Text> = {
       description: "추가적인 CSS 클래스를 지정합니다.",
       table: {
         type: { summary: "string" },
+      },
+    },
+    isLoading: {
+      control: "boolean",
+      description: "로딩 상태를 표시합니다.",
+      defaultValue: false,
+      table: {
+        type: { summary: "boolean" },
+        defaultValue: { summary: "false" },
+      },
+    },
+    skeletonProps: {
+      control: "object",
+      description: "스켈레톤 컴포넌트에 전달할 props를 지정합니다.",
+      table: {
+        type: { summary: "object" },
       },
     },
   },
@@ -126,6 +142,101 @@ export const BoldText: Story = {
   },
 };
 
+// 로딩 상태 예시
+export const Loading: Story = {
+  args: {
+    children: "로딩 중인 텍스트입니다.",
+    isLoading: true,
+  },
+};
+
+// 다양한 크기의 로딩 상태
+const LoadingSizesTemplate = () => {
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-4">
+        <Text size="xs" isLoading />
+        <Text size="xs">Extra Small 텍스트</Text>
+      </div>
+      <div className="flex items-center gap-4">
+        <Text size="sm" isLoading />
+        <Text size="sm">Small 텍스트</Text>
+      </div>
+      <div className="flex items-center gap-4">
+        <Text size="base" isLoading />
+        <Text size="base">Base 텍스트</Text>
+      </div>
+      <div className="flex items-center gap-4">
+        <Text size="lg" isLoading />
+        <Text size="lg">Large 텍스트</Text>
+      </div>
+      <div className="flex items-center gap-4">
+        <Text size="xl" isLoading />
+        <Text size="xl">Extra Large 텍스트</Text>
+      </div>
+      <div className="flex items-center gap-4">
+        <Text size="2xl" isLoading />
+        <Text size="2xl">2X Large 텍스트</Text>
+      </div>
+    </div>
+  );
+};
+
+export const LoadingSizes: Story = {
+  render: () => <LoadingSizesTemplate />,
+};
+
+// 커스텀 스켈레톤 스타일
+const CustomSkeletonTemplate = () => {
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <Text as="h4" size="sm" bold>
+          기본 로딩
+        </Text>
+        <Text size="base" isLoading />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Text as="h4" size="sm" bold>
+          너비 자동 조정 비활성화
+        </Text>
+        <Text
+          size="base"
+          isLoading
+          skeletonProps={{ useDefaultWidth: false, className: "w-full" }}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Text as="h4" size="sm" bold>
+          커스텀 색상
+        </Text>
+        <Text
+          size="base"
+          isLoading
+          skeletonProps={{ className: "bg-blue-100" }}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Text as="h4" size="sm" bold>
+          커스텀 모서리 둥글기
+        </Text>
+        <Text
+          size="base"
+          isLoading
+          skeletonProps={{ className: "rounded-full" }}
+        />
+      </div>
+    </div>
+  );
+};
+
+export const CustomSkeleton: Story = {
+  render: () => <CustomSkeletonTemplate />,
+};
+
 // 실제 사용 예시
 const RealWorldTemplate = () => {
   return (
@@ -140,7 +251,7 @@ const RealWorldTemplate = () => {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Text as="h1" htmlFor="email" variant="label" bold>
+        <Text as="label" htmlFor="email" variant="label" bold>
           이메일
         </Text>
         <Input placeholder="example@email.com" />
@@ -154,4 +265,44 @@ const RealWorldTemplate = () => {
 
 export const RealWorldExample: Story = {
   render: () => <RealWorldTemplate />,
+};
+
+// 로딩 상태의 실제 사용 예시
+const LoadingRealWorldTemplate = () => {
+  return (
+    <div className="flex flex-col gap-6 max-w-md">
+      <div>
+        <Text as="h1" size="xl" bold className="mb-2" isLoading />
+        <Text
+          variant="secondary"
+          size="sm"
+          className="block mb-6"
+          isLoading
+          skeletonProps={{ className: "w-3/4" }}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Text
+          as="label"
+          htmlFor="email"
+          variant="label"
+          bold
+          isLoading
+          skeletonProps={{ className: "w-1/4" }}
+        />
+        <Input isLoading />
+        <Text
+          variant="secondary"
+          size="sm"
+          isLoading
+          skeletonProps={{ className: "w-2/3" }}
+        />
+      </div>
+    </div>
+  );
+};
+
+export const LoadingRealWorldExample: Story = {
+  render: () => <LoadingRealWorldTemplate />,
 };
