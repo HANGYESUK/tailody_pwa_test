@@ -44,6 +44,10 @@ const meta: Meta<typeof Button> = {
       control: "boolean",
       description: "Loading state",
     },
+    isProgressing: {
+      control: "boolean",
+      description: "Progress state",
+    },
     skeletonProps: {
       control: "object",
       description: "Customize skeleton props",
@@ -140,6 +144,16 @@ export const Loading: Story = {
     children: "Loading Button",
     isLoading: true,
   },
+};
+
+export const Progressing: Story = {
+  render: () => (
+    <div>
+      <Button variant="destructive" isProgressing>
+        Button
+      </Button>
+    </div>
+  ),
 };
 
 // 다양한 크기의 로딩 상태 버튼

@@ -3,9 +3,10 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 import { Skeleton } from "./skeleton";
+import { Loader2 } from "lucide-react"; // 프로그레스 아이콘 사용
 
 const buttonVariants = cva(
-  "outline-none w-full flex items-center justify-center whitespace-nowrap rounded-xl text-base font-semibold [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "outline-none w-full flex items-center justify-center whitespace-nowrap rounded-xl text-base font-semibold [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -40,7 +41,14 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   hasShadow?: boolean;
+  /**
+   * 로딩 상태 - skeleton UI가 표시됨 (렌더링 중)
+   */
   isLoading?: boolean;
+  /**
+   * 진행 중 상태 - 버튼 내에 스피너가 표시됨 (작업 진행 중)
+   */
+  isProgressing?: boolean;
   skeletonProps?: React.HTMLAttributes<HTMLDivElement>;
 }
 
@@ -54,12 +62,15 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       asChild = false,
       type = "button",
       isLoading = false,
+      isProgressing = false,
       skeletonProps,
+      children,
+      disabled,
       ...props
     },
     ref,
   ) => {
-    // 스켈레톤 UI 렌더링
+    // 스켈레톤 UI 렌더링 (페이지/컴포넌트 초기 로딩 시)
     if (isLoading) {
       // 버튼 크기에 따른 높이 값 매핑
       const heightClass = {
@@ -81,6 +92,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       );
     }
 
+    // 버튼의 스피너 크기 설정
+    const spinnerSize = {
+      sm: 16,
+      md: 18,
+      lg: 20,
+      xl: 24,
+    };
+
     const Comp = asChild ? Slot : "button";
     return (
       <Comp
@@ -91,8 +110,21 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             ? "0px 4px 12px 0px rgba(0, 0, 0, 0.40)"
             : "inherit",
         }}
+        disabled={disabled || isProgressing} // 진행 중일 때 비활성화
         {...props}
-      />
+      >
+        {isProgressing ? (
+          <>
+            <Loader2
+              className="mr-2 animate-spin"
+              size={spinnerSize[size || "md"]}
+            />
+            {children}
+          </>
+        ) : (
+          children
+        )}
+      </Comp>
     );
   },
 );
