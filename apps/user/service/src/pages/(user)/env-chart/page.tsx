@@ -34,6 +34,8 @@ import getConditions from "@/api/notification/getConditions.ts";
 import { useForm } from "react-hook-form";
 import patchModifiedCondition from "@/api/notification/patchModifiedConditions.ts";
 import deleteCondition from "@/api/notification/deleteCondition.ts";
+import { useInputError } from "@/hook/useInputError.ts";
+import patchToggleCondition from "@/api/notification/patchToggleCondition.ts";
 
 enum PERIOD_ENUM {
   DAY = "1일",
@@ -614,6 +616,27 @@ const EnvChartPage = () => {
     setCanSwipeNext(false); // 오늘 기준이므로 다음으로 스와이프 불가능
   };
 
+  // const { mutateAsync: toggleCondition } = useMutation({
+  //   mutationFn: (conditionId: string, active: boolean) =>
+  //     patchToggleCondition({
+  //       conditionId,
+  //       body: {
+  //         active,
+  //       },
+  //     }),
+  // });
+
+  const handleControlToggle = async (conditionId: string, active: boolean) => {
+    await patchToggleCondition({
+      conditionId: conditionId,
+      body: {
+        active,
+      },
+    }).then(() => {
+      conditionsRefetch();
+    });
+  };
+
   // 그래디언트 색상 및 차트 색상 설정
   const getChartColors = () => {
     switch (selectedEnv) {
@@ -891,7 +914,7 @@ const EnvChartPage = () => {
                     conditionType: item.metadata.thresholdType,
                   })
                 }
-                // onToggle={() => handleControlToggle(METRIC_ENUM.TEMPERATURE)}
+                onToggle={() => handleControlToggle(item.id, !item.active)}
               />
             );
           })}
@@ -972,6 +995,7 @@ interface ThresholdModalProps {
 }
 
 type ThresholdForm = {
+  name: string;
   thresholdValue: number;
   thresholdType: CONDITION_OPTION_TYPE;
   conditionId: string;
@@ -998,7 +1022,7 @@ const ThresholdModal = ({
     mode: "all",
   });
 
-  console.log("formType", formType);
+  const { getInputError } = useInputError<ThresholdForm>({ formError: errors });
 
   useEffect(() => {
     register("thresholdType", {
@@ -1012,6 +1036,7 @@ const ThresholdModal = ({
         thresholdValue: thresholds.value,
         thresholdType: thresholds.conditionType,
         conditionId: thresholds.id,
+        name: thresholds.name,
       });
     }
   }, [thresholds, reset]);
@@ -1138,6 +1163,23 @@ const ThresholdModal = ({
           </Text>
 
           <div className="flex flex-col gap-4 mb-4">
+            <div className="flex-col items-center justify-between gap-2">
+              <Text variant="label" className="mb-2 block text-left">
+                임계 이름
+              </Text>
+              <div className="flex items-center gap-2">
+                <Input
+                  {...register("name", {
+                    required: "임계 이름은 필수 값 입니다.",
+                  })}
+                  status={getInputError("name")}
+                  placeholder="임계 이름을 입력해주세요"
+                  className={`flex-1 ${errors.name ? "border-red-500" : ""}`}
+                />
+                <Text>{getUnit(metricType)}</Text>
+              </div>
+            </div>
+
             <div className="flex-col items-center justify-start gap-2">
               <Text variant="label" className="mb-2 block text-left">
                 임계치
@@ -1150,6 +1192,7 @@ const ThresholdModal = ({
                     validate: (value) =>
                       value > 0 || "0보다 큰 값을 입력해주세요",
                   })}
+                  status={getInputError("thresholdValue")}
                   type="number"
                   min={0}
                   placeholder="임계치를 입력해주세요"
@@ -1157,11 +1200,6 @@ const ThresholdModal = ({
                 />
                 <Text>{getUnit(metricType)}</Text>
               </div>
-              {errors.thresholdValue && (
-                <p className="text-red-500 text-sm mt-1">
-                  {errors.thresholdValue.message}
-                </p>
-              )}
             </div>
 
             <div>
