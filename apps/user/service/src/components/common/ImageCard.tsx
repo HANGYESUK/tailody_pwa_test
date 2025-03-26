@@ -32,12 +32,14 @@ const ImageCard: React.FC<ImageCardProps> = ({
   };
 
   const imageContainerStyle = {
-    width: "100%",
+    width: "115px",
+    height: "115px",
     backgroundColor: "#f6f6f6",
     borderRadius: "0.5rem",
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
+    overflow: "hidden",
   };
 
   const titleStyle = {
@@ -58,12 +60,11 @@ const ImageCard: React.FC<ImageCardProps> = ({
       <div style={imageContainerStyle}>
         <img
           src={image}
-          width={115}
-          height={115}
           alt={title || ""}
           style={{
-            maxWidth: "none",
-
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
             ...(imageClassName && { className: imageClassName }),
           }}
         />
