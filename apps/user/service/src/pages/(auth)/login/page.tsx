@@ -36,7 +36,7 @@ const LoginPage = () => {
 
   const { getInputError } = useInputError<LoginFormType>({ formError: errors });
 
-  const { mutateAsync: loginMutate } = useMutation({
+  const { mutateAsync: loginMutate, isPending } = useMutation({
     mutationFn: postLogin,
   });
 
@@ -101,7 +101,11 @@ const LoginPage = () => {
               <Checkbox label={"아이디 저장"} />
             </div>
 
-            <Button disabled={!isValid} type="submit" form={"loginForm"}>
+            <Button
+              disabled={!isValid || isPending}
+              type="submit"
+              form={"loginForm"}
+            >
               로그인
             </Button>
 
