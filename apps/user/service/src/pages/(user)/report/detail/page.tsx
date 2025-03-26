@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import useHeaderUpdate from "@/hook/useHeaderUpdate";
-import { Badge, Button, Text } from "@repo/ui";
+import { Button, Text } from "@repo/ui";
 import useBottomNavUpdate from "@/hook/useBottomNavUpdate.ts";
 
 interface ReportDetailProps {
@@ -9,6 +8,7 @@ interface ReportDetailProps {
   reportName: string;
   tags: string[];
   reportPdfUrl: string;
+  onClose: () => void;
 }
 
 const ReportDetail = ({
@@ -16,9 +16,9 @@ const ReportDetail = ({
   reportName,
   tags,
   reportPdfUrl,
+  onClose,
 }: ReportDetailProps) => {
-  const navigate = useNavigate();
-  const [containerHeight, setContainerHeight] = useState(500);
+  const [containerHeight, setContainerHeight] = useState(400);
 
   // 디바이스 화면 비율에 따라 높이 계산
   useEffect(() => {
@@ -40,7 +40,7 @@ const ReportDetail = ({
   useHeaderUpdate({
     showBack: true,
     title: "보고서 상세",
-    handleBack: () => navigate(-1),
+    handleBack: () => onClose(),
   });
 
   useBottomNavUpdate({
@@ -80,20 +80,21 @@ const ReportDetail = ({
       </div>
 
       {/* Environment Data */}
-      <div className="mt-6">
-        <h2 className="font-semibold text-lg">환경 데이터</h2>
-        <div className="flex flex-wrap gap-2 mt-2 ml-2">
-          {tags.map((option) => (
-            <Badge
-              key={option}
-              variant={report.tags.includes(option) ? "default" : "outline"}
-              className="cursor-pointer py-1 px-2 font-bold"
-            >
-              {option}
-            </Badge>
-          ))}
-        </div>
-      </div>
+      {/*TODO 기획 후 추가 예정 25.03.24*/}
+      {/*<div className="mt-6">*/}
+      {/*<h2 className="font-semibold text-lg">환경 데이터</h2>*/}
+      {/*<div className="flex flex-wrap gap-2 mt-2 ml-2">*/}
+      {/*  {tags.map((option) => (*/}
+      {/*    <Badge*/}
+      {/*      key={option}*/}
+      {/*      variant={report.tags.includes(option) ? "default" : "outline"}*/}
+      {/*      className="cursor-pointer py-1 px-2 font-bold"*/}
+      {/*    >*/}
+      {/*      {option}*/}
+      {/*    </Badge>*/}
+      {/*  ))}*/}
+      {/*</div>*/}
+      {/*</div>*/}
 
       {/* Report Container */}
       <div className="mt-6 flex-1 flex flex-col">
