@@ -31,7 +31,7 @@ interface RetryableRequest extends InternalAxiosRequestConfig {
 }
 
 interface AuthTokens {
-  token: string;
+  accessToken: string;
   refreshToken: string;
 }
 
@@ -211,17 +211,21 @@ export class HttpClient {
         {},
         {
           headers: {
-            "Refresh-Token": refreshToken,
+            "Refresh-Token": `Bearer ${refreshToken}`,
           },
         },
       );
 
-      const { token } = response.data;
+      const { accessToken } = response.data;
       // 서버에서 받은 토큰이 'Bearer '로 시작하면 제거
-      const tokenValue = token.startsWith("Bearer ")
-        ? token.substring(7)
-        : token;
+      const tokenValue = accessToken.startsWith("Bearer ")
+        ? accessToken.substring(7)
+        : accessToken;
+      const refreshTokenValue = accessToken.startsWith("Bearer ")
+        ? accessToken.substring(7)
+        : accessToken;
       localStorage.setItem("token", tokenValue);
+      localStorage.setItem("refreshToken", refreshTokenValue);
       return tokenValue;
     } catch {
       return null;
