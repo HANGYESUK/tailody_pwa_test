@@ -23,7 +23,7 @@ const PetDetail = () => {
   useHeaderUpdate({
     title: "상세정보",
     showBack: true,
-    handleBack: () => navigate(-1),
+    handleBack: () => navigate("/pets-manage", { replace: true }),
   });
 
   useBottomNavUpdate({ isShow: false });
@@ -32,7 +32,11 @@ const PetDetail = () => {
   const [searchParams] = useSearchParams();
   const petId = searchParams.get("id"); // "4"
 
-  const { data: petDetail, isLoading } = useQuery({
+  const {
+    data: petDetail,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["getPetDetail", petId],
     queryFn: () => getPetDetail(petId || ""),
   });
@@ -53,7 +57,10 @@ const PetDetail = () => {
     return (
       <PetForm
         {...isPetModal}
-        onClose={() => setIsPetModal({ type: "modified", isOpen: false })}
+        onClose={() => {
+          setIsPetModal({ type: "modified", isOpen: false });
+          refetch();
+        }}
       />
     );
   }

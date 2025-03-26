@@ -78,6 +78,9 @@ const PetForm = ({ type, formData, onClose }: PetRegisterModalProps) => {
 
   const { mutateAsync: postRegisterPet } = useMutation({
     mutationFn: postRegPet,
+    onSuccess: () => {
+      onClose();
+    },
   });
 
   const { mutateAsync: putModifiedPet } = useMutation({
@@ -90,6 +93,9 @@ const PetForm = ({ type, formData, onClose }: PetRegisterModalProps) => {
     }) => {
       return putModiPet(petId, data);
     },
+    onSuccess: () => {
+      onClose();
+    },
   });
 
   const { mutateAsync: deletePetAsync } = useMutation({
@@ -97,10 +103,8 @@ const PetForm = ({ type, formData, onClose }: PetRegisterModalProps) => {
   });
 
   const onPetSubmit = async (data: PetFormType) => {
-    console.log("type", type);
-
     if (type === "register") {
-      const response = await postRegisterPet({
+      await postRegisterPet({
         name: data.name,
         birthDate: data.birthDate,
         gender: data.gender,
@@ -108,14 +112,8 @@ const PetForm = ({ type, formData, onClose }: PetRegisterModalProps) => {
         profileImageUrl: data.imageUrl,
         breedId: Number(data.breedId),
       });
-      //TODO DRY 원칙 위배됨
-      if (response.success) {
-        navigate("/pets-manage", { replace: false });
-      } else {
-        console.log("펫 등록 실패 : ", response);
-      }
     } else {
-      const response = await putModifiedPet({
+      await putModifiedPet({
         petId: data.petId,
         data: {
           name: data.name,
@@ -126,12 +124,6 @@ const PetForm = ({ type, formData, onClose }: PetRegisterModalProps) => {
           breedId: Number(data.breedId),
         },
       });
-      //TODO DRY 원칙 위배됨
-      if (response.success) {
-        navigate("/pets-manage", { replace: false });
-      } else {
-        console.log("펫 수정 실패 : ", response);
-      }
     }
   };
 

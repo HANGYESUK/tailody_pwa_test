@@ -29,7 +29,11 @@ export default function PetManage() {
     handleBack: () => navigate(-1),
   });
 
-  const { data: petList, isLoading } = useQuery({
+  const {
+    data: petList,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["getPetList"],
     queryFn: () => getPetList(),
   });
@@ -38,7 +42,10 @@ export default function PetManage() {
     return (
       <PetForm
         {...isPetModal}
-        onClose={() => setIsPetModal({ type: undefined, isOpen: false })}
+        onClose={() => {
+          setIsPetModal({ type: undefined, isOpen: false });
+          refetch();
+        }}
       />
     );
   }
@@ -47,7 +54,7 @@ export default function PetManage() {
     <article className="flex flex-1 flex-col items-center justify-between mb-6">
       <section className="w-full flex flex-col gap-6 self-stretch">
         <div className="flex flex-col gap-2">
-          <div className="flex justify-end">
+          <div className="flex flex-row-reverse">
             <Button
               className={"w-100 p-0 font-bold"}
               variant={"ghost"}
