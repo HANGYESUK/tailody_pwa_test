@@ -1,6 +1,12 @@
-import React, { useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { IoIosArrowDown, IoMdClose } from "react-icons/io";
-import useHeaderUpdate from "@/hook/useHeaderUpdate.ts";
+import useHeaderUpdate from "@/hook/useHeaderUpdate";
 import { useNavigate } from "react-router-dom";
 import {
   Badge,
@@ -9,35 +15,44 @@ import {
   CardDescription,
   CardTitle,
   Text,
+  toastMessage,
 } from "@repo/ui";
-import useBottomNavUpdate from "@/hook/useBottomNavUpdate.ts";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import useBottomNavUpdate from "@/hook/useBottomNavUpdate";
+import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import getNotifications, {
-  NOTICE_TYPE,
-  SOURCE_TYPE,
-} from "@/api/notification/getNotifications.ts";
-import postLogout from "@/api/auth/postLogout.ts";
-import putReadNotification from "@/api/notification/putReadNotification.ts";
-import { METRIC_ENUM } from "@/api/metrics/getMetricsQuery.ts";
-import postRegCondition from "@/api/notification/postRegCondition.ts";
-import deleteNotification from "@/api/notification/deleteNotification.ts";
-
-enum ALERT_ENUM {
-  SUCCESS = "success",
-  WARNING = "warning",
-  ERROR = "error",
-}
+  CONTROL_ENUM,
+  NOTICE_ENUM,
+  SOURCE_ENUM,
+} from "@/api/notification/getNotifications";
+import putReadNotification from "@/api/notification/putReadNotification";
+import deleteNotification from "@/api/notification/deleteNotification";
+import { METRIC_ENUM } from "@/api/metrics/getMetricsQuery";
+import getNodeList from "@/api/nodes/getNodeList";
 
 // 스켈레톤 UI를 위한 배열
-const SKELETON_ARR = [0, 1, 2, 3];
+const SKELETON_ARR = [0, 1, 2, 3, 4];
+const PAGE_SIZE = 10;
+
+type SearchQueryType = {
+  nodeId: string | null;
+  metricType: METRIC_ENUM | null;
+  controlType: CONTROL_ENUM | null;
+};
 
 const AlertListPage = () => {
   // State for collapsible sections
   const [houseExpanded, setHouseExpanded] = useState(true);
-  const [dataExpanded, setDataExpanded] = useState(true);
+  const [envExpanded, setEnvExpanded] = useState(true);
   const [statusExpanded, setStatusExpanded] = useState(true);
 
   const navigate = useNavigate();
+  const loadMoreRef = useRef(null);
+
+  const [searchQuery, setSearchQuery] = useState<SearchQueryType>({
+    nodeId: null,
+    metricType: null,
+    controlType: null,
+  });
 
   useHeaderUpdate({
     showBack: true,
@@ -49,100 +64,208 @@ const AlertListPage = () => {
     isShow: false,
   });
 
-  const {
-    data: notiList,
-    refetch: notiListRefetch,
-    isLoading,
-  } = useQuery({
-    queryKey: ["getNotifications"],
-    queryFn: () => getNotifications(),
+  // Fetch node list for filters
+  const { data: nodeList, isLoading: nodeListLoading } = useInfiniteQuery({
+    queryKey: ["getNodeList"],
+    queryFn: () => getNodeList(),
+    getNextPageParam: () => undefined, // 단일 페이지로 간주
+    initialPageParam: 0,
   });
 
+  // 필터 상태를 URL 매개변수로 변환하는 함수
+  const buildUrl = useCallback(
+    (page = 0) => {
+      const queryParts: string[] = [];
+
+      // 검색 파라미터 추가
+      if (searchQuery.nodeId) {
+        queryParts.push(`nodeId=${encodeURIComponent(searchQuery.nodeId)}`);
+      }
+
+      if (searchQuery.metricType) {
+        queryParts.push(
+          `metricType=${encodeURIComponent(searchQuery.metricType)}`,
+        );
+      }
+
+      if (searchQuery.controlType) {
+        queryParts.push(
+          `controlType=${encodeURIComponent(searchQuery.controlType)}`,
+        );
+      }
+
+      // 페이지네이션 파라미터 추가
+      queryParts.push(`page=${page}`);
+      queryParts.push(`size=${PAGE_SIZE}`);
+
+      return queryParts.length > 0 ? `?${queryParts.join("&")}` : "";
+    },
+    [searchQuery],
+  );
+
+  // Infinite query for notifications with pagination
+  const {
+    data: notificationsData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading: notificationsLoading,
+    refetch,
+  } = useInfiniteQuery({
+    queryKey: ["infiniteNotifications", searchQuery],
+    queryFn: async ({ pageParam = 0 }) => {
+      const url = buildUrl(pageParam);
+      console.log("Fetching notifications with URL:", url);
+      const response = await getNotifications(url);
+      return response.data;
+    },
+    getNextPageParam: (lastPage) => {
+      if (lastPage) {
+        return lastPage?.last ? undefined : lastPage?.pageNumber + 1;
+      }
+    },
+    initialPageParam: 0,
+  });
+
+  // Mutations for notification actions
   const { mutateAsync: readNotification } = useMutation({
     mutationFn: (notificationId: string) => putReadNotification(notificationId),
-    onSuccess: () => notiListRefetch(),
+    onSuccess: () => {
+      toastMessage({
+        message: "메세지 확인 완료",
+        type: "success",
+      });
+      refetch();
+    },
   });
 
   const { mutateAsync: deleNotification } = useMutation({
     mutationFn: (notificationId: string) => deleteNotification(notificationId),
-    onSuccess: () => notiListRefetch(),
+    onSuccess: () => refetch(),
   });
 
-  // House options
-  const houseOptions = [
-    { label: "맹방이의 하우스", value: "맹방이의 하우스" },
-    { label: "고양이의 하우스", value: "고양이의 하우스" },
-    { label: "강아지의 하우스", value: "강아지의 하우스" },
-    { label: "고래블루하우스", value: "고래블루하우스" },
+  // Flatten notification data from all pages
+  const allNotifications = useMemo(() => {
+    if (!notificationsData) return [];
+    return notificationsData.pages.flatMap((page) => page?.content || []);
+  }, [notificationsData]);
+
+  // Loading state
+  const isLoading = useMemo(() => {
+    return nodeListLoading || notificationsLoading;
+  }, [nodeListLoading, notificationsLoading]);
+
+  // Intersection Observer for infinite scroll
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      {
+        root: null, // viewport 기준
+        rootMargin: "0px 0px 100px 0px", // 하단 100px 전에 감지
+        threshold: 0.1, // 10% 이상 보이면 감지
+      },
+    );
+
+    if (loadMoreRef.current) {
+      observer.observe(loadMoreRef.current);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+
+  useEffect(() => {
+    refetch();
+  }, [searchQuery]);
+
+  // Filter options
+  const houseOptions = useMemo(() => {
+    if (!nodeList?.pages?.[0]?.data) return [];
+    return nodeList.pages[0].data.map((item) => ({
+      label: item.name,
+      value: `${item.id}`,
+    }));
+  }, [nodeList]);
+
+  const envOptions = [
+    { label: "온도데이터", value: METRIC_ENUM.TEMPERATURE },
+    { label: "습도데이터", value: METRIC_ENUM.HUMIDITY },
+    { label: "소음데이터", value: METRIC_ENUM.NOISE },
+    { label: "미세먼지 상태", value: METRIC_ENUM.DUST },
   ];
 
-  // Data type options
-  const dataOptions = [
-    { label: "온도데이터", value: "온도데이터" },
-    { label: "습도데이터", value: "습도데이터" },
-    { label: "소음데이터", value: "소음데이터" },
-    { label: "미세먼지 상태", value: "미세먼지 상태" },
-  ];
-
-  // Status options
   const statusOptions = [
-    { label: "냉/난방기", value: "냉/난방기" },
-    { label: "환풍기", value: "환풍기" },
-    { label: "제습기", value: "제습기" },
-    { label: "문 개폐", value: "문 개폐" },
+    { label: "냉/난방기", value: CONTROL_ENUM.AIR_REFRESHER },
+    { label: "문 개폐", value: CONTROL_ENUM.DOOR_LOCK },
   ];
 
-  const getCardStatus = (status: NOTICE_TYPE) => {
+  // Filter toggle functions
+  const toggleNodeFilter = (nodeId: string) => {
+    setSearchQuery((prev) => {
+      return {
+        ...prev,
+        nodeId: nodeId === prev.nodeId ? null : nodeId,
+      };
+    });
+  };
+
+  const toggleEnvFilter = (metricType: METRIC_ENUM) => {
+    setSearchQuery((prev) => {
+      return {
+        ...prev,
+        metricType: metricType === prev.metricType ? null : metricType,
+      };
+    });
+  };
+
+  const toggleStatusFilter = (controlType: CONTROL_ENUM) => {
+    setSearchQuery((prev) => {
+      return {
+        ...prev,
+        controlType: controlType === prev.controlType ? null : controlType,
+      };
+    });
+  };
+
+  // Helper functions for card rendering
+  const getCardStatus = (status: NOTICE_ENUM) => {
     switch (status) {
-      case NOTICE_TYPE.INFO:
+      case NOTICE_ENUM.INFO:
         return "success";
-      case NOTICE_TYPE.WARNING:
+      case NOTICE_ENUM.WARNING:
         return "warning";
-      case NOTICE_TYPE.CRITICAL:
+      case NOTICE_ENUM.CRITICAL:
         return "error";
       default:
         return undefined;
     }
   };
 
-  const parsedSourceType = (source: SOURCE_TYPE) => {
+  const parsedSourceType = (source: SOURCE_ENUM) => {
     switch (source) {
-      case SOURCE_TYPE.NODE:
+      case SOURCE_ENUM.NODE:
         return "하우스 알림";
-      case SOURCE_TYPE.SENSOR:
+      case SOURCE_ENUM.SENSOR:
         return "센서 알림";
-      case SOURCE_TYPE.ACTUATOR:
+      case SOURCE_ENUM.ACTUATOR:
         return "동작 알림";
-      case SOURCE_TYPE.SYSTEM:
+      case SOURCE_ENUM.SYSTEM:
         return "시스템 알림";
       default:
         return "그외 알림";
     }
   };
 
-  // Alert status colors
-  const getAlertColor = (status: ALERT_ENUM) => {
-    switch (status) {
-      case ALERT_ENUM.WARNING:
-        return "bg-orange-100 border-orange-400";
-      case ALERT_ENUM.ERROR:
-        return "bg-red-50 border-red-200";
-      default:
-        return "bg-gray-50 border-gray-200";
-    }
-  };
-
-  // Selected values for dropdowns
-  const [selectedHouse, setSelectedHouse] = useState("고양이의 하우스");
-  const [selectedData, setSelectedData] = useState("미세먼지 상태");
-  const [selectedStatus, setSelectedStatus] = useState("개선기");
-
-  // 알림 목록 렌더링 함수
+  // Render notification list
   const renderNotificationList = () => {
     if (isLoading) {
-      // 로딩 중일 때 스켈레톤 UI 표시
       return SKELETON_ARR.map((index) => (
-        <Card key={index} isLoading={true}>
+        <Card key={index} skeletonProps={{ height: 82 }} isLoading={true}>
           <CardContent className="py-2 px-4">
             <div className="flex items-center justify-between mb-2">
               <CardTitle>
@@ -160,11 +283,7 @@ const AlertListPage = () => {
       ));
     }
 
-    if (
-      !notiList?.data?.notifications ||
-      notiList.data.notifications.length === 0
-    ) {
-      // 알림이 없을 때 메시지 표시
+    if (!allNotifications.length) {
       return (
         <div className="w-full flex flex-col items-center justify-center p-8 mt-6">
           <Text className="text-center text-neutral-500">알림이 없습니다.</Text>
@@ -172,12 +291,11 @@ const AlertListPage = () => {
       );
     }
 
-    // 알림 목록 표시
-    return notiList.data.notifications.map((alert, index) => (
+    return allNotifications.map((alert, index) => (
       <Card
-        key={index}
-        status={getCardStatus(alert.type)}
-        onClick={() => readNotification(`${alert.id}`)}
+        key={`${alert.id}-${index}`}
+        status={alert.read === true ? undefined : "warning"}
+        onClick={async () => await readNotification(`${alert.id}`)}
       >
         <CardContent className="py-2 px-4">
           <div className="flex items-center justify-between mb-2">
@@ -189,7 +307,7 @@ const AlertListPage = () => {
             <IoMdClose
               className="text-gray-400 cursor-pointer"
               onClick={(e) => {
-                e.stopPropagation(); // 카드 클릭 이벤트가 발생하지 않도록 방지
+                e.stopPropagation();
                 deleNotification(`${alert.id}`);
               }}
             />
@@ -212,27 +330,28 @@ const AlertListPage = () => {
         {/* House Filter */}
         <div>
           <div
-            className="flex items-center justify-between mb-2 cursor-pointer"
+            className="flex items-center justify-between py-2 cursor-pointer"
             onClick={() => setHouseExpanded(!houseExpanded)}
           >
             <span className="font-medium">하우스</span>
             <IoIosArrowDown
-              className={`transition-transform ${houseExpanded ? "" : "transform rotate-180"}`}
+              className={`transition-transform ${houseExpanded ? "rotate-180" : ""}`}
             />
           </div>
           {houseExpanded && (
             <div className="flex flex-wrap gap-2">
               {isLoading
-                ? // 로딩 중일 때 스켈레톤 배지 표시
-                  [0, 1, 2, 3].map((option) => (
+                ? SKELETON_ARR.map((option) => (
                     <Badge key={option} isLoading={true} />
                   ))
-                : houseOptions.map((option) => (
+                : houseOptions?.map((option) => (
                     <Badge
                       key={option.value}
-                      onClick={() => setSelectedHouse(option.value)}
+                      onClick={() => toggleNodeFilter(option.value)}
                       variant={
-                        selectedHouse === option.value ? "default" : "outline"
+                        searchQuery.nodeId === option.value
+                          ? "default"
+                          : "outline"
                       }
                       className="cursor-pointer py-2 px-3 font-bold"
                     >
@@ -242,48 +361,102 @@ const AlertListPage = () => {
             </div>
           )}
         </div>
-        {/*TODO 환경데이터 관련 queryParams의 부재로 이후에 처리 25.02.21*/}
+
         {/* Status Filter */}
         <div>
           <div
-            className="flex items-center justify-between mb-2 cursor-pointer"
+            className="flex items-center justify-between py-2 cursor-pointer"
             onClick={() => setStatusExpanded(!statusExpanded)}
           >
             <span className="font-medium">제어 상태</span>
             <IoIosArrowDown
-              className={`transition-transform ${statusExpanded ? "" : "transform rotate-180"}`}
+              className={`transition-transform ${statusExpanded ? "rotate-180" : ""}`}
             />
           </div>
           {statusExpanded && (
             <div className="flex flex-wrap gap-2">
-              {isLoading ? (
-                // 로딩 중일 때 스켈레톤 배지 표시
-                [0, 1, 2, 3].map((option) => (
-                  <Badge key={option} isLoading={true} />
-                ))
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {statusOptions.map((option) => (
+              {isLoading
+                ? SKELETON_ARR.map((option) => (
+                    <Badge key={option} isLoading={true} />
+                  ))
+                : statusOptions.map((option) => (
                     <Badge
                       key={option.value}
-                      onClick={() => setSelectedStatus(option.value)}
+                      onClick={() => toggleStatusFilter(option.value)}
                       variant={
-                        selectedStatus === option.value ? "default" : "outline"
+                        searchQuery.controlType === option.value
+                          ? "default"
+                          : "outline"
                       }
                       className="cursor-pointer py-2 px-3 font-bold"
                     >
                       {option.label}
                     </Badge>
                   ))}
-                </div>
-              )}
+            </div>
+          )}
+        </div>
+
+        {/* Env Filter */}
+        <div>
+          <div
+            className="flex items-center justify-between py-2 cursor-pointer"
+            onClick={() => setEnvExpanded(!envExpanded)}
+          >
+            <span className="font-medium">환경 상태</span>
+            <IoIosArrowDown
+              className={`transition-transform ${envExpanded ? "rotate-180" : ""}`}
+            />
+          </div>
+          {envExpanded && (
+            <div className="flex flex-wrap gap-2">
+              {isLoading
+                ? SKELETON_ARR.map((option) => (
+                    <Badge key={option} isLoading={true} />
+                  ))
+                : envOptions.map((option) => (
+                    <Badge
+                      key={option.value}
+                      onClick={() => toggleEnvFilter(option.value)}
+                      variant={
+                        searchQuery.metricType === option.value
+                          ? "default"
+                          : "outline"
+                      }
+                      className="cursor-pointer py-2 px-3 font-bold"
+                    >
+                      {option.label}
+                    </Badge>
+                  ))}
             </div>
           )}
         </div>
       </div>
 
       {/* Alerts List */}
-      <div className="mt-6 flex flex-col gap-3">{renderNotificationList()}</div>
+      <div className="mt-6 flex flex-col gap-3">
+        {renderNotificationList()}
+
+        {/* 스크롤 감지용 마커 */}
+        <div ref={loadMoreRef} className="w-full h-10">
+          {isFetchingNextPage && (
+            <div className="w-full py-4 flex justify-center">
+              <div className="animate-pulse flex space-x-2">
+                <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
+                <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
+                <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 목록 끝 메시지 */}
+        {!hasNextPage && allNotifications.length > 0 && (
+          <Text className="text-center text-neutral-500 py-4">
+            모든 알림을 불러왔습니다.
+          </Text>
+        )}
+      </div>
     </div>
   );
 };
