@@ -36,6 +36,8 @@ import patchModifiedCondition from "@/api/notification/patchModifiedConditions.t
 import deleteCondition from "@/api/notification/deleteCondition.ts";
 import { useInputError } from "@/hook/useInputError.ts";
 import patchToggleCondition from "@/api/notification/patchToggleCondition.ts";
+import { convertToUTCString } from "@/utils/convertToUTCString.ts";
+import { convertStringToDate } from "@/utils/convertStringToDate.ts";
 
 enum PERIOD_ENUM {
   DAY = "1일",
@@ -60,22 +62,6 @@ const EnvChartPage = () => {
   const [canSwipeNext, setCanSwipeNext] = useState<boolean>(false);
   const [nodeId, setNodeId] = useState<string>("");
 
-  // 임계치 토글 상태
-  const [alertConditionToggles, setAlertConditionToggles] = useState({
-    [METRIC_ENUM.TEMPERATURE]: false,
-    [METRIC_ENUM.HUMIDITY]: false,
-    [METRIC_ENUM.NOISE]: false,
-    [METRIC_ENUM.DUST]: false,
-  });
-
-  // 임계치 값 상태
-  const [thresholds, setThresholds] = useState({
-    [METRIC_ENUM.TEMPERATURE]: { lower: 18, upper: 26 },
-    [METRIC_ENUM.HUMIDITY]: { lower: 40, upper: 60 },
-    [METRIC_ENUM.NOISE]: { lower: 0, upper: 60 },
-    [METRIC_ENUM.DUST]: { lower: 0, upper: 50 },
-  });
-
   // 임계치 설정 모달 상태
   const [thresholdModal, setThresholdModal] = useState<{
     isOpen: boolean;
@@ -99,21 +85,6 @@ const EnvChartPage = () => {
       metricType: null,
       type: "register",
     });
-  };
-
-  // 임계치 값 변경 핸들러
-  const handleThresholdChange = (
-    metricType: METRIC_ENUM,
-    type: "min" | "max",
-    value: number,
-  ) => {
-    setThresholds((prev) => ({
-      ...prev,
-      [metricType]: {
-        ...prev[metricType],
-        [type]: value,
-      },
-    }));
   };
 
   // 임계치 모달 열기 핸들러
@@ -195,7 +166,13 @@ const EnvChartPage = () => {
     if (metricTypeParams) {
       setSelectedEnv(metricTypeParams as METRIC_ENUM);
     }
-  }, [metricTypeParams]);
+    if (startDateParams) {
+      setCurrentStartDate(convertStringToDate(startDateParams));
+    }
+    if (endDatePrams) {
+      setCurrentEndDate(convertStringToDate(endDatePrams));
+    }
+  }, [metricTypeParams, startDateParams, endDatePrams]);
 
   useEffect(() => {
     if (nodeIdParams) {
@@ -208,22 +185,13 @@ const EnvChartPage = () => {
     }
   }, [nodeList, nodeIdParams]);
 
-  // 날짜를 UTC 00:00으로 변환하는 함수 추가
-  const formatDateToISOString = (date: Date): string => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}T00:00:00`;
-  };
-
   const { data: metricsList, isLoading: isMetricLoading } = useQuery({
     queryKey: ["getMetricsQuery", nodeId, currentStartDate, currentEndDate],
     queryFn: () =>
       getMetricsQuery({
         nodeId: Number(nodeId),
-        startDate: formatDateToISOString(currentStartDate),
-        endDate: formatDateToISOString(currentEndDate),
+        startDate: convertToUTCString(currentStartDate),
+        endDate: convertToUTCString(currentEndDate),
         metricType: selectedEnv,
       }),
     enabled: !!nodeId,
@@ -927,7 +895,6 @@ const EnvChartPage = () => {
               metricType={thresholdModal.metricType}
               thresholds={thresholdModal.threshold}
               onClose={closeThresholdModal}
-              onChange={handleThresholdChange}
               onSuccessSubmit={() => conditionsRefetch()}
               onDeleteSuccess={() => conditionsRefetch()}
             />
