@@ -102,7 +102,7 @@ const HomePage = () => {
                   size={"2xl"}
                   className={"mb-4 text-wrap"}
                 >
-                  {"환경 데이터 >"}
+                  {"환경 데이터"}
                 </Text>
                 <div className="w-full max-w-full grid grid-cols-2 gap-4 box-border mb-4 overflow-hidden">
                   {[...item.sensors]
@@ -189,6 +189,8 @@ const EnvCard = ({ id, metricType, isLoading }: EnvCardProps) => {
       queryFn: () => getNodeSpecificData({ nodeId: id, metricType }),
     });
 
+  const navigate = useNavigate();
+
   // 메트릭 타입에 따라 라벨 변경
   const getMetricLabel = () => {
     switch (metricType) {
@@ -209,17 +211,21 @@ const EnvCard = ({ id, metricType, isLoading }: EnvCardProps) => {
   const getMetricValue = (data: number | undefined) => {
     const hasData = data !== undefined;
 
-    switch (metricType) {
-      case MetricType.TEMPERATURE:
-        return `${hasData ? data : 0}°C`;
-      case MetricType.HUMIDITY:
-        return `${hasData ? data : 0}%`;
-      case MetricType.NOISE:
-        return `${hasData ? data : 0}dB`;
-      case MetricType.DUST:
-        return `${hasData ? data : 0}μg/m³`;
-      default:
-        return `${hasData ? data : 0}`;
+    if (hasData) {
+      const metricData = data?.toFixed(1);
+
+      switch (metricType) {
+        case MetricType.TEMPERATURE:
+          return `${hasData ? metricData : 0}°C`;
+        case MetricType.HUMIDITY:
+          return `${hasData ? metricData : 0}%`;
+        case MetricType.NOISE:
+          return `${hasData ? metricData : 0}dB`;
+        case MetricType.DUST:
+          return `${hasData ? metricData : 0}μg/m³`;
+        default:
+          return `${hasData ? metricData : 0}`;
+      }
     }
   };
 
@@ -228,9 +234,12 @@ const EnvCard = ({ id, metricType, isLoading }: EnvCardProps) => {
       className="env-card"
       status={nodeSpecificData?.success ? "success" : "error"}
       isLoading={isNodeSpecifiDataLoading || isLoading}
+      onClick={() =>
+        navigate(`/env-chart?nodeId=${id}&metricType=${metricType}`)
+      }
     >
       <CardContent className="p-3">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-2">
           {parsedMetricTypeIcon(metricType)}
           <div className="flex items-center gap-2">
             <Text className="text-sm text-neutral-600 text-wrap">
@@ -238,7 +247,7 @@ const EnvCard = ({ id, metricType, isLoading }: EnvCardProps) => {
             </Text>
             <Text
               variant="secondary"
-              size="lg"
+              size="xs"
               className="font-semibold text-wrap"
             >
               {nodeSpecificData?.success
