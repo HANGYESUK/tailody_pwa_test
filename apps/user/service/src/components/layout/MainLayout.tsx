@@ -38,9 +38,9 @@ const navItems: NavItemsType[] = [
     icon: Home,
   },
   {
-    label: "반려동물 관리",
-    href: "/pets-manage",
-    icon: Paw,
+    label: "하우스 관리",
+    href: "/houses-manage",
+    icon: House,
   },
   {
     label: "환경 차트",
@@ -48,9 +48,9 @@ const navItems: NavItemsType[] = [
     icon: EnvChart,
   },
   {
-    label: "하우스 관리",
-    href: "/houses-manage",
-    icon: House,
+    label: "반려동물 관리",
+    href: "/pets-manage",
+    icon: Paw,
   },
   {
     label: "마이페이지",
