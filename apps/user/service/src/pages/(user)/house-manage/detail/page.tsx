@@ -1,16 +1,7 @@
 import * as React from "react";
 import { useState } from "react";
 import useHeaderUpdate from "@/hook/useHeaderUpdate";
-import {
-  Button,
-  Card,
-  CardContent,
-  Input,
-  Modal,
-  Text,
-  toastMessage,
-  Toggle,
-} from "@repo/ui";
+import { Button, Card, CardContent, Modal, Text, toastMessage } from "@repo/ui";
 import useBottomNavUpdate from "@/hook/useBottomNavUpdate";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ImageCard from "@/components/common/ImageCard.tsx";
@@ -55,76 +46,6 @@ const HouseDetail = () => {
   const { mutateAsync: nodeDelete } = useMutation({
     mutationFn: deleteNode,
   });
-
-  // 제어 토글 상태
-  const [controlToggles, setControlToggles] = useState({
-    [METRIC_ENUM.TEMPERATURE]: false,
-    [METRIC_ENUM.HUMIDITY]: false,
-    [METRIC_ENUM.NOISE]: false,
-    [METRIC_ENUM.DUST]: false,
-  });
-
-  // 임계치 설정 모달 상태
-  const [thresholdModal, setThresholdModal] = useState<{
-    isOpen: boolean;
-    title: string;
-    metricType: METRIC_ENUM | null;
-  }>({
-    isOpen: false,
-    title: "",
-    metricType: null,
-  });
-
-  // 임계치 값 상태
-  const [thresholds, setThresholds] = useState({
-    [METRIC_ENUM.TEMPERATURE]: { min: 18, max: 26 },
-    [METRIC_ENUM.HUMIDITY]: { min: 40, max: 60 },
-    [METRIC_ENUM.NOISE]: { min: 0, max: 60 },
-    [METRIC_ENUM.DUST]: { min: 0, max: 50 },
-  });
-
-  const handleControlToggle = (metricType: METRIC_ENUM) => {
-    toastMessage({
-      message: "현재 개발중 입니다.",
-    });
-    // setControlToggles((prev) => ({
-    //   ...prev,
-    //   [metricType]: !prev[metricType],
-    // }));
-  };
-
-  // 임계치 모달 열기 핸들러
-  const openThresholdModal = (title: string, metricType: METRIC_ENUM) => {
-    setThresholdModal({
-      isOpen: true,
-      title,
-      metricType,
-    });
-  };
-
-  // 임계치 모달 닫기 핸들러
-  const closeThresholdModal = () => {
-    setThresholdModal({
-      isOpen: false,
-      title: "",
-      metricType: null,
-    });
-  };
-
-  // 임계치 값 변경 핸들러
-  const handleThresholdChange = (
-    metricType: METRIC_ENUM,
-    type: "min" | "max",
-    value: number,
-  ) => {
-    setThresholds((prev) => ({
-      ...prev,
-      [metricType]: {
-        ...prev[metricType],
-        [type]: value,
-      },
-    }));
-  };
 
   // 선택된 반려동물 처리 함수
   const handlePetSubmit = (selectedPets: string[]) => {
@@ -264,37 +185,6 @@ const HouseDetail = () => {
                 />
               </div>
             </section>
-
-            {/* 제어 섹션 */}
-            <section className={sectionClass}>
-              <div className="text-lg font-bold">제어</div>
-              <div className="flex flex-col gap-3">
-                <ControlToggle
-                  title="냉 / 난방기"
-                  metricType={METRIC_ENUM.TEMPERATURE}
-                  isEnabled={controlToggles[METRIC_ENUM.TEMPERATURE]}
-                  onToggle={() => handleControlToggle(METRIC_ENUM.TEMPERATURE)}
-                />
-                <ControlToggle
-                  title="제습기"
-                  metricType={METRIC_ENUM.HUMIDITY}
-                  isEnabled={controlToggles[METRIC_ENUM.HUMIDITY]}
-                  onToggle={() => handleControlToggle(METRIC_ENUM.HUMIDITY)}
-                />
-                <ControlToggle
-                  title="문 잠금"
-                  metricType={METRIC_ENUM.NOISE}
-                  isEnabled={controlToggles[METRIC_ENUM.NOISE]}
-                  onToggle={() => handleControlToggle(METRIC_ENUM.NOISE)}
-                />
-                <ControlToggle
-                  title="환풍기"
-                  metricType={METRIC_ENUM.DUST}
-                  isEnabled={controlToggles[METRIC_ENUM.DUST]}
-                  onToggle={() => handleControlToggle(METRIC_ENUM.DUST)}
-                />
-              </div>
-            </section>
           </div>
         </div>
         <Button
@@ -310,19 +200,6 @@ const HouseDetail = () => {
           하우스 삭제
         </Button>
       </div>
-      {/*TODO 임계치 설정 API 변경 예정 25.03.14*/}
-      {/* 임계치 설정 모달 */}
-      {/*{thresholdModal.metricType && (*/}
-      {/*  <ThresholdModal*/}
-      {/*    open={thresholdModal.isOpen}*/}
-      {/*    title={thresholdModal.title}*/}
-      {/*    metricType={thresholdModal.metricType}*/}
-      {/*    thresholds={thresholds[thresholdModal.metricType]}*/}
-      {/*    onClose={closeThresholdModal}*/}
-      {/*    onChange={handleThresholdChange}*/}
-      {/*  />*/}
-      {/*)}*/}
-      {/* 반려동물 입주 Drawer */}
       <PetListDrawer
         open={isDrawerOpen}
         onOpenChange={setIsDrawerOpen}
@@ -357,32 +234,6 @@ const SensorControl = ({ title, onClick }: SensorControlProps) => {
             <Text className="text-sm text-neutral-600">{title}</Text>
           </div>
           <ArrowRight width={20} height={20} />
-        </div>
-      </CardContent>
-    </Card>
-  );
-};
-
-// 제어 토글 컴포넌트
-interface ControlToggleProps {
-  title: string;
-  metricType: METRIC_ENUM;
-  isEnabled: boolean;
-  onToggle: () => void;
-}
-
-const ControlToggle = ({
-  title,
-  metricType,
-  isEnabled,
-  onToggle,
-}: ControlToggleProps) => {
-  return (
-    <Card className="w-full">
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between">
-          <Text variant={"label"}>{title}</Text>
-          <Toggle checked={isEnabled} onCheckedChange={onToggle} />
         </div>
       </CardContent>
     </Card>
@@ -424,115 +275,6 @@ const ConfirmModal = ({
         <Text variant="label" className="font-bold mb-4 block text-left">
           {title}
         </Text>
-      </div>
-    </Modal>
-  );
-};
-
-// 임계치 설정 모달 컴포넌트
-interface ThresholdModalProps {
-  open: boolean;
-  title: string;
-  metricType: METRIC_ENUM;
-  thresholds: { min: number; max: number };
-  onClose: () => void;
-  onChange: (
-    metricType: METRIC_ENUM,
-    type: "min" | "max",
-    value: number,
-  ) => void;
-}
-
-const ThresholdModal = ({
-  open,
-  title,
-  metricType,
-  thresholds,
-  onClose,
-  onChange,
-}: ThresholdModalProps) => {
-  const getUnit = (type: METRIC_ENUM) => {
-    switch (type) {
-      case METRIC_ENUM.TEMPERATURE:
-        return "°C";
-      case METRIC_ENUM.HUMIDITY:
-        return "%";
-      case METRIC_ENUM.NOISE:
-        return "dB";
-      case METRIC_ENUM.DUST:
-        return "μg/m³";
-      default:
-        return "";
-    }
-  };
-
-  return (
-    <Modal
-      open={open}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-      primaryButton={
-        <Button
-          className="flex-1"
-          onClick={() => {
-            toastMessage({
-              message: "현재 개발중 입니다.",
-            });
-          }}
-        >
-          확인
-        </Button>
-      }
-      secondaryButton={
-        <Button variant="outline" className="flex-1" onClick={onClose}>
-          취소
-        </Button>
-      }
-      footerClassName={"flex justify-center"}
-    >
-      <div className="w-full">
-        <Text variant="label" className="font-bold mb-4 block text-left">
-          {title}
-        </Text>
-
-        <div className="flex flex-col gap-4 mb-4">
-          <div>
-            <Text variant="label" className="mb-2 block text-left">
-              하한선
-            </Text>
-            <div className="flex items-center gap-2">
-              <Input
-                type="number"
-                min={0}
-                value={thresholds.min}
-                onChange={(e) =>
-                  onChange(metricType, "min", Number(e.target.value))
-                }
-                className="flex-1"
-              />
-              <Text>{getUnit(metricType)}</Text>
-            </div>
-          </div>
-
-          <div>
-            <Text variant="label" className="mb-2 block text-left">
-              상한선
-            </Text>
-            <div className="flex items-center gap-2">
-              <Input
-                type="number"
-                min={0}
-                value={thresholds.max}
-                onChange={(e) =>
-                  onChange(metricType, "max", Number(e.target.value))
-                }
-                className="flex-1"
-              />
-              <Text>{getUnit(metricType)}</Text>
-            </div>
-          </div>
-        </div>
       </div>
     </Modal>
   );
