@@ -9,7 +9,7 @@ import {
   Text,
 } from "@repo/ui";
 import useHeaderUpdate from "@/hook/useHeaderUpdate.ts";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import getNodeList from "@/api/nodes/getNodeList.ts";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -18,8 +18,11 @@ import "swiper/css";
 import "swiper/css/pagination";
 import "./swiper-custom.css";
 import getNodeSpecificData from "@/api/nodes/getNodeSpecificData.ts";
-import HousePets from "@/pages/(user)/home/HousePets.tsx";
 import { BellIcon } from "lucide-react";
+import ImageCard from "@/components/common/ImageCard.tsx";
+import * as React from "react";
+import CardContainer from "@/components/common/CardContainer.tsx";
+import InfoRow from "@/components/common/InfoRow.tsx";
 
 const HomePage = () => {
   const navigate = useNavigate();
@@ -90,11 +93,36 @@ const HomePage = () => {
                 >
                   {`${item.house.displayName ? item.house.displayName : "하우스"}`}
                 </Text>
-                {!isLoading ? (
-                  <HousePets houseId={`${item.house.id}`} />
-                ) : (
-                  <Card isLoading={isLoading} />
-                )}
+                <CardContainer isLoading={isLoading}>
+                  <div className="flex h-[156px] items-center justify-start gap-2">
+                    {/* 이미지 섹션 */}
+                    <ImageCard
+                      image={
+                        "https://shop-phinf.pstatic.net/20240208_218/17073198750473FU7z_JPEG/108455770760680883_1702835757.jpg?type=m510"
+                      }
+                      title={item.house.displayName}
+                    />
+
+                    {/* 정보 섹션 */}
+                    <div className="flex grow flex-col justify-center gap-2">
+                      <InfoRow
+                        label={"하우스 타입"}
+                        value={item.house.productType}
+                      />
+
+                      <InfoRow
+                        label="하우스 사이즈"
+                        value={item.house.productSize}
+                      />
+
+                      <Link to={`/houses-manage/detail?id=${item.id}`}>
+                        <Button variant={"outline"} size={"sm"}>
+                          상세보기
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                </CardContainer>
               </div>
               <div className="mt-6">
                 <Text
