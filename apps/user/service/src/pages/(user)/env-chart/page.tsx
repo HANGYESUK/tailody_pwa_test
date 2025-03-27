@@ -13,7 +13,7 @@ import {
 } from "@repo/ui";
 import useHeaderUpdate from "@/hook/useHeaderUpdate";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import getNodeList from "@/api/nodes/getNodeList.ts";
 import {
@@ -38,6 +38,7 @@ import { useInputError } from "@/hook/useInputError.ts";
 import patchToggleCondition from "@/api/notification/patchToggleCondition.ts";
 import { convertToUTCString } from "@/utils/convertToUTCString.ts";
 import { convertStringToDate } from "@/utils/convertStringToDate.ts";
+import getNodeDetail from "@/api/nodes/getNodeDetail.ts";
 
 enum PERIOD_ENUM {
   DAY = "1일",
@@ -53,6 +54,8 @@ interface ChartDataItem {
   value: number;
   dateObj: Date;
 }
+
+const SKELETON_ARR = [0, 1, 2, 3, 4];
 
 const EnvChartPage = () => {
   const navigate = useNavigate();
@@ -160,6 +163,12 @@ const EnvChartPage = () => {
   } = useQuery({
     queryKey: ["getNodeList"],
     queryFn: getNodeList,
+  });
+
+  const { data: nodeDetail } = useQuery({
+    queryKey: ["getNodeDetail", nodeId],
+    queryFn: () => getNodeDetail(nodeId),
+    enabled: !!nodeId,
   });
 
   useEffect(() => {
@@ -434,20 +443,6 @@ const EnvChartPage = () => {
     return ticks;
   };
 
-  const houseOptions = nodeList?.data?.map((item) => {
-    return {
-      label: item.name,
-      value: `${item.id}`,
-    };
-  }) || [{ label: "하우스가 존재하지 않습니다.", value: "-1" }];
-
-  const envOptions = [
-    { label: "온도 데이터", value: METRIC_ENUM.TEMPERATURE },
-    { label: "소음 데이터", value: METRIC_ENUM.NOISE },
-    { label: "미세먼지 데이터", value: METRIC_ENUM.DUST },
-    { label: "습도 데이터", value: METRIC_ENUM.HUMIDITY },
-  ];
-
   const parsedEnvName = (metricType: METRIC_ENUM) => {
     switch (metricType) {
       case METRIC_ENUM.TEMPERATURE:
@@ -460,6 +455,24 @@ const EnvChartPage = () => {
         return "소음 데이터";
     }
   };
+
+  const houseOptions = nodeList?.data?.map((item) => {
+    return {
+      label: item.name,
+      value: `${item.id}`,
+    };
+  }) || [{ label: "하우스가 존재하지 않습니다.", value: "-1" }];
+
+  const envOptions = useMemo(() => {
+    return (
+      nodeDetail?.data?.sensors.map((item) => {
+        return {
+          label: parsedEnvName(item.metricType),
+          value: item.metricType,
+        };
+      }) || [{ label: "하우스가 존재하지 않습니다.", value: "-1" }]
+    );
+  }, [nodeId]);
 
   type FormatType = "date" | "datetime";
 
@@ -773,29 +786,31 @@ const EnvChartPage = () => {
                       fill="url(#colorValue)"
                     />
 
-                    {conditionList?.data?.map((item) => {
-                      return (
-                        <ReferenceLine
-                          y={item.metadata.thresholdValue}
-                          label={{
-                            value: `임계 상 : ${item.metadata.thresholdValue}`,
-                            position: "insideTopLeft",
-                            fill:
+                    {conditionList?.data
+                      ?.filter((item) => item.metricType === selectedEnv)
+                      .map((item) => {
+                        return (
+                          <ReferenceLine
+                            y={item.metadata.thresholdValue}
+                            label={{
+                              value: `임계 상 : ${item.metadata.thresholdValue}`,
+                              position: "insideTopLeft",
+                              fill:
+                                item.metadata.thresholdType === "UPPER_BOUND"
+                                  ? "red"
+                                  : "blue",
+                              fontSize: 12,
+                            }}
+                            stroke={
                               item.metadata.thresholdType === "UPPER_BOUND"
                                 ? "red"
-                                : "blue",
-                            fontSize: 12,
-                          }}
-                          stroke={
-                            item.metadata.thresholdType === "UPPER_BOUND"
-                              ? "red"
-                              : "blue"
-                          }
-                          strokeDasharray="3 3"
-                          ifOverflow="extendDomain"
-                        />
-                      );
-                    })}
+                                : "blue"
+                            }
+                            strokeDasharray="3 3"
+                            ifOverflow="extendDomain"
+                          />
+                        );
+                      })}
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -868,24 +883,31 @@ const EnvChartPage = () => {
           </div>
         </div>
         <div className="flex flex-col gap-3">
-          {conditionList?.data?.map((item) => {
-            return (
-              <AlertCondition
-                title={item.name}
-                metricType={selectedEnv}
-                isEnabled={item.active}
-                onModified={() =>
-                  openThresholdModal("modified", selectedEnv, {
-                    id: item.id,
-                    name: item.name,
-                    value: item.metadata.thresholdValue,
-                    conditionType: item.metadata.thresholdType,
-                  })
-                }
-                onToggle={() => handleControlToggle(item.id, !item.active)}
-              />
-            );
-          })}
+          {isLoading
+            ? SKELETON_ARR.map((item) => (
+                <Card key={item} className={"w-full"} isLoading={true} />
+              ))
+            : conditionList?.data
+                ?.filter(
+                  (item) => selectedEnv && selectedEnv === item.metricType,
+                )
+                .map((item) => (
+                  <AlertCondition
+                    key={item.id}
+                    title={item.name}
+                    metricType={item.metricType}
+                    isEnabled={item.active}
+                    onModified={() =>
+                      openThresholdModal("modified", selectedEnv, {
+                        id: item.id,
+                        name: item.name,
+                        value: item.metadata.thresholdValue,
+                        conditionType: item.metadata.thresholdType,
+                      })
+                    }
+                    onToggle={() => handleControlToggle(item.id, !item.active)}
+                  />
+                ))}
 
           {thresholdModal.metricType && (
             <ThresholdModal
@@ -1012,6 +1034,7 @@ const ThresholdModal = ({
     mutationFn: (thresholdData: {
       nodeId: string;
       body: {
+        name: string;
         metricType: METRIC_ENUM;
         metadata: {
           thresholdType: CONDITION_OPTION_TYPE;
@@ -1028,6 +1051,7 @@ const ThresholdModal = ({
       nodeId: string;
       conditionId: string;
       body: {
+        name: string;
         metricType: METRIC_ENUM;
         metadata: {
           thresholdType: CONDITION_OPTION_TYPE;
@@ -1080,6 +1104,7 @@ const ThresholdModal = ({
         await regCondition({
           nodeId,
           body: {
+            name: data.name,
             metricType,
             metadata: {
               thresholdType: data.thresholdType,
@@ -1096,6 +1121,7 @@ const ThresholdModal = ({
           nodeId,
           conditionId: data.conditionId,
           body: {
+            name: data.name,
             metricType,
             metadata: {
               thresholdType: data.thresholdType as CONDITION_OPTION_TYPE, // 명시적 타입 캐스팅 추가

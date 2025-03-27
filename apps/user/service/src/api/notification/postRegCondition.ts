@@ -8,7 +8,7 @@ export enum CONDITION_OPTION_TYPE {
 export interface PostRegConditionRequest {
   nodeId: string;
   body: {
-    // TODO name값 추가 필요 25.03.21
+    name: string;
     metricType: string;
     metadata: {
       thresholdValue: number;

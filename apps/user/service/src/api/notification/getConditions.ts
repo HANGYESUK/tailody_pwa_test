@@ -1,5 +1,6 @@
 import { apiClient } from "@/api/httpsClient.ts";
 import { CONDITION_OPTION_TYPE } from "@/api/notification/postRegCondition.ts";
+import { METRIC_ENUM } from "@/api/metrics/getMetricsQuery.ts";
 
 export type GetConditionsResponse = {
   id: string;
@@ -9,6 +10,7 @@ export type GetConditionsResponse = {
     thresholdType: CONDITION_OPTION_TYPE;
     unit: string;
   };
+  metricType: METRIC_ENUM;
   durationSeconds: 300;
   frequencyCount: 3;
   frequencyMinutes: 5;

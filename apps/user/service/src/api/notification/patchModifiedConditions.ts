@@ -5,7 +5,7 @@ export interface PatchModifiedConditionRequest {
   nodeId: string;
   conditionId: string;
   body: {
-    // TODO name값 추가 필요 25.03.21
+    name: string;
     metadata: {
       thresholdValue: number;
       thresholdType: CONDITION_OPTION_TYPE;

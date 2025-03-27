@@ -1,4 +1,5 @@
 import { apiClient } from "@/api/httpsClient";
+import { METRIC_ENUM } from "@/api/metrics/getMetricsQuery.ts";
 
 export type GetNodeDetailResponse = {
   id: number;
@@ -8,7 +9,7 @@ export type GetNodeDetailResponse = {
   denied: boolean;
   sensors: {
     id: number;
-    metricType: string;
+    metricType: METRIC_ENUM;
     description: string | null;
     displayName: string | null;
     enrolledAt: string;
