@@ -136,8 +136,7 @@ const PetListDrawer = ({
                           : pet.residenceInfo.houseInfo.displayName,
                     }}
                     disabled={
-                      !selectedPets.includes(pet.id) &&
-                      pet.residenceInfo !== null
+                      !!pet.residenceInfo && !selectedPets.includes(pet.id)
                     }
                     selectedPets={selectedPets}
                     handlePetSelect={handlePetSelect}
