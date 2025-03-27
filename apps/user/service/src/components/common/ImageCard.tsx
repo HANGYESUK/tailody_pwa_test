@@ -32,8 +32,8 @@ const ImageCard: React.FC<ImageCardProps> = ({
   };
 
   const imageContainerStyle = {
-    width: "115px",
-    height: "115px",
+    width: "120px",
+    height: "100px",
     backgroundColor: "#f6f6f6",
     borderRadius: "0.5rem",
     display: "flex",
