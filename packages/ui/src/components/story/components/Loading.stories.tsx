@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import LoadingComponent from "../../common/loading";
 import React from "react";
+import { LoadingComponent } from "../../common";
 
 // 컴포넌트에서 타입을 직접 가져오는 대신 여기서 정의
 type LoadingVariant = "default" | "circle" | "rotate";

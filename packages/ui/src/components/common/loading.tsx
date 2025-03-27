@@ -5,7 +5,7 @@ type LoadingVariant = "default" | "circle" | "rotate";
 type LoadingSizes = "sm" | "md" | "lg";
 type LoadingColors = "primary" | "secondary" | "neutral" | "white";
 
-export interface LoadingProps {
+interface LoadingProps {
   /**
    * 로딩 아이콘 스타일
    * @default 'default'
@@ -41,7 +41,7 @@ export interface LoadingProps {
   className?: string;
 }
 
-const Loading = ({
+const LoadingComponent = ({
   variant = "default",
   size = "md",
   color = "primary",
@@ -58,26 +58,44 @@ const Loading = ({
 
   // 색상 매핑
   const colorMap = {
-    primary: "text-blue-500",
-    secondary: "text-purple-500",
-    neutral: "text-gray-500",
-    white: "text-white",
+    primary: "brand-700",
+    secondary: "neutral-300",
+    neutral: "neutral-100",
+    white: "white",
   };
 
-  // 아이콘 선택
+  // 현재 선택된 색상 클래스
+  const colorClass = colorMap[color];
+
+  // 아이콘 선택 - 각 아이콘에 직접 색상 클래스 적용
   const LoadingIcon = () => {
     switch (variant) {
       case "circle":
-        return <LoaderCircle size={sizeMap[size]} className="animate-spin" />;
+        return (
+          <LoaderCircle
+            size={sizeMap[size]}
+            className={`animate-spin ${colorClass}`}
+          />
+        );
       case "rotate":
-        return <RotateCw size={sizeMap[size]} className="animate-spin" />;
+        return (
+          <RotateCw
+            size={sizeMap[size]}
+            className={`animate-spin ${colorClass}`}
+          />
+        );
       default:
-        return <Loader2 size={sizeMap[size]} className="animate-spin" />;
+        return (
+          <Loader2
+            size={sizeMap[size]}
+            className={`animate-spin ${colorClass}`}
+          />
+        );
     }
   };
 
-  // 컨테이너 스타일
-  const containerClasses = `flex flex-col items-center justify-center ${colorMap[color]} ${
+  // 컨테이너 스타일 - 색상 클래스는 아이콘에 직접 적용하므로 여기서는 제거
+  const containerClasses = `flex flex-col items-center justify-center ${
     fullScreen ? "fixed inset-0 bg-gray-900/50 z-50" : ""
   } ${className}`;
 
@@ -95,4 +113,5 @@ const Loading = ({
   );
 };
 
-export default Loading;
+export { LoadingComponent };
+export type { LoadingProps };

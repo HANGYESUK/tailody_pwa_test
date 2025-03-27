@@ -8,13 +8,17 @@ import {
   PasswordInput,
   Text,
   toastMessage,
+  LoadingComponent,
 } from "@repo/ui";
 import { useForm } from "react-hook-form";
 import postLogin, { PostLoginPayload } from "@/api/auth/postLogin";
 import { useInputError } from "@/hook/useInputError";
 import { useMutation } from "@tanstack/react-query";
+import { useEffect } from "react";
 
-type LoginFormType = PostLoginPayload;
+interface LoginFormType extends PostLoginPayload {
+  isSavedId: boolean;
+}
 
 const LoginPage = () => {
   const [open, setOpen] = useToggle(false);
@@ -25,12 +29,14 @@ const LoginPage = () => {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors, isValid },
   } = useForm<LoginFormType>({
     mode: "all",
     defaultValues: {
       email: "",
       password: "",
+      isSavedId: false,
     },
   });
 
@@ -40,14 +46,46 @@ const LoginPage = () => {
     mutationFn: postLogin,
   });
 
-  const onSubmit = async (data: LoginFormType) => {
-    const response = await loginMutate({ ...data });
+  // 컴포넌트 마운트 시 저장된 이메일 불러오기
+  useEffect(() => {
+    const savedEmail = localStorage.getItem("userId");
+    if (savedEmail) {
+      setValue("email", savedEmail);
+      setValue("isSavedId", true);
+    }
+  }, [setValue]);
 
-    if (response.success && response?.data) {
-      toastMessage({ message: "로그인 성공!" });
-      localStorage.setItem("userId", response?.data?.email);
-      navigate("/home");
+  // 아이디 저장 체크박스 처리 함수
+  const handleSaveEmail = (isChecked: boolean, email: string) => {
+    if (isChecked) {
+      localStorage.setItem("userId", email);
     } else {
+      localStorage.removeItem("userId");
+    }
+  };
+
+  console.log("isSavedId", watch("isSavedId"));
+
+  const onSubmit = async (data: LoginFormType) => {
+    try {
+      const response = await loginMutate({
+        email: data.email,
+        password: data.password,
+      });
+
+      console.log("data.isSavedId", data.isSavedId);
+
+      // 로그인 성공 후 아이디 저장 처리
+      handleSaveEmail(data.isSavedId, data.email);
+
+      if (response.success && response?.data) {
+        toastMessage({ message: "로그인 성공!" });
+        navigate("/home");
+      } else {
+        setOpen(true); // 로그인 실패 모달 표시
+      }
+    } catch (error) {
+      console.error("Login error:", error);
       toastMessage({
         message: "로그인 중 오류가 발생했습니다.",
         type: "error",
@@ -57,6 +95,9 @@ const LoginPage = () => {
 
   return (
     <div>
+      {isPending && (
+        <LoadingComponent color={"primary"} fullScreen={true} size={"lg"} />
+      )}
       <form id="loginForm" noValidate onSubmit={handleSubmit(onSubmit)}>
         <article className="h-full flex flex-1 flex-col items-center justify-center gap-10">
           {/* 로고 섹션 */}
@@ -97,13 +138,21 @@ const LoginPage = () => {
                 status={getInputError("password")}
               />
             </div>
-            <div>
-              <Checkbox label={"아이디 저장"} />
-            </div>
+            <Checkbox
+              label={"아이디 저장"}
+              {...register("isSavedId")}
+              onCheckedChange={(checked) => {
+                if (typeof checked === "boolean") {
+                  setValue("isSavedId", checked);
+                }
+              }}
+              defaultChecked={!!localStorage.getItem("userId")}
+            />
 
             <Button
               disabled={!isValid || isPending}
               type="submit"
+              isProgressing={isPending}
               form={"loginForm"}
             >
               로그인
@@ -135,7 +184,7 @@ const LoginPage = () => {
           <Modal
             open={open}
             onOpenChange={setOpen}
-            primaryButton={<Button>확인</Button>}
+            primaryButton={<Button onClick={() => setOpen(false)}>확인</Button>}
           >
             <p>
               이메일(아이디) 또는 비밀번호를
