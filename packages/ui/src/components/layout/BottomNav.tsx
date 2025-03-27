@@ -46,6 +46,10 @@ const BottomNav = ({ className, navItems }: BottomNavProps) => {
     };
   }, []);
 
+  useEffect(() => {
+    setCurrentPath(window.location.pathname);
+  }, [window.location.pathname]);
+
   if (!isMobile) {
     return null;
   }
@@ -62,7 +66,7 @@ const BottomNav = ({ className, navItems }: BottomNavProps) => {
         >
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = currentPath === item.href;
+            const isActive = currentPath.startsWith(item.href);
             const activeStyle = isActive ? "text-primary" : "text-gray-400";
 
             return (
