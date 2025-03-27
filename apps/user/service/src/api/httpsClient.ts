@@ -216,17 +216,18 @@ export class HttpClient {
         },
       );
 
-      const { accessToken } = response.data;
+      const accessTokenValue = response.headers?.authorization;
+      const refreshTokenValue = response.headers?.["refresh-token"];
       // 서버에서 받은 토큰이 'Bearer '로 시작하면 제거
-      const tokenValue = accessToken.startsWith("Bearer ")
-        ? accessToken.substring(7)
-        : accessToken;
-      const refreshTokenValue = accessToken.startsWith("Bearer ")
-        ? accessToken.substring(7)
-        : accessToken;
-      localStorage.setItem("token", tokenValue);
-      localStorage.setItem("refreshToken", refreshTokenValue);
-      return tokenValue;
+      const tokenPared = accessTokenValue.startsWith("Bearer ")
+        ? accessTokenValue.substring(7)
+        : accessTokenValue;
+      const refreshTokenParsed = refreshTokenValue.startsWith("Bearer ")
+        ? refreshTokenValue.substring(7)
+        : refreshTokenValue;
+      localStorage.setItem("token", tokenPared);
+      localStorage.setItem("refreshToken", refreshTokenParsed);
+      return tokenPared;
     } catch {
       return null;
     }
