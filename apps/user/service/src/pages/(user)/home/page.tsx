@@ -22,7 +22,7 @@ import getNodeSpecificData from "@/api/nodes/getNodeSpecificData.ts";
 import { BellIcon, RefreshCw } from "lucide-react";
 import ImageCard from "@/components/common/ImageCard.tsx";
 import * as React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import CardContainer from "@/components/common/CardContainer.tsx";
 import InfoRow from "@/components/common/InfoRow.tsx";
 import postRecentMetricData, {
@@ -37,6 +37,12 @@ const HomePage = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [recentMetricSuccess, setRecentMetricSuccess] = useState(false);
   const [recentMetricUpdated, setRecentMetricUpdated] = useState(false);
+
+  // 렌더링된 노드 ID를 추적하기 위한 상태
+  const [renderedNodeIds, setRenderedNodeIds] = useState<number[]>([]);
+
+  // 현재 활성화된 노드의 ID를 저장
+  const [activeNodeId, setActiveNodeId] = useState<number | null>(null);
 
   const [tempartureData, setTempartureData] = useState<number>();
   const [humidityData, setHumidityData] = useState<number>();
@@ -56,6 +62,19 @@ const HomePage = () => {
     ),
     handleBack: () => navigate(-1),
   });
+
+  // nodeList가 로드되면 첫 번째 노드의 ID를 활성화된 노드로 설정
+  useEffect(() => {
+    if (nodeList && nodeList.data && nodeList?.data?.length > 0) {
+      const firstNodeId = nodeList.data[0].id;
+      setActiveNodeId(firstNodeId);
+
+      // 첫 번째 노드 ID를 렌더링된 ID 목록에 추가
+      if (!renderedNodeIds.includes(firstNodeId)) {
+        setRenderedNodeIds([firstNodeId]);
+      }
+    }
+  }, [nodeList?.data]);
 
   const { mutateAsync: getRecentMetricData } = useMutation({
     mutationFn: ({
@@ -146,19 +165,16 @@ const HomePage = () => {
 
   // 환경 데이터 새로고침 함수
   const refreshEnvironmentData = async () => {
-    if (refreshing || !nodeList?.data?.length) return;
+    if (refreshing || !nodeList?.data?.length || !activeNodeId) return;
 
     setRefreshing(true);
     setRecentMetricSuccess(false);
     setRecentMetricUpdated(false);
 
     try {
-      // 현재 활성화된 노드 ID 가져오기
-      const currentNodeId = nodeList.data[activeIndex].id;
-
       // getRecentMetricData 호출하여 현재 노드의 데이터만 업데이트
       await getRecentMetricData({
-        nodeId: currentNodeId.toString(),
+        nodeId: activeNodeId.toString(),
         command: COMMAND_ENUM.CURRENT_METRICS,
       });
 
@@ -166,9 +182,6 @@ const HomePage = () => {
       setTimeout(() => {
         setRefreshing(false);
       }, 1000);
-
-      // 이 시점에서 recentMetricSuccess와 recentMetricUpdated는 이미 설정됨
-      // EnvCard 컴포넌트에서 이 값을 기반으로 3초 타이머를 시작할 것임
     } catch (error) {
       console.error("환경 데이터 새로고침 중 오류 발생:", error);
       setRefreshing(false);
@@ -176,7 +189,7 @@ const HomePage = () => {
       setRecentMetricUpdated(false);
 
       // 오류 발생 시 fallback으로 노드별 쿼리 무효화
-      const node = nodeList?.data[activeIndex];
+      const node = nodeList?.data?.find((node) => node.id === activeNodeId);
       if (node) {
         for (const sensor of node.sensors) {
           await queryClient.invalidateQueries({
@@ -186,12 +199,6 @@ const HomePage = () => {
       }
     }
   };
-
-  // 슬라이드 변경 시 recentMetric 상태 초기화
-  useEffect(() => {
-    setRecentMetricSuccess(false);
-    setRecentMetricUpdated(false);
-  }, [activeIndex]);
 
   if (!isLoading && nodeList?.data?.length === 0) {
     return (
@@ -234,102 +241,140 @@ const HomePage = () => {
         initialSlide={0}
         centeredSlides={true}
         touchReleaseOnEdges={true}
-        onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
+        onSlideChange={(swiper) => {
+          const newIndex = swiper.activeIndex;
+          setActiveIndex(newIndex);
+
+          if (nodeList?.data?.[newIndex]) {
+            const newNodeId = nodeList.data[newIndex].id;
+            setActiveNodeId(newNodeId);
+
+            // 이미 렌더링된 노드가 아니라면 목록에 추가
+            if (!renderedNodeIds.includes(newNodeId)) {
+              setRenderedNodeIds((prev) => [...prev, newNodeId]);
+            }
+
+            // 노드 변경 시 상태 초기화
+            setRecentMetricSuccess(false);
+            setRecentMetricUpdated(false);
+          }
+        }}
       >
-        {nodeList?.data?.map((item) => (
+        {nodeList?.data?.map((item, index) => (
+          // 첫 번째 슬라이드 또는 이미 렌더링된 노드만 렌더링
           <SwiperSlide key={item.id}>
-            <div className="slide-content">
-              <div>
-                <Text
-                  variant={"label"}
-                  size={"2xl"}
-                  className={"mb-4 text-wrap"}
-                >
-                  {`${item.house.displayName ? item.house.displayName : "하우스"}`}
-                </Text>
-                <CardContainer isLoading={isLoading}>
-                  <div className="flex h-[156px] items-center justify-start gap-2">
-                    {/* 이미지 섹션 */}
-                    <ImageCard
-                      image={
-                        "https://shop-phinf.pstatic.net/20240208_218/17073198750473FU7z_JPEG/108455770760680883_1702835757.jpg?type=m510"
-                      }
-                      title={item.house.displayName}
-                    />
+            {({ isActive, isVisible }) => (
+              <div className="slide-content">
+                {/* 이 슬라이드가 활성화된 상태이거나 이미 렌더링된 경우에만 내용 표시 */}
+                {(isActive || renderedNodeIds.includes(item.id)) && (
+                  <>
+                    <div>
+                      <Text
+                        variant={"label"}
+                        size={"2xl"}
+                        className={"mb-4 text-wrap"}
+                      >
+                        {`${item.house.displayName ? item.house.displayName : "하우스"}`}
+                      </Text>
+                      <CardContainer isLoading={isLoading}>
+                        <div className="flex h-[156px] items-center justify-start gap-2">
+                          {/* 이미지 섹션 */}
+                          <ImageCard
+                            image={
+                              "https://shop-phinf.pstatic.net/20240208_218/17073198750473FU7z_JPEG/108455770760680883_1702835757.jpg?type=m510"
+                            }
+                            title={item.house.displayName}
+                          />
 
-                    {/* 정보 섹션 */}
-                    <div className="flex grow flex-col justify-center gap-2">
-                      <InfoRow
-                        label={"하우스 타입"}
-                        value={item.house.productType}
-                      />
+                          {/* 정보 섹션 */}
+                          <div className="flex grow flex-col justify-center gap-2">
+                            <InfoRow
+                              label={"하우스 타입"}
+                              value={item.house.productType}
+                            />
 
-                      <InfoRow
-                        label="하우스 사이즈"
-                        value={item.house.productSize}
-                      />
+                            <InfoRow
+                              label="하우스 사이즈"
+                              value={item.house.productSize}
+                            />
 
-                      <Link to={`/houses-manage/detail?id=${item.id}`}>
-                        <Button variant={"outline"} size={"sm"}>
-                          상세보기
-                        </Button>
-                      </Link>
+                            <Link to={`/houses-manage/detail?id=${item.id}`}>
+                              <Button variant={"outline"} size={"sm"}>
+                                상세보기
+                              </Button>
+                            </Link>
+                          </div>
+                        </div>
+                      </CardContainer>
                     </div>
-                  </div>
-                </CardContainer>
+                    <div className="mt-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <Text
+                          variant={"label"}
+                          size={"2xl"}
+                          className={"text-wrap flex-1"}
+                        >
+                          {"환경 데이터"}
+                        </Text>
+                        {/* 새로고침 버튼 추가 */}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={refreshEnvironmentData}
+                          disabled={refreshing}
+                          className="w-3.5 p-2"
+                        >
+                          <RefreshCw
+                            className={`w-5 h-5 text-gray-600 ${refreshing ? "animate-spin" : ""}`}
+                          />
+                        </Button>
+                      </div>
+                      <div className="w-full max-w-full grid grid-cols-2 gap-4 box-border mb-4 overflow-hidden">
+                        {[...item.sensors]
+                          .sort((a, b) => {
+                            const order: Record<METRIC_ENUM, number> = {
+                              [METRIC_ENUM.TEMPERATURE]: 1,
+                              [METRIC_ENUM.HUMIDITY]: 2,
+                              [METRIC_ENUM.DUST]: 3,
+                              [METRIC_ENUM.NOISE]: 4,
+                            };
+                            return (
+                              order[a.metricType as METRIC_ENUM] -
+                              order[b.metricType as METRIC_ENUM]
+                            );
+                          })
+                          .map((sensor) => (
+                            <EnvCard
+                              key={sensor.id}
+                              id={item.id}
+                              status={sensor.connected ? "success" : "error"}
+                              metricType={sensor.metricType as METRIC_ENUM}
+                              onUpdateMetricData={updateEnvs}
+                              envData={
+                                isActive
+                                  ? parsedValue(
+                                      sensor.metricType as METRIC_ENUM,
+                                    )
+                                  : undefined
+                              }
+                              isLoading={
+                                isLoading || (refreshing && !isLoading)
+                              }
+                              recentMetricSuccess={
+                                isActive ? recentMetricSuccess : false
+                              }
+                              recentMetricUpdated={
+                                isActive ? recentMetricUpdated : false
+                              }
+                              isActive={isActive} // 활성화된 슬라이드인지 여부 전달
+                            />
+                          ))}
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
-              <div className="mt-6">
-                <div className="flex items-center justify-between mb-4">
-                  <Text
-                    variant={"label"}
-                    size={"2xl"}
-                    className={"text-wrap flex-1"}
-                  >
-                    {"환경 데이터"}
-                  </Text>
-                  {/* 새로고침 버튼 추가 */}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={refreshEnvironmentData}
-                    disabled={refreshing}
-                    className="w-3.5 p-2"
-                  >
-                    <RefreshCw
-                      className={`w-5 h-5 text-gray-600 ${refreshing ? "animate-spin" : ""}`}
-                    />
-                  </Button>
-                </div>
-                <div className="w-full max-w-full grid grid-cols-2 gap-4 box-border mb-4 overflow-hidden">
-                  {[...item.sensors]
-                    .sort((a, b) => {
-                      const order: Record<METRIC_ENUM, number> = {
-                        [METRIC_ENUM.TEMPERATURE]: 1,
-                        [METRIC_ENUM.HUMIDITY]: 2,
-                        [METRIC_ENUM.DUST]: 3,
-                        [METRIC_ENUM.NOISE]: 4,
-                      };
-                      return (
-                        order[a.metricType as METRIC_ENUM] -
-                        order[b.metricType as METRIC_ENUM]
-                      );
-                    })
-                    .map((sensor) => (
-                      <EnvCard
-                        key={sensor.id}
-                        id={item.id}
-                        status={sensor.connected ? "success" : "error"}
-                        metricType={sensor.metricType as METRIC_ENUM}
-                        onUpdateMetricData={updateEnvs}
-                        envData={parsedValue(sensor.metricType as METRIC_ENUM)}
-                        isLoading={isLoading || (refreshing && !isLoading)}
-                        recentMetricSuccess={recentMetricSuccess}
-                        recentMetricUpdated={recentMetricUpdated}
-                      />
-                    ))}
-                </div>
-              </div>
-            </div>
+            )}
           </SwiperSlide>
         ))}
       </Swiper>
@@ -375,6 +420,7 @@ interface EnvCardProps {
   isLoading: boolean;
   recentMetricSuccess: boolean;
   recentMetricUpdated: boolean;
+  isActive?: boolean; // 활성화된 슬라이드인지 여부
 }
 
 // EnvCard 컴포넌트 수정 부분
@@ -386,6 +432,7 @@ const EnvCard = ({
   isLoading,
   recentMetricSuccess,
   recentMetricUpdated,
+  isActive = false,
 }: EnvCardProps) => {
   // recentMetricData의 결과와 관계없이 항상 쿼리 활성화
   // 타이머를 통해 최근 갱신 여부 관리
@@ -396,32 +443,34 @@ const EnvCard = ({
     if (recentMetricSuccess && recentMetricUpdated) {
       setRecentRefresh(true);
 
-      // 3초 후에 다시 정기적인 쿼리를 활성화
+      // 1초 후에 다시 정기적인 쿼리를 활성화
       const timer = setTimeout(() => {
         setRecentRefresh(false);
-      }, 3000);
+      }, 1000);
 
       return () => clearTimeout(timer);
     }
   }, [recentMetricSuccess, recentMetricUpdated]);
 
-  // TODO metricType이 sensorId로 변경될 예정 25.03.11
+  // 쿼리 - 항상 활성화 (무슨 상황이든 refetchInterval에 맞춰 update)
   const {
     data: nodeSpecificData,
     isLoading: isNodeSpecifiDataLoading,
     isSuccess: isNodeSpecifiDataSuccess,
   } = useQuery({
     queryKey: ["nodeSpecificData", metricType, id],
-    refetchInterval: 30000,
+    refetchInterval: 30000, // 30초마다 항상 업데이트
     queryFn: () => getNodeSpecificData({ nodeId: id, metricType }),
-    enabled: !isLoading && !recentRefresh, // 로딩 중이 아니고 최근 갱신이 아닐 때만 쿼리 활성화
+    enabled: !isLoading, // 로딩 중이 아니면 항상 활성화, recentRefresh나 isActive 조건 제거
+    // Swiper 동작 여부, 활성화 여부와 관계없이 항상 refetchInterval에 맞춰 업데이트
   });
 
   useEffect(() => {
-    if (nodeSpecificData?.data) {
+    // 활성화된 슬라이드일 때만 데이터 업데이트
+    if (nodeSpecificData?.data && isActive) {
       onUpdateMetricData(metricType, nodeSpecificData?.data?.value);
     }
-  }, [isNodeSpecifiDataSuccess]);
+  }, [isNodeSpecifiDataSuccess, isActive, nodeSpecificData]);
 
   const navigate = useNavigate();
 
@@ -463,13 +512,14 @@ const EnvCard = ({
     }
   };
 
-  const isSuccess = recentMetricSuccess || (nodeSpecificData?.success ?? false);
+  const isSuccess =
+    (isActive && recentMetricSuccess) || (nodeSpecificData?.success ?? false);
 
   return (
     <Card
       className="env-card"
       status={isSuccess ? "success" : "error"}
-      isLoading={isNodeSpecifiDataLoading}
+      isLoading={isNodeSpecifiDataLoading && isActive} // 활성화된 슬라이드일 때만 로딩 표시
       onClick={() =>
         navigate(`/env-chart?nodeId=${id}&metricType=${metricType}`)
       }
