@@ -28,6 +28,7 @@ import putReadNotification from "@/api/notification/putReadNotification";
 import deleteNotification from "@/api/notification/deleteNotification";
 import { METRIC_ENUM } from "@/api/metrics/getMetricsQuery";
 import getNodeList from "@/api/nodes/getNodeList";
+import formatDateTime from "@/utils/formatDateTime.ts";
 
 // 스켈레톤 UI를 위한 배열
 const SKELETON_ARR = [0, 1, 2, 3, 4];
@@ -128,21 +129,31 @@ const AlertListPage = () => {
   });
 
   // Mutations for notification actions
-  const { mutateAsync: readNotification } = useMutation({
-    mutationFn: (notificationId: string) => putReadNotification(notificationId),
-    onSuccess: () => {
-      toastMessage({
-        message: "메세지 확인 완료",
-        type: "success",
-      });
-      refetch();
-    },
-  });
+  const { mutateAsync: readNotification, isPending: isReadNotiPending } =
+    useMutation({
+      mutationFn: (notificationId: string) =>
+        putReadNotification(notificationId),
+      onSuccess: () => {
+        toastMessage({
+          message: "메세지 확인 완료",
+          type: "success",
+        });
+        refetch();
+      },
+    });
 
-  const { mutateAsync: deleNotification } = useMutation({
-    mutationFn: (notificationId: string) => deleteNotification(notificationId),
-    onSuccess: () => refetch(),
-  });
+  const { mutateAsync: deleNotification, isPending: isDelNotiPending } =
+    useMutation({
+      mutationFn: (notificationId: string) =>
+        deleteNotification(notificationId),
+      onSuccess: () => {
+        toastMessage({
+          message: "메세지 삭제 완료",
+          type: "success",
+        });
+        refetch();
+      },
+    });
 
   // Flatten notification data from all pages
   const allNotifications = useMemo(() => {
@@ -263,7 +274,7 @@ const AlertListPage = () => {
 
   // Render notification list
   const renderNotificationList = () => {
-    if (isLoading) {
+    if (isLoading || isReadNotiPending || isDelNotiPending) {
       return SKELETON_ARR.map((index) => (
         <Card key={index} skeletonProps={{ height: 82 }} isLoading={true}>
           <CardContent className="py-2 px-4">
@@ -317,7 +328,9 @@ const AlertListPage = () => {
               {alert.message}
             </Text>
           </CardDescription>
-          <p className="text-xs text-gray-500 mt-1">{alert.createdAt}</p>
+          <p className="text-xs text-gray-500 mt-1">
+            {formatDateTime(alert.createdAt)}
+          </p>
         </CardContent>
       </Card>
     ));
