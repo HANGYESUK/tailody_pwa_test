@@ -1,7 +1,7 @@
 import React from "react";
 import { useToggle } from "react-use";
 import useHeaderUpdate from "@/hook/useHeaderUpdate.ts";
-import { Button, Checkbox } from "@repo/ui";
+import { Button, Checkbox, LoadingComponent } from "@repo/ui";
 import useBottomNavUpdate from "@/hook/useBottomNavUpdate.ts";
 import { useMutation } from "@tanstack/react-query";
 import putWithdraw from "@/api/auth/putWithdraw.ts";
@@ -21,7 +21,7 @@ export default function DeleteAccount() {
 
   const [check, setCheck] = useToggle(false);
 
-  const { mutateAsync: userWithdraw } = useMutation({
+  const { mutateAsync: userWithdraw, isPending } = useMutation({
     mutationFn: putWithdraw,
     onSuccess: () => {
       navigate("/login");
@@ -30,6 +30,7 @@ export default function DeleteAccount() {
 
   return (
     <article className="flex h-full flex-col justify-between">
+      {isPending && <LoadingComponent fullScreen={true} />}
       {/* 상단 콘텐츠 영역 */}
       <section className="flex-1">
         <div className="space-y-3 py-4">

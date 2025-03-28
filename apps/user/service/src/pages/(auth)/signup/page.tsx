@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useToggle } from "react-use";
 import { FiChevronRight } from "react-icons/fi";
 import TermPage from "./TermPage";
@@ -18,6 +18,7 @@ import postEmailVerify from "@/api/auth/postEmailVerify";
 import postRegister, { PostRegisterPayload } from "@/api/auth/postRegister";
 import { useInputError } from "@/hook/useInputError";
 import { useNavigate } from "react-router-dom";
+import { useMutation } from "@tanstack/react-query";
 
 type SignupFormType = PostRegisterPayload & {
   passwordConfirm: string;
@@ -80,11 +81,19 @@ export default function SignUpPage() {
     formError: errors,
   });
 
+  const { mutateAsync: emailVerify, isPending } = useMutation({
+    mutationFn: (email: string) => postEmailVerify({ email }),
+  });
+
   const handleEnterKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
       e.preventDefault();
     }
   };
+
+  const isVerifiDisabled = useMemo(() => {
+    return !watch("email") || isPending;
+  }, [getValues("email"), isPending]);
 
   const handleVerificationRequest = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -93,7 +102,7 @@ export default function SignUpPage() {
     if (!isEmailValid) return;
 
     setIsRequested(true);
-    const data = await postEmailVerify({ email: getValues("email") });
+    const data = await emailVerify(getValues("email"));
     if (data?.message && data.message) {
       toastMessage({ message: data.message as string });
     }
@@ -176,8 +185,9 @@ export default function SignUpPage() {
                   <Button
                     type="button"
                     onClick={handleVerificationRequest}
-                    disabled={!watch("email")}
+                    disabled={isVerifiDisabled}
                     className="h-12 w-[100px]"
+                    isProgressing={isPending}
                   >
                     인증요청
                   </Button>

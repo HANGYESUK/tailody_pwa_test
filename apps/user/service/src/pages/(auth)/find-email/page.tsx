@@ -1,9 +1,10 @@
 import { useState } from "react";
 import FoundEmailResult from "./FoundEmailResult";
 import useHeaderUpdate from "@/hook/useHeaderUpdate";
-import { Button, Input, Text, toastMessage } from "@repo/ui";
+import { Button, Input, LoadingComponent, Text, toastMessage } from "@repo/ui";
 import { useForm } from "react-hook-form";
 import getFindEmail, { GetFindEmailPayload } from "@/api/auth/getFindEmail";
+import { useMutation } from "@tanstack/react-query";
 
 type FindEmailForm = {
   name: string;
@@ -19,8 +20,12 @@ const FindEmailPage = () => {
 
   const { register, watch, handleSubmit } = useForm<FindEmailForm>();
 
+  const { mutateAsync: findEmail, isPending } = useMutation({
+    mutationFn: getFindEmail,
+  });
+
   const handleVerificationConfirm = async (data: GetFindEmailPayload) => {
-    const result = await getFindEmail({ name: data.name });
+    const result = await findEmail({ name: data.name });
 
     if (result.success && result.data && result.data.length === 0) {
       toastMessage({ message: "조회된 회원이 없습니다.", type: "warning" });
@@ -40,8 +45,9 @@ const FindEmailPage = () => {
       id={"findEmailForm"}
       onSubmit={handleSubmit(handleVerificationConfirm)}
     >
+      {isPending && <LoadingComponent fullScreen={true} />}
       <article className="flex flex-1 flex-col items-center justify-between">
-        <section className="flex flex-col gap-4 self-stretch">
+        <section className="flex flex-col gap-4 self-stretch w-full">
           <div className="flex flex-col gap-2">
             <div className="flex flex-col gap-1">
               <div className="flex items-end gap-2">

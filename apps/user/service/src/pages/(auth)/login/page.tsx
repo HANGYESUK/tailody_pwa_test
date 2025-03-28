@@ -64,8 +64,6 @@ const LoginPage = () => {
     }
   };
 
-  console.log("isSavedId", watch("isSavedId"));
-
   const onSubmit = async (data: LoginFormType) => {
     try {
       const response = await loginMutate({

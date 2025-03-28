@@ -30,7 +30,7 @@ const MyPage = () => {
   const logoutHandler = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("refreshToken");
-    window.location.reload();
+    window.location.href = "/login";
   };
 
   // 하단 네비게이션 표시
@@ -99,23 +99,25 @@ const MyPage = () => {
               />
             </section>
 
+            {/*TODO 앱 업데이트시 오픈 예정 25.03.28*/}
             {/* 로그 확인 섹션 */}
-            <section className={sectionClass}>
-              <Text className="text-lg font-bold mb-2">앱 로그</Text>
-              <MenuCard title="확인하기" onClick={() => handleLogCheked()} />
-            </section>
+            {/*<section className={sectionClass}>*/}
+            {/*  <Text className="text-lg font-bold mb-2">앱 로그</Text>*/}
+            {/*  <MenuCard title="확인하기" onClick={() => handleLogCheked()} />*/}
+            {/*</section>*/}
 
+            {/*TODO 다국어 추가시 오픈 예정 25.03.28*/}
             {/* 언어 섹션 */}
-            <section className={sectionClass}>
-              <Text className="text-lg font-bold mb-2">언어</Text>
-              <div className="w-full py-2">
-                <Select
-                  value={language}
-                  onValueChange={(value) => setLanguage(value)}
-                  options={options}
-                />
-              </div>
-            </section>
+            {/*<section className={sectionClass}>*/}
+            {/*  <Text className="text-lg font-bold mb-2">언어</Text>*/}
+            {/*  <div className="w-full py-2">*/}
+            {/*    <Select*/}
+            {/*      value={language}*/}
+            {/*      onValueChange={(value) => setLanguage(value)}*/}
+            {/*      options={options}*/}
+            {/*    />*/}
+            {/*  </div>*/}
+            {/*</section>*/}
           </div>
           <Button
             variant="outline"

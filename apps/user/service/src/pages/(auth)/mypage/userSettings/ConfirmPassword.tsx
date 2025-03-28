@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { Button, PasswordInput, Text, toastMessage } from "@repo/ui";
+import {
+  Button,
+  LoadingComponent,
+  PasswordInput,
+  Text,
+  toastMessage,
+} from "@repo/ui";
 import { useNavigate } from "react-router-dom";
 import useHeaderUpdate from "@/hook/useHeaderUpdate.ts";
 import { useMutation } from "@tanstack/react-query";
@@ -22,7 +28,7 @@ const ConfirmPasswordPage = () => {
     isShow: false,
   });
 
-  const { mutateAsync: loginMutate } = useMutation({
+  const { mutateAsync: loginMutate, isPending } = useMutation({
     mutationFn: postLogin,
   });
 
@@ -46,7 +52,8 @@ const ConfirmPasswordPage = () => {
     })
       .then((data) => {
         if (data.success) {
-          navigate("/find-password/password-reset");
+          const token = localStorage.getItem("token");
+          navigate(`/find-password/password-reset?token=${token}`);
         } else if (data.message) {
           toastMessage({
             message: data?.message,
@@ -61,6 +68,7 @@ const ConfirmPasswordPage = () => {
 
   return (
     <article className="flex flex-1 flex-col justify-between">
+      {isPending && <LoadingComponent fullScreen={true} />}
       <section className="flex flex-col gap-4 self-stretch">
         <div className="flex-1 flex flex-col gap-2 self-stretch">
           <Text variant={"label"}>비밀번호 확인</Text>
@@ -71,10 +79,11 @@ const ConfirmPasswordPage = () => {
           />
         </div>
       </section>
-
-      <Button disabled={!password.trim()} onClick={handlePasswordConfirm}>
-        변경
-      </Button>
+      <div className="fixed bottom-0 left-0 right-0 p-4 pb-6 bg-white max-w-md mx-auto">
+        <Button disabled={!password.trim()} onClick={handlePasswordConfirm}>
+          변경
+        </Button>
+      </div>
     </article>
   );
 };

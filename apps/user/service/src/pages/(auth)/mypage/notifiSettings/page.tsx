@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import patchModifiedNotifiSettings from "@/api/auth/patchModifiedNotifiSettings.ts";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import getNotifiSettings from "@/api/auth/getNotifiSettings.ts";
+import { Loader2 } from "lucide-react";
 
 const sectionClass = "self-stretch w-full py-2 flex flex-col gap-4 mb-4";
 
@@ -15,6 +16,9 @@ const NotificationSettingsPage = () => {
 
   const [nightNotification, setNightNotification] = useState(false);
   const [pushNotification, setPushNotification] = useState(false);
+  const [pendingType, setPendingType] = useState<"none" | "push" | "night">(
+    "none",
+  );
 
   // 헤더 설정
   useHeaderUpdate({
@@ -35,14 +39,22 @@ const NotificationSettingsPage = () => {
     queryFn: getNotifiSettings,
   });
 
-  const { mutateAsync: modifiedNodification } = useMutation({
+  const {
+    mutateAsync: modifiedNodification,
+    isPending: isNotifiChangePending,
+  } = useMutation({
     mutationFn: patchModifiedNotifiSettings,
     onSuccess: () => {
+      setPendingType("none");
       refetch();
+    },
+    onError: () => {
+      setPendingType("none");
     },
   });
 
   const handleToggle = async (toggleType: "push" | "night") => {
+    setPendingType(toggleType);
     switch (toggleType) {
       case "push":
         await modifiedNodification({
@@ -80,12 +92,14 @@ const NotificationSettingsPage = () => {
                   isEnabled={pushNotification}
                   onToggle={() => handleToggle("push")}
                   isLoading={isLoading}
+                  isPending={isNotifiChangePending && pendingType === "push"}
                 />
                 <NotificationToggleCard
                   title="야간수신 동의"
                   isEnabled={nightNotification}
                   onToggle={() => handleToggle("night")}
                   isLoading={isLoading}
+                  isPending={isNotifiChangePending && pendingType === "night"}
                 />
               </div>
             </section>
@@ -102,6 +116,7 @@ interface NotificationToggleCardProps {
   isEnabled: boolean;
   onToggle: () => void;
   isLoading: boolean;
+  isPending: boolean;
 }
 
 const NotificationToggleCard = ({
@@ -109,6 +124,7 @@ const NotificationToggleCard = ({
   isEnabled,
   onToggle,
   isLoading,
+  isPending,
 }: NotificationToggleCardProps) => {
   return (
     <Card
@@ -118,7 +134,13 @@ const NotificationToggleCard = ({
       <CardContent className="p-4">
         <div className="flex items-center justify-between">
           <Text className="text-base text-neutral-800">{title}</Text>
-          <Toggle checked={isEnabled} onCheckedChange={onToggle} />
+          {isPending ? (
+            <div className="w-10 h-5 flex items-center justify-center">
+              <Loader2 size={42} className={`animate-spin`} />
+            </div>
+          ) : (
+            <Toggle checked={isEnabled} onCheckedChange={onToggle} />
+          )}
         </div>
       </CardContent>
     </Card>

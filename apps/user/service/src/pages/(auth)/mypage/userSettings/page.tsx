@@ -1,7 +1,15 @@
 import * as React from "react";
 import { useEffect, useState } from "react";
 import useHeaderUpdate from "@/hook/useHeaderUpdate";
-import { Button, Card, CardContent, Input, Modal, Text } from "@repo/ui";
+import {
+  Button,
+  Card,
+  CardContent,
+  Input,
+  LoadingComponent,
+  Modal,
+  Text,
+} from "@repo/ui";
 import useBottomNavUpdate from "@/hook/useBottomNavUpdate";
 import { useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
@@ -38,12 +46,13 @@ const UserSettingPage = () => {
     queryFn: getMyInfo,
   });
 
-  const { mutateAsync: modifiedMyinfo } = useMutation({
-    mutationFn: patchModifiedMyInfo,
-    onSuccess: () => {
-      refetch();
-    },
-  });
+  const { mutateAsync: modifiedMyinfo, isPending: isModifiPending } =
+    useMutation({
+      mutationFn: patchModifiedMyInfo,
+      onSuccess: () => {
+        refetch();
+      },
+    });
 
   // 회원탈퇴 처리 핸들러
   const handleWithdrawal = () => {
@@ -82,6 +91,7 @@ const UserSettingPage = () => {
 
   return (
     <article className="flex h-full flex-col">
+      {isModifiPending && <LoadingComponent fullScreen={true} />}
       <div className="flex-1 overflow-y-auto">
         <div className="py-6">
           <div className="flex flex-col items-start justify-start gap-6">

@@ -14,10 +14,10 @@ const FoundEmailResult = ({ findEmails }: FoundEmailResultProps) => {
         return (
           <div
             key={`${item}-${index}`}
-            className="flex flex-col items-start justify-start gap-3"
+            className="flex flex-col items-start justify-start gap-3 w-full"
           >
             <div className="self-stretch text-lg font-bold">회원정보</div>
-            <div className="flex flex-col items-start justify-start gap-2 self-stretch rounded-xl border border-[#e7e7e7] bg-white px-4 py-6">
+            <div className="flex flex-col items-start justify-start gap-2 self-stretch rounded-xl border border-[#e7e7e7] bg-white px-4 py-6 w-full">
               <div className="self-stretch text-base font-semibold">{item}</div>
             </div>
           </div>
@@ -36,7 +36,7 @@ const FoundEmailResult = ({ findEmails }: FoundEmailResultProps) => {
         <Button
           size={"lg"}
           className="w-full flex-1"
-          onClick={() => navigate("/signin")}
+          onClick={() => navigate("/login")}
         >
           로그인
         </Button>

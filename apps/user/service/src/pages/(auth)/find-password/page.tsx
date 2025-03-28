@@ -1,4 +1,4 @@
-import { Button, Input, Text } from "@repo/ui";
+import { Button, Input, LoadingComponent, Text } from "@repo/ui";
 import { useState } from "react";
 import useHeaderUpdate from "@/hook/useHeaderUpdate";
 import { useForm } from "react-hook-form";
@@ -6,7 +6,7 @@ import postPasswordResetRequest, {
   PostPasswordResetRequestPayload,
 } from "@/api/auth/postPasswordResetRequest";
 import RequsetComplete from "@/pages/(auth)/find-password/RequsetComplete.tsx";
-import useBottomNavUpdate from "@/hook/useBottomNavUpdate.ts";
+import { useMutation } from "@tanstack/react-query";
 
 export default function FindPasswordPage() {
   useHeaderUpdate({
@@ -29,10 +29,15 @@ export default function FindPasswordPage() {
   });
   const [isResetPassword, setIsResetPassword] = useState(false);
 
+  const { mutateAsync: passwordReset, isPending } = useMutation({
+    mutationFn: ({ email }: { email: string }) =>
+      postPasswordResetRequest({ email }),
+  });
+
   const handleVerificationConfirm = async (
     data: PostPasswordResetRequestPayload,
   ) => {
-    const result = await postPasswordResetRequest({ ...data });
+    const result = await passwordReset({ ...data });
     if (result.success) {
       setIsResetPassword(true);
     }
@@ -47,6 +52,7 @@ export default function FindPasswordPage() {
       id={"passwordResetRequestForm"}
       onSubmit={handleSubmit(handleVerificationConfirm)}
     >
+      {isPending && <LoadingComponent fullScreen={true} />}
       <article className=" flex flex-1 flex-col items-center justify-between">
         <section className="w-full flex flex-col gap-4 self-stretch">
           <div className="flex flex-col gap-2">
