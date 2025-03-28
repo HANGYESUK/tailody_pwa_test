@@ -9,11 +9,12 @@ import {
   Modal,
   Select,
   Text,
+  toastMessage,
   Toggle,
 } from "@repo/ui";
 import useHeaderUpdate from "@/hook/useHeaderUpdate";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import getNodeList from "@/api/nodes/getNodeList.ts";
 import {
@@ -205,6 +206,16 @@ const EnvChartPage = () => {
       }),
     enabled: !!nodeId,
   });
+
+  // 에러 토스트 알럿
+  useEffect(() => {
+    if (metricsList?.error) {
+      toastMessage({
+        message: metricsList.error,
+        type: "error",
+      });
+    }
+  }, [metricsList]);
 
   // 날짜 포맷팅 함수
   const formatDateToDisplay = (date: Date): string => {
@@ -463,16 +474,12 @@ const EnvChartPage = () => {
     };
   }) || [{ label: "하우스가 존재하지 않습니다.", value: "-1" }];
 
-  const envOptions = useMemo(() => {
-    return (
-      nodeDetail?.data?.sensors.map((item) => {
-        return {
-          label: parsedEnvName(item.metricType),
-          value: item.metricType,
-        };
-      }) || [{ label: "하우스가 존재하지 않습니다.", value: "-1" }]
-    );
-  }, [nodeId]);
+  const envOptions = nodeDetail?.data?.sensors.map((item) => {
+    return {
+      label: parsedEnvName(item.metricType),
+      value: item.metricType,
+    };
+  }) || [{ label: "하우스가 존재하지 않습니다.", value: "-1" }];
 
   type FormatType = "date" | "datetime";
 
@@ -597,25 +604,32 @@ const EnvChartPage = () => {
     setCanSwipeNext(false); // 오늘 기준이므로 다음으로 스와이프 불가능
   };
 
-  // const { mutateAsync: toggleCondition } = useMutation({
-  //   mutationFn: (conditionId: string, active: boolean) =>
-  //     patchToggleCondition({
-  //       conditionId,
-  //       body: {
-  //         active,
-  //       },
-  //     }),
-  // });
+  const { mutateAsync: toggleCondition, isPending: toggleIsPending } =
+    useMutation({
+      mutationFn: ({
+        conditionId,
+        isActive,
+      }: {
+        conditionId: string;
+        isActive: boolean;
+      }) =>
+        patchToggleCondition({
+          conditionId,
+          body: {
+            active: isActive,
+          },
+        }),
+      onSuccess: () => {
+        toastMessage({
+          message: "임계치 활성화 변경",
+          type: "success",
+        });
+        conditionsRefetch();
+      },
+    });
 
   const handleControlToggle = async (conditionId: string, active: boolean) => {
-    await patchToggleCondition({
-      conditionId: conditionId,
-      body: {
-        active,
-      },
-    }).then(() => {
-      conditionsRefetch();
-    });
+    await toggleCondition({ conditionId, isActive: active });
   };
 
   // 그래디언트 색상 및 차트 색상 설정
@@ -695,7 +709,7 @@ const EnvChartPage = () => {
               </div>
             </div>
           </CardHeader>
-          <CardContent className="p-4">
+          <CardContent className="p-0">
             {/* 스와이프 영역 */}
             <div
               className="relative"
@@ -793,7 +807,6 @@ const EnvChartPage = () => {
                           <ReferenceLine
                             y={item.metadata.thresholdValue}
                             label={{
-                              value: `임계 상 : ${item.metadata.thresholdValue}`,
                               position: "insideTopLeft",
                               fill:
                                 item.metadata.thresholdType === "UPPER_BOUND"
@@ -823,7 +836,7 @@ const EnvChartPage = () => {
             </div>
 
             {/* 기간 배지 영역 */}
-            <div className="flex justify-center mt-4 gap-2">
+            <div className="flex justify-center gap-2">
               <Badge
                 onClick={() => handlePeriodChange(PERIOD_ENUM.DAY)}
                 variant={
@@ -854,7 +867,7 @@ const EnvChartPage = () => {
             </div>
 
             {/* 스와이프 안내 텍스트 */}
-            <div className="flex justify-center text-gray-400 text-xs mt-6">
+            <div className="flex justify-center text-gray-400 text-xs mt-6 mb-6">
               {canSwipePrevious && (
                 <span className="mr-2">← 스와이프(이전 데이터 보기)</span>
               )}
@@ -883,7 +896,7 @@ const EnvChartPage = () => {
           </div>
         </div>
         <div className="flex flex-col gap-3">
-          {isLoading
+          {isConditionLading
             ? SKELETON_ARR.map((item) => (
                 <Card key={item} className={"w-full"} isLoading={true} />
               ))
@@ -897,6 +910,7 @@ const EnvChartPage = () => {
                     title={item.name}
                     metricType={item.metricType}
                     isEnabled={item.active}
+                    isPending={toggleIsPending || isConditionLading}
                     onModified={() =>
                       openThresholdModal("modified", selectedEnv, {
                         id: item.id,
@@ -933,6 +947,7 @@ interface AlertConditionProps {
   title: string;
   metricType: METRIC_ENUM;
   isEnabled: boolean;
+  isPending: boolean;
   onModified?: () => void;
   onToggle?: () => void;
 }
@@ -941,11 +956,12 @@ const AlertCondition = ({
   title,
   metricType,
   isEnabled,
+  isPending,
   onModified,
   onToggle,
 }: AlertConditionProps) => {
   return (
-    <Card className="w-full">
+    <Card className="w-full" isLoading={isPending}>
       <CardContent className="p-4">
         <div className="flex items-center justify-between">
           <Text>{title}</Text>
