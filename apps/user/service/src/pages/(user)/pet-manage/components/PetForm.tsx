@@ -5,9 +5,11 @@ import {
   CardContent,
   DateInput,
   Input,
+  LoadingComponent,
   Modal,
   Select,
   Text,
+  toastMessage,
 } from "@repo/ui";
 import { useForm } from "react-hook-form";
 import useBottomNavUpdate from "@/hook/useBottomNavUpdate";
@@ -76,31 +78,54 @@ const PetForm = ({ type, formData, onClose }: PetRegisterModalProps) => {
     enabled: !!watch("animalType"),
   });
 
-  const { mutateAsync: postRegisterPet } = useMutation({
-    mutationFn: postRegPet,
-    onSuccess: () => {
-      onClose();
+  const { mutateAsync: postRegisterPet, isPending: isRegPending } = useMutation(
+    {
+      mutationFn: postRegPet,
+      onSuccess: () => {
+        toastMessage({
+          message: "반려동물이 등록 되었습니다.",
+          type: "success",
+        });
+        onClose();
+      },
     },
-  });
+  );
 
-  const { mutateAsync: putModifiedPet } = useMutation({
-    mutationFn: ({
-      petId,
-      data,
-    }: {
-      petId: string;
-      data: PutModifiedPetsPayload;
-    }) => {
-      return putModiPet(petId, data);
+  const { mutateAsync: putModifiedPet, isPending: isModiPending } = useMutation(
+    {
+      mutationFn: ({
+        petId,
+        data,
+      }: {
+        petId: string;
+        data: PutModifiedPetsPayload;
+      }) => {
+        return putModiPet(petId, data);
+      },
+      onSuccess: () => {
+        toastMessage({
+          message: "반려동물 정보가 수정 되었습니다.",
+          type: "success",
+        });
+        onClose();
+      },
     },
-    onSuccess: () => {
-      onClose();
-    },
-  });
+  );
 
-  const { mutateAsync: deletePetAsync } = useMutation({
+  const { mutateAsync: deletePetAsync, isPending: isDelPending } = useMutation({
     mutationFn: (petId: string) => deletePet(petId),
+    onSuccess: () => {
+      toastMessage({
+        message: "반려동물이 삭제 되었습니다.",
+        type: "success",
+      });
+      navigate("/pets-manage");
+    },
   });
+
+  const isPending = useMemo(() => {
+    return isRegPending || isModiPending || isDelPending;
+  }, [isRegPending, isModiPending, isDelPending]);
 
   const onPetSubmit = async (data: PetFormType) => {
     if (type === "register") {
@@ -221,7 +246,6 @@ const PetForm = ({ type, formData, onClose }: PetRegisterModalProps) => {
         title={"정말 삭제하시겠습니까?"}
         onClickConfirm={async () => {
           await deletePetAsync(formData?.petId || "");
-          navigate("/pets-manage");
         }}
       />
     );
@@ -229,6 +253,7 @@ const PetForm = ({ type, formData, onClose }: PetRegisterModalProps) => {
 
   return (
     <form id="petForm" onSubmit={handleSubmit(onPetSubmit)}>
+      {isPending && <LoadingComponent fullScreen={true} />}
       <article className="flex flex-1 flex-col items-center justify-between pb-12">
         <section className="w-full flex flex-col gap-6 self-stretch">
           <div className="flex flex-col gap-2">

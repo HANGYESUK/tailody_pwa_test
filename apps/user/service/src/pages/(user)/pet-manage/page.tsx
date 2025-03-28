@@ -1,42 +1,55 @@
 import { Button, Card, Text } from "@repo/ui";
 import useHeaderUpdate from "@/hook/useHeaderUpdate";
-import { useNavigate } from "react-router-dom";
 import PetForm, {
   PetFormType,
 } from "@/pages/(user)/pet-manage/components/PetForm.tsx";
 import PetCard from "@/pages/(user)/pet-manage/components/PetCard.tsx";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import getPetList from "@/api/pets/getPetList.ts";
 
 const SKELETON_ARR = [0, 1, 2, 3, 4];
 
 export default function PetManage() {
-  const navigate = useNavigate();
-
   const [isPetModal, setIsPetModal] = useState<{
     type?: "register" | "modified";
     isOpen: boolean;
     formData?: PetFormType;
   }>({
-    type: "register",
+    type: undefined,
     isOpen: false,
   });
 
-  useHeaderUpdate({
-    showBack: false,
-    title: "반려동물 관리",
-    handleBack: () => navigate(-1),
-  });
+  // TODO HotFix 코드로 리팩터링 필수(PetForm에서도 useHeaderUpdate 실행 하고 있음)
+  useHeaderUpdate(
+    isPetModal.isOpen
+      ? {
+          showBack: true,
+          title: "반려동물 등록",
+          handleBack: () => {
+            setIsPetModal({ type: undefined, isOpen: false });
+            refetch();
+          },
+        } // 빈 설정(PetForm에서 덮어씀)
+      : { showBack: false, title: "반려동물 관리" },
+  );
 
   const {
-    data: petList,
+    data: res,
     isLoading,
     refetch,
   } = useQuery({
     queryKey: ["getPetList"],
     queryFn: () => getPetList(),
   });
+
+  const petList = useMemo(() => {
+    return res?.data || [];
+  }, [res]);
+
+  useEffect(() => {
+    refetch();
+  }, []);
 
   if (isPetModal.isOpen) {
     return (
@@ -69,8 +82,8 @@ export default function PetManage() {
               SKELETON_ARR.map((item) => (
                 <Card key={item} className={"w-full"} isLoading={true} />
               ))
-            ) : petList?.data?.length && petList?.data?.length > 0 ? (
-              petList.data.map((item) => (
+            ) : petList.length > 0 ? (
+              petList.map((item) => (
                 <PetCard
                   key={item.id}
                   id={item.id}

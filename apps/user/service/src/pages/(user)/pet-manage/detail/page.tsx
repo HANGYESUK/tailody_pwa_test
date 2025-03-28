@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import useHeaderUpdate from "@/hook/useHeaderUpdate";
 import { Button, Card, cn, Text } from "@repo/ui";
 import useBottomNavUpdate from "@/hook/useBottomNavUpdate";
@@ -23,7 +23,7 @@ const PetDetail = () => {
   useHeaderUpdate({
     title: "상세정보",
     showBack: true,
-    handleBack: () => navigate("/pets-manage", { replace: true }),
+    handleBack: () => navigate(-1),
   });
 
   useBottomNavUpdate({ isShow: false });
