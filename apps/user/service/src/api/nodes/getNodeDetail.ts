@@ -34,6 +34,7 @@ export type GetNodeDetailResponse = {
       name: string;
       birthDate: string;
       weight: number;
+      gender: string;
       breed: {
         id: number;
         type: string;
@@ -41,6 +42,7 @@ export type GetNodeDetailResponse = {
         name: string;
         description: string;
       };
+      profileImageUrl: string;
     }[];
   };
   createdAt: string;
