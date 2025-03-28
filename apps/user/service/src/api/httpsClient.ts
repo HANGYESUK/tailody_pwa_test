@@ -106,7 +106,10 @@ export class HttpClient {
         }
 
         // 401 에러 및 토큰 갱신 처리
-        if (error.response?.status === 401 && !originalRequest._retry) {
+        if (
+          (error.response?.status === 401 || error.response?.status === 400) &&
+          !originalRequest._retry
+        ) {
           // refresh 요청 자체가 실패한 경우
           if (originalRequest.url?.includes("/auth/refresh")) {
             this.handleLogout();
@@ -300,7 +303,7 @@ export const createApiClient = (baseUrl: string, config?: HttpClientConfig) => {
 };
 
 export const apiClient = createApiClient(import.meta.env.VITE_API_URL || "", {
-  timeout: 5000,
+  timeout: 30000,
   retryCount: 1,
   retryDelay: 1000,
 });
