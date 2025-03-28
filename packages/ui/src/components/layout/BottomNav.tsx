@@ -59,10 +59,10 @@ const BottomNav = ({ className, navItems }: BottomNavProps) => {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-10 flex justify-center">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 flex justify-center">
       <div className="max-w-screen-md w-full">
         <div
-          className={`flex h-16 items-center justify-between border-t border-neutral-50 bg-white ${className}`}
+          className={`flex h-16 items-center justify-between border-t border-neutral-50 bg-white shadow-sm ${className}`}
         >
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -73,7 +73,10 @@ const BottomNav = ({ className, navItems }: BottomNavProps) => {
               <a
                 key={item.href}
                 href={item.href}
-                onClick={(e) => handleNavClick(item.href)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick(item.href);
+                }}
                 className="flex flex-1 flex-col items-center justify-start gap-0.5 p-1"
               >
                 {!!Icon && <Icon className={`h-6 w-6 ${activeStyle}`} />}

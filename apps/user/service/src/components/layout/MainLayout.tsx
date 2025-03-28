@@ -90,41 +90,30 @@ const MainLayout = ({ children }: MainLayoutProps) => {
   }, [location.pathname]);
 
   useEffect(() => {
-    const isToken = !!localStorage.getItem("token");
-    const isSignPage =
-      location.pathname === "/find-email" ||
-      location.pathname === "/signup" ||
-      location.pathname === "/find-password" ||
-      location.pathname === "/find-password/password-reset";
-
-    if (!isToken && !isSignPage) {
-      navigate("/login", { replace: true });
-    } else if (location.pathname === "/") {
+    if (location.pathname === "/") {
       navigate("/home");
     }
   }, []);
 
-  // 하단 네비게이션이 있는지 여부에 따라 패딩 값 조정
-  const contentPadding = navVisible && bottomNavShow ? "pb-20" : "pb-6";
-
   return (
     <QueryClientProvider client={queryClient}>
       <DefaultLayout
-        className={`flex flex-col w-full h-screen max-w-screen-md mx-auto px-6 
+        className={`flex flex-col w-full h-screen max-w-screen-md mx-auto overflow-hidden
         ${location.pathname === "/login" ? "self-center" : "self-stretch"}
-        ${navVisible && bottomNavShow && "mb-6"}
+        ${navVisible && bottomNavShow ? "mb-6" : ""}
         `}
       >
         {headerVisible && <Header {...headerProps} className="flex-shrink-0" />}
         <PageLayout
           navExcludePaths={navExcludePaths}
           showHeader={headerVisible}
-          className={`flex-1 overflow-y-auto overflow-x-hidden ${contentPadding}`}
+          forceNavVisible={navVisible && bottomNavShow}
+          className="flex-1"
         >
           <div className="w-full h-full">{children}</div>
         </PageLayout>
         {navVisible && bottomNavShow && (
-          <BottomNav navItems={navItems} className="flex-shrink-0 z-10" />
+          <BottomNav navItems={navItems} className="flex-shrink-0" />
         )}
       </DefaultLayout>
     </QueryClientProvider>

@@ -42,28 +42,47 @@ const PageLayout = ({
 
   return (
     <main
+      /* ios 디바이스 대응 패딩 */
       className={cn(
-        "relative flex flex-col",
-        // 높이와 오버플로우 처리 수정
-        "min-h-0 h-auto", // 최소 높이는 0으로, 실제 높이는 컨텐츠에 맞게
-        "overflow-y-visible overflow-x-hidden bg-white", // 기본적으로 오버플로우 visible
-        // iOS 스크롤 처리
-        "overscroll-contain",
-        "-webkit-overflow-scrolling: touch",
-        // 안전 영역 고려
+        "relative",
+        // 메인 컨텐츠 영역의 기본 스타일
+        "flex flex-1 flex-col overflow-y-auto overflow-x-hidden bg-white", // 흰색 배경, 세로 스크롤 허용, 가로 스크롤 방지, 남은 공간 채움
+
+        // iOS 스크롤 동작 제어
+        "overscroll-contain", // 스크롤 끝에서 바운스 효과 방지
+        "-webkit-overflow-scrolling: touch", // iOS에서 부드러운 스크롤 지원
+
+        // 디바이스 높이 계산 (safe area 고려)
+        "h-[calc(100dvh-constant(safe-area-inset-top)-constant(safe-area-inset-bottom))]", // 구형 iOS: 전체 높이에서 상단과 하단 safe area 제외
+        "h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))]", // 신형 iOS: 전체 높이에서 상단과 하단 safe area 제외
+
+        // 상단 여백 설정 (노치, 상태바 영역)
+        "mt-[constant(safe-area-inset-top)]", // 구형 iOS: 상단 safe area 만큼 마진
+        "mt-[env(safe-area-inset-top)]", // 신형 iOS: 상단 safe area 만큼 마진
+
+        // 헤더 고려한 상단 패딩
+        "pt-[calc(48px+env(safe-area-inset-top))]", // 헤더 높이(48px) + safe area 만큼 상단 패딩
+
+        // 바텀 네비게이션 조건부 패딩
         {
-          "pt-[calc(48px+env(safe-area-inset-top))]": showHeader,
-          "pt-[env(safe-area-inset-top)]": !showHeader,
+          // 네비게이션이 보이는 경우
+          "pb-[calc(constant(safe-area-inset-bottom)+63px)]": navVisible, // 구형 iOS: 바텀 네비게이션(63px) + safe area 만큼 하단 패딩
+          "pb-[calc(env(safe-area-inset-bottom)+63px)]": navVisible, // 신형 iOS: 바텀 네비게이션(63px) + safe area 만큼 하단 패딩
+
+          // 네비게이션이 숨겨진 경우
+          "pb-[constant(safe-area-inset-bottom)]": !navVisible,
+          "pb-[env(safe-area-inset-bottom)]": !navVisible,
         },
-        // 하단 네비게이션 패딩
-        {
-          "pb-[calc(env(safe-area-inset-bottom)+63px)]": navVisible && isMobile,
-          "pb-[env(safe-area-inset-bottom)]": !navVisible || !isMobile,
-        },
-        className,
       )}
     >
-      <div className="w-full max-w-[500px] flex flex-col flex-1">
+      {/* 컨텐츠 영역 */}
+      <div
+        className={cn(
+          "flex flex-1 flex-col p-4",
+          navVisible ? "pb-10" : "pb-6",
+          className,
+        )}
+      >
         {children}
       </div>
     </main>
