@@ -130,7 +130,9 @@ export default function HouseManage() {
           </div>
 
           {/* 필터링된 하우스 목록 표시 */}
-          <div className="w-full max-w-full grid grid-cols-2 gap-4 box-border mb-4 overflow-hidden">
+          <div
+            className={`w-full max-w-full grid ${filteredHouses?.length > 0 ? "grid-cols-2" : "grid-cols-1"} gap-4 box-border mb-4 overflow-hidden`}
+          >
             {isLoading ? (
               SKELETON_ARR.map((item) => (
                 <Card key={item} className={"w-full"} isLoading={true} />
@@ -144,7 +146,7 @@ export default function HouseManage() {
                 />
               ))
             ) : (
-              <div className="w-full flex flex-col items-center justify-center p-8">
+              <div className="w-full h-full flex flex-col items-center justify-center p-8 grid-cols-2">
                 <Text className="text-center text-neutral-500">
                   선택한 조건에 맞는 하우스가 없습니다.
                 </Text>

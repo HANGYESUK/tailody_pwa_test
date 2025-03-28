@@ -17,13 +17,14 @@ import ImageCard from "@/components/common/ImageCard.tsx";
 import { AiFillHeart } from "react-icons/ai";
 import { GENDER_ENUM } from "@/api/pets/postRegPet.ts";
 import postPetResidents from "@/api/pets/postPetResidents.ts";
+import postPetReplaceResidents from "@/api/pets/postPetReplaceResidents.ts";
 
 interface PetListDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   houseId: string;
-  selectedPetIds?: string[];
-  onSubmit: (selectedPets: string[]) => void;
+  selectedPetIds: string[];
+  onSuccess: () => void;
 }
 
 const SKELETON_ARR = [0, 1, 2, 3, 4, 5];
@@ -33,10 +34,10 @@ const PetListDrawer = ({
   onOpenChange,
   houseId,
   selectedPetIds,
-  onSubmit,
+  onSuccess,
 }: PetListDrawerProps) => {
   // 선택된 반려동물 상태
-  const [selectedPets, setSelectedPets] = useState<string[]>([]);
+  const [selectedPets, setSelectedPets] = useState<string[]>(selectedPetIds);
 
   // 펫 선택 핸들러
   const handlePetSelect = (id: string) => {
@@ -50,36 +51,26 @@ const PetListDrawer = ({
   };
 
   // 컴포넌트 내에서 펫 리스트 API 호출
-  const { data: petList, isLoading } = useQuery({
+  const {
+    data: petList,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["getPetList"],
     queryFn: () => getPetList(),
     enabled: open,
   });
 
-  const parseToISOFormat = (dateString: string) => {
-    // 입력된 문자열로부터 Date 객체 생성
-    const date = new Date(dateString);
-
-    // 날짜가 유효한지 확인
-    if (isNaN(date.getTime())) {
-      throw new Error("유효하지 않은 날짜 형식입니다.");
-    }
-
-    // ISO 형식으로 변환 (YYYY-MM-DDTHH:MM:SS)
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0"); // 월은 0부터 시작하므로 +1 필요
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}T00:00:00`;
-  };
-
   const { mutateAsync: petResidents } = useMutation({
     mutationKey: ["postPetResidents", houseId, selectedPets],
     mutationFn: () =>
-      postPetResidents(houseId, {
+      postPetReplaceResidents(houseId, {
         petIds: selectedPets,
-        checkInDate: parseToISOFormat(new Date().toDateString()),
       }),
+    onSuccess: () => {
+      refetch();
+      onSuccess();
+    },
   });
 
   // 입주하기 버튼 클릭 시 선택된 펫 목록 전달
@@ -89,16 +80,11 @@ const PetListDrawer = ({
   };
 
   useEffect(() => {
-    const result =
-      petList?.data?.filter((item) => {
-        if (selectedPetIds?.includes(item.id)) {
-          return item.id;
-        }
-      }) || [];
+    const result = (petList?.data || []).filter((item) =>
+      selectedPetIds?.includes(item.id),
+    );
 
-    if (result.length > 0) {
-      setSelectedPets(result.map((item) => item.id));
-    }
+    setSelectedPets(result.map((item) => item.id));
   }, [selectedPetIds, petList]);
 
   return (
@@ -194,6 +180,8 @@ const CheckablePetCard = ({
       });
     }
   };
+
+  console.log(`Card: selectedPets: ${selectedPets}, pet: ${pet}`);
 
   return (
     <Card

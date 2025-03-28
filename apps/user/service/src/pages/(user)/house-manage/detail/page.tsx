@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import useHeaderUpdate from "@/hook/useHeaderUpdate";
 import { Button, Card, CardContent, Modal, Text, toastMessage } from "@repo/ui";
 import useBottomNavUpdate from "@/hook/useBottomNavUpdate";
@@ -37,22 +37,19 @@ const HouseDetail = () => {
   // id 파라미터 추출
   const nodeId = searchParams.get("id") || ""; // id 파라미터가 없으면 null 반환
 
-  const { data: nodeDetail } = useQuery({
+  const { data: nodeDetailResponse, refetch } = useQuery({
     queryKey: ["getNodeDetail", nodeId],
     queryFn: () => getNodeDetail(nodeId),
     enabled: !!nodeId,
   });
 
+  const nodeDetail = useMemo(() => {
+    return nodeDetailResponse?.data;
+  }, [nodeDetailResponse]);
+
   const { mutateAsync: nodeDelete } = useMutation({
     mutationFn: deleteNode,
   });
-
-  // 선택된 반려동물 처리 함수
-  const handlePetSubmit = (selectedPets: string[]) => {
-    console.log("Selected pets:", selectedPets);
-    // 여기에 선택된 반려동물을 처리하는 로직 추가
-    // 예: 서버에 저장, 상태 업데이트 등
-  };
 
   if (!nodeId) {
     toastMessage({
@@ -61,6 +58,27 @@ const HouseDetail = () => {
     });
     navigate(-1);
   }
+
+  const selectedPets = useMemo(() => {
+    return nodeDetail?.house?.residents
+      ? nodeDetail?.house?.residents.length > 0
+        ? nodeDetail?.house.residents.map((item) => item.id)
+        : []
+      : [];
+  }, [nodeDetail?.house?.residents]);
+
+  const parsedMetricName = (metricType: METRIC_ENUM) => {
+    switch (metricType) {
+      case METRIC_ENUM.TEMPERATURE:
+        return "온도 데이터";
+      case METRIC_ENUM.DUST:
+        return "미세먼지 데이터";
+      case METRIC_ENUM.HUMIDITY:
+        return "습도 데이터";
+      case METRIC_ENUM.NOISE:
+        return "소음 데이터";
+    }
+  };
 
   if (isDeleteHouseModalOpen) {
     return (
@@ -86,7 +104,7 @@ const HouseDetail = () => {
               <ImageCard
                 imageClassName="w-full"
                 image={"/images/pomeranian.png"}
-                title={nodeDetail?.data?.house.displayName || "-"}
+                title={nodeDetail?.house.displayName || "-"}
               />
             </section>
 
@@ -104,12 +122,13 @@ const HouseDetail = () => {
             <section className={sectionClass}>
               <div className="text-lg font-bold">입주 동물</div>
               <div className="flex flex-col gap-3">
-                {nodeDetail?.data?.house.residents?.length &&
-                nodeDetail?.data?.house.residents?.length > 0 ? (
-                  nodeDetail?.data?.house.residents?.map((item) => {
+                {nodeDetail?.house.residents?.length &&
+                nodeDetail?.house.residents?.length > 0 ? (
+                  nodeDetail?.house.residents?.map((item) => {
                     return (
                       <PetCard
-                        gender={"성별"}
+                        image={item.profileImageUrl}
+                        gender={item.gender}
                         name={item.name}
                         key={item.name}
                         race={item.breed.name}
@@ -130,59 +149,22 @@ const HouseDetail = () => {
 
             {/* 환경센서 섹션 */}
             <section className={sectionClass}>
-              <div className="text-lg font-bold">임계치 설정</div>
+              <div className="text-lg font-bold">환경 데이터</div>
               <div className="flex flex-col gap-3">
-                <SensorControl
-                  title="온도"
-                  metricType={METRIC_ENUM.TEMPERATURE}
-                  houseId={1}
-                  onClick={
-                    () =>
-                      navigate(
-                        `/env-chart?nodeId=${nodeId}&metricType=${METRIC_ENUM.TEMPERATURE}`,
-                      )
-                    // openThresholdModal(
-                    //   "온도 임계치 설정",
-                    //   METRIC_ENUM.TEMPERATURE,
-                    // )
-                  }
-                />
-                <SensorControl
-                  title="습도"
-                  metricType={METRIC_ENUM.HUMIDITY}
-                  houseId={1}
-                  onClick={
-                    () =>
-                      navigate(
-                        `/env-chart?nodeId=${nodeId}&metricType=${METRIC_ENUM.HUMIDITY}`,
-                      )
-                    // openThresholdModal("습도 임계치 설정", METRIC_ENUM.HUMIDITY)
-                  }
-                />
-                <SensorControl
-                  title="소음"
-                  metricType={METRIC_ENUM.NOISE}
-                  houseId={1}
-                  onClick={
-                    () =>
-                      navigate(
-                        `/env-chart?nodeId=${nodeId}&metricType=${METRIC_ENUM.NOISE}`,
-                      )
-                    // openThresholdModal("소음 임계치 설정", METRIC_ENUM.NOISE)
-                  }
-                />
-                <SensorControl
-                  title="미세먼지"
-                  metricType={METRIC_ENUM.DUST}
-                  houseId={1}
-                  onClick={
-                    () =>
-                      navigate(
-                        `/env-chart?nodeId=${nodeId}&metricType=${METRIC_ENUM.DUST}`,
-                      )
-                    // openThresholdModal("미세먼지 임계치 설정", METRIC_ENUM.DUST)
-                  }
-                />
+                {nodeDetail?.sensors.map((item) => {
+                  return (
+                    <SensorControl
+                      title={parsedMetricName(item.metricType)}
+                      metricType={item.metricType}
+                      houseId={1}
+                      onClick={() =>
+                        navigate(
+                          `/env-chart?nodeId=${nodeId}&metricType=${item.metricType}`,
+                        )
+                      }
+                    />
+                  );
+                })}
               </div>
             </section>
           </div>
@@ -203,15 +185,9 @@ const HouseDetail = () => {
       <PetListDrawer
         open={isDrawerOpen}
         onOpenChange={setIsDrawerOpen}
-        houseId={`${nodeDetail?.data?.house.id}`}
-        selectedPetIds={
-          nodeDetail?.data?.house?.residents
-            ? nodeDetail?.data?.house?.residents.length > 0
-              ? nodeDetail?.data?.house.residents.map((item) => item.id)
-              : []
-            : []
-        }
-        onSubmit={handlePetSubmit}
+        houseId={`${nodeDetail?.house.id}`}
+        selectedPetIds={selectedPets}
+        onSuccess={() => refetch()}
       />
     </article>
   );
