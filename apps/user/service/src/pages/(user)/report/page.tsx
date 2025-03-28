@@ -71,6 +71,12 @@ const ReportListPage: React.FC = () => {
     endDate: today,
   });
 
+  // 날짜 입력 필드 상태 관리
+  const [dateInputState, setDateInputState] = useState({
+    startDateSelected: true, // 초기값이 설정되어 있으므로 true로 시작
+    endDateDisabled: false, // 초기값이 설정되어 있으므로 false로 시작
+  });
+
   // Set header configuration
   useHeaderUpdate({
     showBack: true,
@@ -229,23 +235,41 @@ const ReportListPage: React.FC = () => {
   // DateInput에서 날짜를 선택했을 때 호출되는 함수
   const handleStartDateSelect = (date: Date | undefined) => {
     if (date) {
+      // startDate를 업데이트
       setSearchParams((prev) => {
+        // 만약 선택한 startDate가 현재 endDate보다 이후라면 endDate도 함께 업데이트
+        if (prev.endDate && date > prev.endDate) {
+          return {
+            ...prev,
+            startDate: date,
+            endDate: date, // endDate를 startDate와 동일하게 설정
+          };
+        }
         return {
           ...prev,
           startDate: date,
         };
+      });
+
+      // startDate가 선택되었으므로 endDate 활성화
+      setDateInputState({
+        startDateSelected: true,
+        endDateDisabled: false,
       });
     }
   };
 
   const handleEndDateSelect = (date: Date | undefined) => {
     if (date) {
-      setSearchParams((prev) => {
-        return {
-          ...prev,
-          endDate: date,
-        };
-      });
+      // endDate는 startDate 이전 날짜를 선택할 수 없음
+      if (date >= searchParams.startDate) {
+        setSearchParams((prev) => {
+          return {
+            ...prev,
+            endDate: date,
+          };
+        });
+      }
     }
   };
 
@@ -310,6 +334,7 @@ const ReportListPage: React.FC = () => {
                     placeholder={"시작 날짜"}
                     initialValue={searchParams.startDate}
                     onSelectDate={handleStartDateSelect}
+                    maxDate={searchParams.endDate} // startDate는 endDate 이후 값 선택 불가능
                   />
                   <span className="absolute right-3 top-1/2 transform -translate-y-1/2">
                     <IoCalendarOutline className="text-gray-400" />
@@ -323,6 +348,8 @@ const ReportListPage: React.FC = () => {
                     placeholder={"종료 날짜"}
                     initialValue={searchParams.endDate}
                     onSelectDate={handleEndDateSelect}
+                    minDate={searchParams.startDate} // endDate는 startDate 이전 값 선택 불가능
+                    disabled={dateInputState.endDateDisabled} // startDate가 선택되어야 선택 가능
                   />
                   <span className="absolute right-3 top-1/2 transform -translate-y-1/2">
                     <IoCalendarOutline className="text-gray-400" />
@@ -368,19 +395,6 @@ const ReportListPage: React.FC = () => {
                       {formatTimestamp(item.createdAt)}
                     </Text>
                   </div>
-
-                  {/*TODO 보고서 템플릿 확정시 추가 or 삭제 예정 25.03.26*/}
-                  {/*<div className="flex flex-wrap gap-1">*/}
-                  {/*  {reportTags.map((tag, index) => (*/}
-                  {/*    <Badge*/}
-                  {/*      key={index}*/}
-                  {/*      variant="outline"*/}
-                  {/*      className="bg-gray-100 text-xs text-gray-500 px-2 py-0"*/}
-                  {/*    >*/}
-                  {/*      {tag}*/}
-                  {/*    </Badge>*/}
-                  {/*  ))}*/}
-                  {/*</div>*/}
                 </CardContent>
               </Card>
             ))
