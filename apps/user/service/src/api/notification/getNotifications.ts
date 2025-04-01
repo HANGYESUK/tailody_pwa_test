@@ -32,7 +32,7 @@ export type GetNotificationsResponse = {
     id: number;
     channel: string;
     type: NOTICE_ENUM;
-    source_type: SOURCE_ENUM;
+    sourceType: SOURCE_ENUM;
     read: boolean;
     createdAt: string;
     message: string;

@@ -305,14 +305,14 @@ const AlertListPage = () => {
     return allNotifications.map((alert, index) => (
       <Card
         key={`${alert.id}-${index}`}
-        status={alert.read === true ? undefined : "warning"}
+        status={getCardStatus(alert.type)}
         onClick={async () => await readNotification(`${alert.id}`)}
       >
         <CardContent className="py-2 px-4">
           <div className="flex items-center justify-between mb-2">
             <CardTitle>
               <Text className={"font-bold"}>
-                {parsedSourceType(alert.source_type)}
+                {parsedSourceType(alert.sourceType)}
               </Text>
             </CardTitle>
             <IoMdClose
@@ -328,9 +328,14 @@ const AlertListPage = () => {
               {alert.message}
             </Text>
           </CardDescription>
-          <p className="text-xs text-gray-500 mt-1">
-            {formatDateTime(alert.createdAt)}
-          </p>
+          <div className="flex items-center justify-between mt-1">
+            <p className="text-xs text-gray-500">
+              {formatDateTime(alert.createdAt)}
+            </p>
+            <p className="text-xs text-gray-500">
+              {alert.read ? "읽음" : "읽지않음"}
+            </p>
+          </div>
         </CardContent>
       </Card>
     ));
