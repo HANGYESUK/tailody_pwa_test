@@ -74,6 +74,7 @@ export default function SignUpPage() {
       password: "",
       passwordConfirm: "",
       name: "",
+      agreeTerms: false,
     },
   });
 
@@ -120,13 +121,17 @@ export default function SignUpPage() {
   const handleSingleCheck = (type: TermType["type"], checked: boolean) => {
     setTermAgreements((prev) => {
       const newState = { ...prev, [type]: checked };
-      const requiredChecked = TERMS.filter((term) => term.required).every(
+      // 모든 필수 약관이 체크되었는지 확인
+      const allRequiredChecked = TERMS.filter((term) => term.required).every(
         (term) => newState[term.type],
       );
 
+      // agreeTerms 값도 업데이트
+      setValue("agreeTerms", allRequiredChecked);
+
       return {
         ...newState,
-        allChecked: requiredChecked,
+        allChecked: allRequiredChecked,
       };
     });
   };
@@ -312,23 +317,30 @@ export default function SignUpPage() {
         <Drawer
           open={termsDrawer}
           onOpenChange={setTermsDrawer}
-          className="px-4 py-6"
+          className="rounded-xl px-6 py-8 shadow-lg max-h-[80vh]"
         >
-          <section className="space-y-10">
-            <section className="flex flex-col gap-3 self-stretch">
-              <div className="flex items-center justify-start gap-2 self-stretch rounded-lg bg-[#f4f4f4] px-3 py-2">
+          <section className="space-y-8">
+            <header className="mb-4 mt-6">
+              <Text variant="label" className="font-bold text-lg text-center">
+                이용약관 동의
+              </Text>
+            </header>
+
+            <section className="flex flex-col gap-4 self-stretch">
+              <div className="flex items-center justify-start gap-2 self-stretch rounded-lg px-4 py-3">
                 <Checkbox
                   label="약관 전체 동의"
-                  checked={getValues("agreeTerms")}
+                  checked={termAgreements.allChecked}
                   onCheckedChange={handleAllCheck}
+                  className="font-medium"
                 />
               </div>
 
-              <ul className="flex flex-col items-start justify-start gap-3 self-stretch px-3">
+              <ul className="flex flex-col items-start justify-start gap-4 self-stretch px-2">
                 {TERMS.map(({ type, label, required }) => (
                   <li
                     key={type}
-                    className="flex items-center justify-between gap-2 self-stretch"
+                    className="flex items-center justify-between gap-2 self-stretch pb-2"
                   >
                     <Checkbox
                       label={`${required ? "(필수)" : "(선택)"} ${label}`}
@@ -339,16 +351,25 @@ export default function SignUpPage() {
                         handleSingleCheck(type, checked)
                       }
                     />
-                    <FiChevronRight
-                      className="h-5 w-5 cursor-pointer text-neutral-200"
+                    <button
+                      type="button"
                       onClick={() => setSelectedTerm(type)}
-                    />
+                      className="flex items-center text-gray-500 hover:text-gray-700"
+                    >
+                      <span className="text-sm mr-1">보기</span>
+                      <FiChevronRight className="h-5 w-5" />
+                    </button>
                   </li>
                 ))}
               </ul>
             </section>
 
-            <Button form="signupForm" disabled={!isTermsValid} type="submit">
+            <Button
+              form="signupForm"
+              disabled={!isTermsValid}
+              type="submit"
+              className="w-full mb-4 mt-6"
+            >
               회원 가입
             </Button>
           </section>
