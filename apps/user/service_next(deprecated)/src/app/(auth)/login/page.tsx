@@ -116,7 +116,7 @@ const LoginPage = () => {
                 href="/find-password"
                 className="text-sm font-medium text-[#6e6e6e]"
               >
-                비밀번호 찾기
+                비밀번호 재설정
               </Link>
             </div>
           </section>
