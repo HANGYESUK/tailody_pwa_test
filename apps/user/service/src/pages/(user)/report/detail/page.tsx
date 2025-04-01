@@ -58,15 +58,17 @@ const ReportDetail = ({
 
   // PDF 다운로드 처리 함수
   const handleDownload = () => {
-    // PDF 다운로드 링크 생성 및 클릭
-    const link = document.createElement("a");
-    link.href = reportPdfUrl;
-    link.download = `${reportName || "report"}.pdf`;
-    link.target = "_blank";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    alert("다운로드를 시작합니다.");
+    alert("다운로드를 위해 외부 브라우저로 이동합니다.");
+
+    //@ts-ignore
+    window.ReactNativeWebView?.postMessage(
+      JSON.stringify({
+        type: "OPEN_EXTERNAL_BROWSER",
+        url: reportPdfUrl,
+      }),
+    );
+
+    onClose();
   };
 
   return (
