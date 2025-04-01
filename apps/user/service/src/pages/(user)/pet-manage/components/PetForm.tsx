@@ -374,7 +374,10 @@ const PetForm = ({ type, formData, onClose }: PetRegisterModalProps) => {
                 <div className="flex-1 flex flex-col gap-2 self-stretch">
                   <Text variant={"label"}>생일</Text>
                   <DateInput
-                    placeholder={"2025.01.23"}
+                    {...register("birthDate", {
+                      required: "생일은 필수값 입니다.",
+                    })}
+                    placeholder={"생일을 입력해주세요"}
                     value={watch("birthDate")} // value 속성 추가
                     onSelectDate={(date) => {
                       if (date) {
