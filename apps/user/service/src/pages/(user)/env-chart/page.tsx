@@ -189,7 +189,7 @@ const EnvChartPage = () => {
       setNodeId(nodeIdParams);
       return;
     }
-    if (nodeList?.data) {
+    if (nodeList?.data && nodeList?.data.length > 0) {
       setNodeId(`${nodeList.data[0].id}`);
       return;
     }
