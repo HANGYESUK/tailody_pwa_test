@@ -7,6 +7,7 @@ import {
   Checkbox,
   Drawer,
   Input,
+  LoadingComponent,
   Modal,
   PasswordInput,
   Text,
@@ -19,6 +20,7 @@ import postRegister, { PostRegisterPayload } from "@/api/auth/postRegister";
 import { useInputError } from "@/hook/useInputError";
 import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
+import postLogin from "@/api/auth/postLogin.ts";
 
 type SignupFormType = PostRegisterPayload & {
   passwordConfirm: string;
@@ -109,6 +111,10 @@ export default function SignUpPage() {
     }
   };
 
+  const { mutateAsync: postSignup, isPending: isSignupPending } = useMutation({
+    mutationFn: postRegister,
+  });
+
   const handleAllCheck = (checked: boolean) => {
     setTermAgreements({
       allChecked: checked,
@@ -141,7 +147,7 @@ export default function SignUpPage() {
   );
 
   const handleSignUp = async (data: PostRegisterPayload) => {
-    const result = await postRegister({ ...data });
+    const result = await postSignup({ ...data });
 
     if (result.success) {
       navigate("/signup_complete");
@@ -165,6 +171,7 @@ export default function SignUpPage() {
 
   return (
     <form id="signupForm" onSubmit={handleSubmit(handleSignUp)}>
+      {isSignupPending && <LoadingComponent fullScreen={true} />}
       <article className="flex flex-1 flex-col items-center justify-between">
         <section className="w-full flex flex-col gap-6 self-stretch">
           <div className="flex flex-col gap-2">
@@ -306,7 +313,7 @@ export default function SignUpPage() {
               e.preventDefault();
               setTermsDrawer(true);
             }}
-            disabled={!isValid}
+            // disabled={!isValid}
             className="w-full"
             type="button"
           >
@@ -366,7 +373,7 @@ export default function SignUpPage() {
 
             <Button
               form="signupForm"
-              disabled={!isTermsValid}
+              disabled={!isTermsValid || isSignupPending}
               type="submit"
               className="w-full mb-4 mt-6"
             >
