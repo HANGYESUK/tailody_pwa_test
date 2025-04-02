@@ -106,10 +106,7 @@ export class HttpClient {
         }
 
         // 401 에러 및 토큰 갱신 처리
-        if (
-          (error.response?.status === 401 || error.response?.status === 400) &&
-          !originalRequest._retry
-        ) {
+        if (error.response?.status === 401 && !originalRequest._retry) {
           // refresh 요청 자체가 실패한 경우
           if (originalRequest.url?.includes("/auth/refresh")) {
             this.handleLogout();
@@ -143,12 +140,10 @@ export class HttpClient {
               this.refreshSubscribers = [];
               return this.instance(originalRequest);
             }
-            this.handleLogout();
             throw error;
           } catch (refreshError) {
             this.isRefreshing = false;
             this.refreshSubscribers = [];
-            this.handleLogout();
             throw refreshError;
           }
         }
@@ -245,6 +240,7 @@ export class HttpClient {
   public async request<T>(config: AxiosRequestConfig): Promise<APIResponse<T>> {
     try {
       const response = await this.instance.request<APIResponse<T>>(config);
+      console.log(`[API RES] : ${response}`);
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError) {
