@@ -71,8 +71,6 @@ const LoginPage = () => {
         password: data.password,
       });
 
-      console.log("data.isSavedId", data.isSavedId);
-
       // 로그인 성공 후 아이디 저장 처리
       handleSaveEmail(data.isSavedId, data.email);
 
