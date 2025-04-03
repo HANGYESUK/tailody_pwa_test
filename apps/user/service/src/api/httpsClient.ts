@@ -142,6 +142,7 @@ export class HttpClient {
             }
             throw error;
           } catch (refreshError) {
+            this.handleLogout();
             this.isRefreshing = false;
             this.refreshSubscribers = [];
             throw refreshError;
