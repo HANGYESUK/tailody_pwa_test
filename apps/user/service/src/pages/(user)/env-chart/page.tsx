@@ -200,8 +200,8 @@ const EnvChartPage = () => {
     queryFn: () =>
       getMetricsQuery({
         nodeId: Number(nodeId),
-        startDate: convertToUTCString(currentStartDate),
-        endDate: convertToUTCString(currentEndDate),
+        from: convertToUTCString(currentStartDate),
+        to: convertToUTCString(currentEndDate),
         metricType: selectedEnv,
       }),
     enabled: !!nodeId,
