@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { IoIosArrowDown } from "react-icons/io";
 import { IoCalendarOutline } from "react-icons/io5";
 import useHeaderUpdate from "@/hook/useHeaderUpdate";
@@ -65,8 +59,12 @@ const ReportListPage: React.FC = () => {
   >(undefined);
 
   // 검색 조건 변경 시 사용할 상태
-  const [searchParams, setSearchParams] = useState({
-    reportTitle: "",
+  const [searchParams, setSearchParams] = useState<{
+    displayName?: string;
+    startDate: Date;
+    endDate: Date;
+  }>({
+    displayName: undefined,
     startDate: oneWeekAgo,
     endDate: today,
   });
@@ -96,37 +94,6 @@ const ReportListPage: React.FC = () => {
     return `${year}-${month}-${day}T00:00:00`;
   };
 
-  // Build URL parameters based on current states
-  const buildUrl = useCallback(
-    (page: number) => {
-      const queryParts: string[] = [];
-
-      // 검색 파라미터 추가
-      if (searchParams.reportTitle) {
-        queryParts.push(
-          `reportTitle=${encodeURIComponent(searchParams.reportTitle)}`,
-        );
-      }
-
-      if (searchParams.startDate) {
-        queryParts.push(
-          `startDate=${formatDateForUrl(searchParams.startDate)}`,
-        );
-      }
-
-      if (searchParams.endDate) {
-        queryParts.push(`endDate=${formatDateForUrl(searchParams.endDate)}`);
-      }
-
-      // 페이지네이션 파라미터 추가
-      queryParts.push(`page=${page}`);
-      queryParts.push(`size=${PAGE_SIZE}`);
-
-      return queryParts.length > 0 ? `?${queryParts.join("&")}` : "";
-    },
-    [searchParams],
-  );
-
   // 쿼리 키 생성 - 검색 파라미터 변경 시 새로운 키 생성
   const queryKey = useMemo(
     () => [
@@ -148,9 +115,13 @@ const ReportListPage: React.FC = () => {
   } = useInfiniteQuery({
     queryKey,
     queryFn: async ({ pageParam = 0 }) => {
-      const url = buildUrl(pageParam);
-      console.log("Fetching with URL:", url);
-      const response = await getReports(url);
+      const response = await getReports({
+        displayName: searchParams.displayName,
+        startDate: formatDateForUrl(searchParams.startDate),
+        endDate: formatDateForUrl(searchParams.endDate),
+        page: pageParam,
+        size: PAGE_SIZE,
+      });
       return response.data;
     },
     getNextPageParam: (lastPage) => {
@@ -293,12 +264,12 @@ const ReportListPage: React.FC = () => {
               <Input
                 placeholder="검색어를 입력하세요."
                 className="w-full rounded-xl border border-neutral-100"
-                value={searchParams.reportTitle}
+                value={searchParams.displayName}
                 onChange={(e) =>
                   setSearchParams((prev) => {
                     return {
                       ...prev,
-                      reportTitle: e.target.value,
+                      displayName: e.target.value,
                     };
                   })
                 }
