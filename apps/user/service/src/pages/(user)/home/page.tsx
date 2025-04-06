@@ -22,7 +22,7 @@ import getNodeSpecificData from "@/api/nodes/getNodeSpecificData.ts";
 import { BellIcon, RefreshCw } from "lucide-react";
 import ImageCard from "@/components/common/ImageCard.tsx";
 import * as React from "react";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import CardContainer from "@/components/common/CardContainer.tsx";
 import InfoRow from "@/components/common/InfoRow.tsx";
 import postRecentMetricData, {
@@ -30,24 +30,48 @@ import postRecentMetricData, {
 } from "@/api/nodes/postRecentMetricData.ts";
 import { METRIC_ENUM } from "@/api/metrics/getMetricsQuery.ts";
 
+type NodeDataType = {
+  nodeId: number;
+  envData: Record<
+    METRIC_ENUM,
+    {
+      value: number;
+      error: boolean;
+    }
+  >;
+};
+
 const HomePage = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [recentMetricSuccess, setRecentMetricSuccess] = useState(false);
-  const [recentMetricUpdated, setRecentMetricUpdated] = useState(false);
 
-  // 렌더링된 노드 ID를 추적하기 위한 상태
-  const [renderedNodeIds, setRenderedNodeIds] = useState<number[]>([]);
+  // 센서 데이터 및 에러 상태 관리
+  const [nodeData, setNodeData] = useState<NodeDataType>({
+    nodeId: -1,
+    envData: {
+      [METRIC_ENUM.TEMPERATURE]: {
+        value: 0,
+        error: false,
+      },
+      [METRIC_ENUM.HUMIDITY]: {
+        value: 0,
+        error: false,
+      },
+      [METRIC_ENUM.NOISE]: {
+        value: 0,
+        error: false,
+      },
+      [METRIC_ENUM.DUST]: {
+        value: 0,
+        error: false,
+      },
+    },
+  });
 
-  // 현재 활성화된 노드의 ID를 저장
-  const [activeNodeId, setActiveNodeId] = useState<number | null>(null);
-
-  const [tempartureData, setTempartureData] = useState<number>();
-  const [humidityData, setHumidityData] = useState<number>();
-  const [dustData, setDustData] = useState<number>();
-  const [noiseData, setNoiseData] = useState<number>();
+  // getNodeSpecificData 자동 갱신 활성화 상태
+  const [enableNodeSpecificDataRefresh, setEnableNodeSpecificDataRefresh] =
+    useState<boolean>(true);
 
   const { data: nodeList, isLoading } = useQuery({
     queryKey: ["nodeList"],
@@ -67,114 +91,192 @@ const HomePage = () => {
   useEffect(() => {
     if (nodeList && nodeList.data && nodeList?.data?.length > 0) {
       const firstNodeId = nodeList.data[0].id;
-      setActiveNodeId(firstNodeId);
-
-      // 첫 번째 노드 ID를 렌더링된 ID 목록에 추가
-      if (!renderedNodeIds.includes(firstNodeId)) {
-        setRenderedNodeIds([firstNodeId]);
-      }
+      setNodeData((prev) => {
+        return { ...prev, nodeId: firstNodeId };
+      });
     }
   }, [nodeList?.data]);
 
-  const { mutateAsync: getRecentMetricData } = useMutation({
-    mutationFn: ({
-      nodeId,
-      command,
-    }: {
-      nodeId: string;
-      command: COMMAND_ENUM;
-    }) => postRecentMetricData({ nodeId, command }),
-    onSuccess: (data) => {
-      // 성공적으로 데이터를 가져왔을 때 상태 업데이트
-      setRecentMetricSuccess(true);
+  const updateNodeData = ({
+    metricType,
+    isError,
+    value,
+  }: {
+    metricType: METRIC_ENUM;
+    isError: boolean;
+    value?: number;
+  }) => {
+    setNodeData((prev) => {
+      return {
+        ...prev,
+        envData: {
+          ...prev.envData,
+          [metricType]: {
+            value,
+            error: isError,
+          },
+        },
+      };
+    });
+  };
 
-      if (data.data) {
-        toastMessage({
-          message: "데이터를 최신화 했습니다.",
-          type: "success",
-        });
-
+  const { mutateAsync: getRecentMetricData, isPending: isRefreshPending } =
+    useMutation({
+      onSuccess: (data) => {
         // 받아온 데이터 처리
         if (data?.data) {
           const metricData = data.data;
+          let hasErrors = false;
+
           // 온도 데이터 업데이트
           if (metricData.temperature !== undefined) {
-            setTempartureData(metricData.temperature.value);
+            if (
+              metricData.temperature.value !== null &&
+              metricData.temperature.value !== undefined
+            ) {
+              updateNodeData({
+                metricType: METRIC_ENUM.TEMPERATURE,
+                isError: false,
+                value: metricData.temperature.value,
+              });
+            } else {
+              // 값이 없으면 에러 상태로 설정
+              updateNodeData({
+                metricType: METRIC_ENUM.TEMPERATURE,
+                isError: true,
+              });
+              hasErrors = true;
+            }
           }
 
           // 습도 데이터 업데이트
           if (metricData.humidity !== undefined) {
-            setHumidityData(metricData.humidity.value);
+            if (
+              metricData.humidity.value !== null &&
+              metricData.humidity.value !== undefined
+            ) {
+              updateNodeData({
+                metricType: METRIC_ENUM.HUMIDITY,
+                isError: false,
+                value: metricData.humidity.value,
+              });
+            } else {
+              // 값이 없으면 에러 상태로 설정
+              updateNodeData({
+                metricType: METRIC_ENUM.HUMIDITY,
+                isError: true,
+              });
+              hasErrors = true;
+            }
           }
 
           // 미세먼지 데이터 업데이트
           if (metricData.dust !== undefined) {
-            setDustData(metricData.dust.value);
+            if (
+              metricData.dust.value !== null &&
+              metricData.dust.value !== undefined
+            ) {
+              updateNodeData({
+                metricType: METRIC_ENUM.DUST,
+                isError: false,
+                value: metricData.dust.value,
+              });
+            } else {
+              // 값이 없으면 에러 상태로 설정
+              updateNodeData({
+                metricType: METRIC_ENUM.DUST,
+                isError: true,
+              });
+              hasErrors = true;
+            }
           }
 
           // 소음 데이터 업데이트
           if (metricData.noise !== undefined) {
-            setNoiseData(metricData.noise.value);
+            if (
+              metricData.noise.value !== null &&
+              metricData.noise.value !== undefined
+            ) {
+              updateNodeData({
+                metricType: METRIC_ENUM.NOISE,
+                isError: false,
+                value: metricData.noise.value,
+              });
+            } else {
+              // 값이 없으면 에러 상태로 설정
+              updateNodeData({
+                metricType: METRIC_ENUM.NOISE,
+                isError: true,
+              });
+              hasErrors = true;
+            }
           }
-
-          setRecentMetricUpdated(true);
+          toastMessage({
+            message: hasErrors
+              ? "일부 센서 데이터 업데이트에 실패했습니다."
+              : "데이터를 최신화 했습니다.",
+            type: hasErrors ? "warning" : "success",
+          });
+        } else {
+          // 응답은 성공했지만 데이터가 없는 경우
+          handleDataError();
         }
-      } else {
-        toastMessage({
-          message: "데이터 최신화에 실패했습니다.",
-          type: "error",
-        });
-      }
-    },
-    onError: () => {
-      // 오류 발생 시 상태 업데이트
-      setRecentMetricSuccess(false);
-      setRecentMetricUpdated(false);
-    },
-  });
+      },
+      mutationFn: ({
+        nodeId,
+        command,
+      }: {
+        nodeId: string;
+        command: COMMAND_ENUM;
+      }) => postRecentMetricData({ nodeId, command }),
+      onError: (error) => {
+        // 오류 발생 시 처리
+        handleDataError();
+      },
+    });
 
-  const updateEnvs = (metricType: METRIC_ENUM, data: number) => {
-    switch (metricType) {
-      case METRIC_ENUM.TEMPERATURE:
-        setTempartureData(data);
-        return;
-      case METRIC_ENUM.HUMIDITY:
-        setHumidityData(data);
-        return;
-      case METRIC_ENUM.NOISE:
-        setNoiseData(data);
-        return;
-      case METRIC_ENUM.DUST:
-        setDustData(data);
-        return;
-    }
+  // 데이터 에러 처리를 위한 함수
+  const handleDataError = () => {
+    Object.values(METRIC_ENUM).forEach((metricType) => {
+      updateNodeData({
+        metricType: metricType,
+        isError: true,
+      });
+    });
+
+    // getNodeSpecificData 자동 갱신 비활성화
+    setEnableNodeSpecificDataRefresh(false);
+
+    toastMessage({
+      message: "데이터 최신화에 실패했습니다.",
+      type: "error",
+    });
   };
 
   const parsedValue = (metricType: METRIC_ENUM) => {
-    switch (metricType) {
-      case METRIC_ENUM.TEMPERATURE:
-        return tempartureData;
-      case METRIC_ENUM.HUMIDITY:
-        return humidityData;
-      case METRIC_ENUM.NOISE:
-        return noiseData;
-      case METRIC_ENUM.DUST:
-        return dustData;
-    }
+    return nodeData.envData[metricType].value;
   };
 
-  // 환경 데이터 새로고침 함수
+  // 환경 데이터 새로고침 함수 (사용자 요청 시)
   const refreshEnvironmentData = async () => {
-    if (refreshing || !nodeList?.data?.length || !activeNodeId) return;
+    if (refreshing || !nodeList?.data?.length || !nodeData.nodeId) return;
 
     setRefreshing(true);
-    setRecentMetricSuccess(false);
-    setRecentMetricUpdated(false);
 
     try {
+      // 현재 활성화된 모든 getNodeSpecificData 쿼리를 일시 중지하기 위해
+      // 관련 쿼리를 모두 취소
+      if (nodeData.nodeId) {
+        Object.values(METRIC_ENUM).forEach((metricType) => {
+          queryClient.cancelQueries({
+            queryKey: ["nodeSpecificData", metricType, nodeData.nodeId],
+          });
+        });
+      }
+
       // getRecentMetricData 호출하여 현재 노드의 데이터만 업데이트
       await getRecentMetricData({
-        nodeId: activeNodeId.toString(),
+        nodeId: nodeData.nodeId.toString(),
         command: COMMAND_ENUM.CURRENT_METRICS,
       });
 
@@ -183,20 +285,8 @@ const HomePage = () => {
         setRefreshing(false);
       }, 1000);
     } catch (error) {
-      console.error("환경 데이터 새로고침 중 오류 발생:", error);
       setRefreshing(false);
-      setRecentMetricSuccess(false);
-      setRecentMetricUpdated(false);
-
-      // 오류 발생 시 fallback으로 노드별 쿼리 무효화
-      const node = nodeList?.data?.find((node) => node.id === activeNodeId);
-      if (node) {
-        for (const sensor of node.sensors) {
-          await queryClient.invalidateQueries({
-            queryKey: ["nodeSpecificData", sensor.metricType, node.id],
-          });
-        }
-      }
+      handleDataError();
     }
   };
 
@@ -241,32 +331,70 @@ const HomePage = () => {
         initialSlide={0}
         centeredSlides={true}
         touchReleaseOnEdges={true}
+        allowSlideNext={!isRefreshPending}
+        allowSlidePrev={!isRefreshPending}
+        onTouchEnd={() => {
+          if (isRefreshPending) {
+            toastMessage({
+              message: `데이터 최신화 중에는 \n스와이프를 사용할 수 없습니다.`,
+              type: "error",
+            });
+          }
+        }}
         onSlideChange={(swiper) => {
+          // 스와이프 되면 자동갱신 초기화
+          setEnableNodeSpecificDataRefresh(true);
           const newIndex = swiper.activeIndex;
-          setActiveIndex(newIndex);
 
           if (nodeList?.data?.[newIndex]) {
             const newNodeId = nodeList.data[newIndex].id;
-            setActiveNodeId(newNodeId);
-
-            // 이미 렌더링된 노드가 아니라면 목록에 추가
-            if (!renderedNodeIds.includes(newNodeId)) {
-              setRenderedNodeIds((prev) => [...prev, newNodeId]);
-            }
-
-            // 노드 변경 시 상태 초기화
-            setRecentMetricSuccess(false);
-            setRecentMetricUpdated(false);
+            setNodeData((prev) => {
+              return {
+                ...prev,
+                nodeId: newNodeId,
+                envData: {
+                  [METRIC_ENUM.TEMPERATURE]: {
+                    value: 0,
+                    error: false,
+                  },
+                  [METRIC_ENUM.HUMIDITY]: {
+                    value: 0,
+                    error: false,
+                  },
+                  [METRIC_ENUM.NOISE]: {
+                    value: 0,
+                    error: false,
+                  },
+                  [METRIC_ENUM.DUST]: {
+                    value: 0,
+                    error: false,
+                  },
+                },
+              };
+            });
           }
         }}
       >
-        {nodeList?.data?.map((item, index) => (
+        {isRefreshPending && (
+          <div
+            className="absolute inset-0 z-10 bg-transparent"
+            onTouchStart={(e) => {
+              // 터치 시작 시 사용자에게 알림
+              e.preventDefault();
+              toastMessage({
+                message: "데이터를 가져오는 중입니다. 잠시만 기다려주세요.",
+                type: "error",
+              });
+            }}
+          />
+        )}
+        {nodeList?.data?.map((item) => (
           // 첫 번째 슬라이드 또는 이미 렌더링된 노드만 렌더링
           <SwiperSlide key={item.id}>
-            {({ isActive, isVisible }) => (
+            {({ isActive }) => (
               <div className="slide-content">
                 {/* 이 슬라이드가 활성화된 상태이거나 이미 렌더링된 경우에만 내용 표시 */}
-                {(isActive || renderedNodeIds.includes(item.id)) && (
+                {isActive && item.id === nodeData.nodeId && (
                   <>
                     <div>
                       <Text
@@ -280,9 +408,7 @@ const HomePage = () => {
                         <div className="flex h-[156px] items-center justify-start gap-2">
                           {/* 이미지 섹션 */}
                           <ImageCard
-                            image={
-                              "https://shop-phinf.pstatic.net/20240208_218/17073198750473FU7z_JPEG/108455770760680883_1702835757.jpg?type=m510"
-                            }
+                            image={"/images/muteSquare.jpg"}
                             title={item.house.displayName}
                           />
 
@@ -346,10 +472,18 @@ const HomePage = () => {
                           .map((sensor) => (
                             <EnvCard
                               key={sensor.id}
-                              id={item.id}
-                              status={sensor.connected ? "success" : "error"}
+                              nodeId={nodeData.nodeId}
+                              status={
+                                nodeData.envData[
+                                  sensor.metricType as METRIC_ENUM
+                                ].error
+                                  ? "error"
+                                  : sensor.connected
+                                    ? "success"
+                                    : "error"
+                              }
                               metricType={sensor.metricType as METRIC_ENUM}
-                              onUpdateMetricData={updateEnvs}
+                              onUpdateMetricData={updateNodeData}
                               envData={
                                 isActive
                                   ? parsedValue(
@@ -360,13 +494,15 @@ const HomePage = () => {
                               isLoading={
                                 isLoading || (refreshing && !isLoading)
                               }
-                              recentMetricSuccess={
-                                isActive ? recentMetricSuccess : false
-                              }
-                              recentMetricUpdated={
-                                isActive ? recentMetricUpdated : false
-                              }
                               isActive={isActive} // 활성화된 슬라이드인지 여부 전달
+                              hasError={
+                                nodeData.envData[
+                                  sensor.metricType as METRIC_ENUM
+                                ].error
+                              }
+                              enableNodeSpecificDataRefresh={
+                                enableNodeSpecificDataRefresh
+                              }
                             />
                           ))}
                       </div>
@@ -412,65 +548,60 @@ const parsedMetricTypeIcon = (metricType: METRIC_ENUM) => {
 };
 
 interface EnvCardProps {
-  id: number;
+  nodeId: number;
   status: "success" | "error";
   metricType: METRIC_ENUM;
-  onUpdateMetricData: (metricType: METRIC_ENUM, data: number) => void;
+  onUpdateMetricData: ({
+    metricType,
+    isError,
+    value,
+  }: {
+    metricType: METRIC_ENUM;
+    isError: boolean;
+    value?: number;
+  }) => void;
   envData?: number;
   isLoading: boolean;
-  recentMetricSuccess: boolean;
-  recentMetricUpdated: boolean;
   isActive?: boolean; // 활성화된 슬라이드인지 여부
+  hasError?: boolean; // 센서 에러 상태
+  enableNodeSpecificDataRefresh?: boolean; // getNodeSpecificData 자동 갱신 활성화 여부
 }
 
 // EnvCard 컴포넌트 수정 부분
 const EnvCard = ({
-  id,
+  nodeId,
   metricType,
   onUpdateMetricData,
   envData,
   isLoading,
-  recentMetricSuccess,
-  recentMetricUpdated,
   isActive = false,
+  hasError = false,
+  enableNodeSpecificDataRefresh,
 }: EnvCardProps) => {
-  // recentMetricData의 결과와 관계없이 항상 쿼리 활성화
-  // 타이머를 통해 최근 갱신 여부 관리
-  const [recentRefresh, setRecentRefresh] = useState(false);
-
-  useEffect(() => {
-    // recentMetricSuccess가 true가 되면(데이터 갱신 성공하면)
-    if (recentMetricSuccess && recentMetricUpdated) {
-      setRecentRefresh(true);
-
-      // 1초 후에 다시 정기적인 쿼리를 활성화
-      const timer = setTimeout(() => {
-        setRecentRefresh(false);
-      }, 1000);
-
-      return () => clearTimeout(timer);
-    }
-  }, [recentMetricSuccess, recentMetricUpdated]);
-
-  // 쿼리 - 항상 활성화 (무슨 상황이든 refetchInterval에 맞춰 update)
+  // 쿼리 - 센서 에러 상태가 아니고 활성화된 슬라이드일 때만, 그리고 getNodeSpecificData 갱신이 활성화된 경우에만 활성화
   const {
     data: nodeSpecificData,
     isLoading: isNodeSpecifiDataLoading,
     isSuccess: isNodeSpecifiDataSuccess,
   } = useQuery({
-    queryKey: ["nodeSpecificData", metricType, id],
-    refetchInterval: 30000, // 30초마다 항상 업데이트
-    queryFn: () => getNodeSpecificData({ nodeId: id, metricType }),
-    enabled: !isLoading, // 로딩 중이 아니면 항상 활성화, recentRefresh나 isActive 조건 제거
-    // Swiper 동작 여부, 활성화 여부와 관계없이 항상 refetchInterval에 맞춰 업데이트
+    queryKey: ["nodeSpecificData", metricType, nodeId],
+    refetchInterval: 30000, // 30초마다 업데이트
+    queryFn: () => getNodeSpecificData({ nodeId: nodeId, metricType }),
+    enabled: !isLoading && isActive && enableNodeSpecificDataRefresh,
   });
 
   useEffect(() => {
     // 활성화된 슬라이드일 때만 데이터 업데이트
-    if (nodeSpecificData?.data && isActive) {
-      onUpdateMetricData(metricType, nodeSpecificData?.data?.value);
+    if (nodeSpecificData?.data && isNodeSpecifiDataSuccess) {
+      onUpdateMetricData({
+        metricType,
+        isError: false,
+        value: nodeSpecificData?.data?.value,
+      });
+    } else {
+      onUpdateMetricData({ metricType, isError: true });
     }
-  }, [isNodeSpecifiDataSuccess, isActive, nodeSpecificData]);
+  }, [nodeSpecificData]);
 
   const navigate = useNavigate();
 
@@ -512,16 +643,22 @@ const EnvCard = ({
     }
   };
 
+  // 센서 상태 계산 - 에러 상태인 경우 항상 에러
   const isSuccess =
-    (isActive && recentMetricSuccess) || (nodeSpecificData?.success ?? false);
+    !hasError && (isActive || (nodeSpecificData?.success ?? false));
 
   return (
     <Card
       className="env-card"
       status={isSuccess ? "success" : "error"}
-      isLoading={isNodeSpecifiDataLoading && isActive} // 활성화된 슬라이드일 때만 로딩 표시
+      isLoading={
+        isNodeSpecifiDataLoading &&
+        isActive &&
+        !hasError &&
+        enableNodeSpecificDataRefresh
+      } // 활성화된 슬라이드이고 에러가 없고 갱신이 활성화된 경우에만 로딩 표시
       onClick={() =>
-        navigate(`/env-chart?nodeId=${id}&metricType=${metricType}`)
+        navigate(`/env-chart?nodeId=${nodeId}&metricType=${metricType}`)
       }
     >
       <CardContent className="p-3">
@@ -536,7 +673,7 @@ const EnvCard = ({
               size="xs"
               className="font-semibold text-wrap"
             >
-              {isSuccess ? getMetricValue(envData) : "에러발생"}
+              {isSuccess ? getMetricValue(envData) : "센서 에러"}
             </Text>
           </div>
           <div>
