@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import HouseCard from "@/pages/(user)/house-manage/components/HouseCard.tsx";
 import { useQuery } from "@tanstack/react-query";
 import getNodeList from "@/api/nodes/getNodeList.ts";
-import PetCard from "@/pages/(user)/pet-manage/components/PetCard.tsx";
 
 const SKELETON_ARR = [0, 1, 2, 3, 4, 5];
 
