@@ -1,6 +1,7 @@
 import { apiClient } from "@/api/httpsClient.ts";
 import { GENDER_ENUM } from "@/api/pets/postRegPet.ts";
 import { BreedEnum } from "@/api/pets/getBreedList.ts";
+import { buildUrl } from "@/utils/buildUrl.ts";
 
 export enum Residence_ENUM {
   ACTIVE = "active",

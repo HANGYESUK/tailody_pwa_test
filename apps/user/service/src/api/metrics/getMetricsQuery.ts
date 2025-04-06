@@ -9,8 +9,8 @@ export enum METRIC_ENUM {
 
 type GetMetricQueryPayload = {
   nodeId: number;
-  startDate: string;
-  endDate: string;
+  from: string;
+  to: string;
   metricType: METRIC_ENUM;
 };
 
@@ -29,13 +29,8 @@ export type GetMetricQueryResponse = {
   };
 };
 
-export default async function getMetricsQuery({
-  nodeId,
-  startDate,
-  endDate,
-  metricType,
-}: GetMetricQueryPayload) {
-  return apiClient.get<GetMetricQueryResponse>(
-    `/api/v1/metrics/query?nodeId=${nodeId}&from=${startDate}&to=${endDate}&metricType=${metricType}`,
-  );
+export default async function getMetricsQuery(payload: GetMetricQueryPayload) {
+  return apiClient.get<GetMetricQueryResponse>(`/api/v1/metrics/query`, {
+    params: { ...payload },
+  });
 }

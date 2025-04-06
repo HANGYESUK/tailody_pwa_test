@@ -1,5 +1,13 @@
 import { apiClient } from "@/api/httpsClient";
 
+export interface GetReportsRequest {
+  displayName?: string;
+  startDate: string;
+  endDate: string;
+  page: number;
+  size: number;
+}
+
 export type GetReportsResponse = {
   content: {
     id: string;
@@ -22,6 +30,8 @@ export type GetReportsResponse = {
   last: boolean;
 };
 
-export default async function getReports(url: string) {
-  return apiClient.get<GetReportsResponse>(`/api/v1/reports${url}`);
+export default async function getReports(payload: GetReportsRequest) {
+  return apiClient.get<GetReportsResponse>("/api/v1/reports", {
+    params: { ...payload },
+  });
 }

@@ -1,5 +1,6 @@
 import { apiClient } from "@/api/httpsClient.ts";
 import { GENDER_ENUM, PetOwnershiopStatus } from "@/api/pets/postRegPet.ts";
+import { buildUrl } from "@/utils/buildUrl.ts";
 
 export type GetPetListResponse = {
   id: string;
@@ -43,7 +44,7 @@ export type GetPetListResponse = {
 }[];
 
 export default async function getPetList(houseId?: string) {
-  return apiClient.get<GetPetListResponse>(
-    `${houseId ? `/api/v1/pets?houseId=${houseId}` : `/api/v1/pets`}`,
-  );
+  return apiClient.get<GetPetListResponse>("/api/v1/pets", {
+    params: { houseId },
+  });
 }

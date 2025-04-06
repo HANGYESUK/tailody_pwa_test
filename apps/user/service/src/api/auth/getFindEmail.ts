@@ -7,7 +7,7 @@ export interface GetFindEmailPayload {
 export type GetFindEmailResponse = string[];
 
 export default async function getFindEmail({ name }: GetFindEmailPayload) {
-  return apiClient.get<GetFindEmailResponse>(
-    `/api/v1/users/find-email?name=${name}`,
-  );
+  return apiClient.get<GetFindEmailResponse>(`/api/v1/users/find-email`, {
+    params: { name },
+  });
 }
