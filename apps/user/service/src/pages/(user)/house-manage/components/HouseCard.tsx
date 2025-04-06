@@ -8,7 +8,7 @@ const PET_WITH_LINK = {
   race: "포메라니안",
   gender: "중성",
   behavior: true,
-  image: "/images/pomeranian.png",
+  image: "/images/muteSquare.jpg",
   imageLink: "",
   stepsLink: "/pets-healthcare?tab=info",
   heartRateLink: "/pets-healthcare?tab=info",
