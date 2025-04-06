@@ -4,11 +4,11 @@ import {
   Button,
   Checkbox,
   Input,
+  LoadingComponent,
   Modal,
   PasswordInput,
   Text,
   toastMessage,
-  LoadingComponent,
 } from "@repo/ui";
 import { useForm } from "react-hook-form";
 import postLogin, { PostLoginPayload } from "@/api/auth/postLogin";
@@ -32,7 +32,7 @@ const LoginPage = () => {
     watch,
     formState: { errors, isValid },
   } = useForm<LoginFormType>({
-    mode: "all",
+    mode: "onChange",
     defaultValues: {
       email: "",
       password: "",
@@ -114,9 +114,6 @@ const LoginPage = () => {
                 {...register("email", {
                   required: "아이디(이메일)은 필수값 입니다.",
                 })}
-                onChange={(e) => {
-                  setValue("email", e.target.value);
-                }}
                 status={getInputError("email")}
               />
             </div>
@@ -128,9 +125,6 @@ const LoginPage = () => {
                 {...register("password", {
                   required: "비밀번호는 필수값 입니다.",
                 })}
-                onChange={(e) => {
-                  setValue("password", e.target.value);
-                }}
                 status={getInputError("password")}
               />
             </div>
