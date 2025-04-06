@@ -133,14 +133,14 @@ const PetListDrawer = ({
           ) : (
             <div className="w-full flex flex-col items-center justify-center p-8">
               <Text className="text-center text-neutral-500">
-                선택한 조건에 맞는 하우스가 없습니다.
+                등록된 반려동물이 없습니다.
               </Text>
             </div>
           )}
         </div>
         <div className="flex gap-2 mt-auto">
           <Button size="lg" className="flex-1" onClick={handleSubmit}>
-            입주하기
+            {petList?.data && petList?.data.length > 0 ? "입주하기" : "확인"}
           </Button>
         </div>
       </div>
