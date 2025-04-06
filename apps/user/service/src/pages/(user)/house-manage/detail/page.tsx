@@ -7,7 +7,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import ImageCard from "@/components/common/ImageCard.tsx";
 import { ArrowRight } from "lucide-react";
 import { useToggle } from "react-use";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import PetListDrawer from "@/pages/(user)/house-manage/detail/PetListDrawer.tsx";
 import deleteNode from "@/api/nodes/deleteNode.ts";
 import getNodeDetail from "@/api/nodes/getNodeDetail.ts";
@@ -20,6 +20,9 @@ const sectionClass =
 const HouseDetail = () => {
   const navigate = useNavigate();
   const [isDeleteHouseModalOpen, setIsDeleteHouseModalOpen] = useState(false);
+
+  // useQueryClient 인스턴스 추가
+  const queryClient = useQueryClient();
 
   useHeaderUpdate({
     title: "상세정보",
@@ -47,8 +50,30 @@ const HouseDetail = () => {
     return nodeDetailResponse?.data;
   }, [nodeDetailResponse]);
 
-  const { mutateAsync: nodeDelete } = useMutation({
+  // nodeDelete 뮤테이션 설정 및 onSuccess에서 nodeList 쿼리 무효화 로직 추가
+  const { mutateAsync: nodeDelete, isPending: isNodeDelPending } = useMutation({
     mutationFn: deleteNode,
+    onSuccess: () => {
+      // 삭제 성공 시 nodeList 쿼리 무효화
+      queryClient.invalidateQueries({ queryKey: ["getNodeList"] });
+
+      // 삭제 성공 메시지 표시
+      toastMessage({
+        message: "하우스가 삭제되었습니다.",
+        type: "success",
+      });
+
+      // 삭제 완료 후 하우스 목록 페이지로 이동
+      navigate("/houses-manage", { replace: true });
+    },
+    onError: (error) => {
+      console.log("error", error);
+      toastMessage({
+        message: "하우스 삭제 중 오류가 발생했습니다.",
+        type: "error",
+      });
+    },
+    onSettled: () => {},
   });
 
   if (!nodeId) {
@@ -80,16 +105,23 @@ const HouseDetail = () => {
     }
   };
 
+  // 하우스 삭제 처리 함수
+  const handleDeleteHouse = async () => {
+    try {
+      await nodeDelete(`${nodeId}`);
+    } catch (error) {
+      console.error("하우스 삭제 오류:", error);
+    }
+  };
+
   if (isDeleteHouseModalOpen) {
     return (
       <ConfirmModal
         open={isDeleteHouseModalOpen}
         onClose={() => setIsDeleteHouseModalOpen(false)}
         title={"정말 삭제하시겠습니까?"}
-        onClickConfirm={async () => {
-          await nodeDelete(`${nodeId}`);
-          navigate("/houses-manage", { replace: true });
-        }}
+        onClickConfirm={handleDeleteHouse}
+        isLoading={isNodeDelPending}
       />
     );
   }
@@ -103,7 +135,7 @@ const HouseDetail = () => {
             <section className="h-[343px] w-full overflow-hidden rounded-xl border border-[#e7e7e7] bg-[#f6f6f6]">
               <ImageCard
                 imageClassName="w-full"
-                image={"/images/pomeranian.png"}
+                image={"/images/muteSquare.jpg"}
                 title={nodeDetail?.house.displayName || "-"}
               />
             </section>
@@ -154,6 +186,7 @@ const HouseDetail = () => {
                 {nodeDetail?.sensors.map((item) => {
                   return (
                     <SensorControl
+                      key={item.id}
                       title={parsedMetricName(item.metricType)}
                       metricType={item.metricType}
                       houseId={1}
@@ -221,6 +254,7 @@ interface ConfirmModalProps {
   title: string;
   onClose: () => void;
   onClickConfirm: () => void;
+  isLoading?: boolean;
 }
 
 const ConfirmModal = ({
@@ -228,6 +262,7 @@ const ConfirmModal = ({
   title,
   onClose,
   onClickConfirm,
+  isLoading = false,
 }: ConfirmModalProps) => {
   return (
     <Modal
@@ -236,12 +271,21 @@ const ConfirmModal = ({
         if (!open) onClose();
       }}
       primaryButton={
-        <Button className="flex-1" onClick={onClickConfirm}>
-          확인
+        <Button
+          className="flex-1"
+          onClick={onClickConfirm}
+          disabled={isLoading} // 로딩 중에는 버튼 비활성화
+        >
+          {isLoading ? "삭제 중..." : "확인"}
         </Button>
       }
       secondaryButton={
-        <Button variant="outline" className="flex-1" onClick={onClose}>
+        <Button
+          variant="outline"
+          className="flex-1"
+          onClick={onClose}
+          disabled={isLoading} // 로딩 중에는 버튼 비활성화
+        >
           취소
         </Button>
       }
