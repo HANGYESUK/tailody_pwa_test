@@ -1,14 +1,16 @@
 import { apiClient } from "@/api/httpsClient";
 
-export interface GetReportsRequest {
-  displayName?: string;
-  startDate: string;
-  endDate: string;
-  page: number;
-  size: number;
+export interface GetReportsParams {
+  queryParams?: {
+    displayName?: string;
+    startDate: string;
+    endDate: string;
+    page: number;
+    size: number;
+  };
 }
 
-export type GetReportsResponse = {
+export interface GetReportsResponse {
   content: {
     id: string;
     displayName: string;
@@ -28,10 +30,10 @@ export type GetReportsResponse = {
   totalElements: number;
   first: boolean;
   last: boolean;
-};
+}
 
-export default async function getReports(payload: GetReportsRequest) {
+export default async function getReports({ queryParams }: GetReportsParams) {
   return apiClient.get<GetReportsResponse>("/api/v1/reports", {
-    params: { ...payload },
+    params: { ...queryParams },
   });
 }
