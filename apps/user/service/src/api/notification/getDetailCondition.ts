@@ -1,12 +1,14 @@
 import { apiClient } from "@/api/httpsClient.ts";
-import { CONDITION_OPTION_TYPE } from "@/api/notification/postRegCondition.ts";
+import { CONDITION_OPTION_TYPE } from "@/@types/metric.ts";
 
-export interface GetDetailConditionsRequest {
-  nodeId: string;
-  conditionId: string;
+export interface GetDetailConditionsPathParams {
+  pathParams: {
+    nodeId: string;
+    conditionId: string;
+  };
 }
 
-export type GetDetailConditionsResponse = {
+export interface GetDetailConditionsResponse {
   id: string;
   name: string;
   metadata: {
@@ -21,13 +23,12 @@ export type GetDetailConditionsResponse = {
   nodeIds: number[];
   createdAt: string;
   updatedAt: string;
-};
+}
 
 export default async function getDetailConditions({
-  nodeId,
-  conditionId,
-}: GetDetailConditionsRequest) {
+  pathParams,
+}: GetDetailConditionsPathParams) {
   return apiClient.get<GetDetailConditionsResponse>(
-    `/api/v1/anomalies/conditions/nodes/${nodeId}/conditions/${conditionId}`,
+    `/api/v1/anomalies/conditions/nodes/${pathParams.nodeId}/conditions/${pathParams.conditionId}`,
   );
 }

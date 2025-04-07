@@ -1,10 +1,12 @@
 import { apiClient } from "@/api/httpsClient.ts";
-import { CONDITION_OPTION_TYPE } from "@/api/notification/postRegCondition.ts";
+import { CONDITION_OPTION_TYPE } from "@/@types/metric.ts";
 
-export interface PatchModifiedConditionRequest {
-  nodeId: string;
-  conditionId: string;
-  body: {
+export interface PatchModifiedConditionParams {
+  pathParams: {
+    nodeId: string;
+    conditionId: string;
+  };
+  bodyParams: {
     name: string;
     metadata: {
       thresholdValue: number;
@@ -33,12 +35,11 @@ export type PatchModifiedConditionResponse = {
 };
 
 export default async function patchModifiedCondition({
-  nodeId,
-  conditionId,
-  body,
-}: PatchModifiedConditionRequest) {
+  pathParams,
+  bodyParams,
+}: PatchModifiedConditionParams) {
   return apiClient.patch<PatchModifiedConditionResponse>(
-    `/api/v1/anomalies/conditions/nodes/${nodeId}/conditions/${conditionId}`,
-    body,
+    `/api/v1/anomalies/conditions/nodes/${pathParams.nodeId}/conditions/${pathParams.conditionId}`,
+    { ...bodyParams },
   );
 }

@@ -1,9 +1,11 @@
 import { apiClient } from "@/api/httpsClient.ts";
-import { CONDITION_OPTION_TYPE } from "@/api/notification/postRegCondition.ts";
+import { CONDITION_OPTION_TYPE } from "@/@types/metric.ts";
 
-export interface PatchModifiedConditionRequest {
-  conditionId: string;
-  body: {
+export interface PatchModifiedConditionParams {
+  pathParams: {
+    conditionId: string;
+  };
+  bodyParams: {
     active: boolean;
   };
 }
@@ -26,11 +28,11 @@ export type PatchModifiedConditionResponse = {
 };
 
 export default async function patchToggleCondition({
-  conditionId,
-  body,
-}: PatchModifiedConditionRequest) {
+  pathParams,
+  bodyParams,
+}: PatchModifiedConditionParams) {
   return apiClient.patch<PatchModifiedConditionResponse>(
-    `/api/v1/anomalies/conditions/${conditionId}/activate`,
-    body,
+    `/api/v1/anomalies/conditions/${pathParams.conditionId}/activate`,
+    { ...bodyParams },
   );
 }
