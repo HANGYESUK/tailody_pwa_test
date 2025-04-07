@@ -1,8 +1,13 @@
 import { apiClient } from "@/api/httpsClient";
 
-export type PostPetResidentsPayload = {
-  petIds?: string[];
-  checkInDate: string;
+export type PostPetResidentsParams = {
+  pathParams: {
+    houseId: string;
+  };
+  bodyParams?: {
+    petIds?: string[];
+    checkInDate: string;
+  };
 };
 
 export type PostPetResidentsResponse = {
@@ -25,12 +30,12 @@ export type PostPetResidentsResponse = {
   failedCheckins: [];
 };
 
-export default async function postPetResidents(
-  houseId: string,
-  body: PostPetResidentsPayload,
-) {
+export default async function postPetResidents({
+  pathParams,
+  bodyParams,
+}: PostPetResidentsParams) {
   return apiClient.post<PostPetResidentsResponse>(
-    `/api/v1/pets/houses/${houseId}/check-in`,
-    body,
+    `/api/v1/pets/houses/${pathParams.houseId}/check-in`,
+    { ...bodyParams },
   );
 }

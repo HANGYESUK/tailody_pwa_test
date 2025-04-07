@@ -1,8 +1,13 @@
 import { apiClient } from "@/api/httpsClient.ts";
-import { GENDER_ENUM, PetOwnershiopStatus } from "@/api/pets/postRegPet.ts";
-import { buildUrl } from "@/utils/buildUrl.ts";
+import { GENDER_ENUM, PET_OWNERSHIP_STATUS_ENUM } from "@/@types/pet.ts";
 
-export type GetPetListResponse = {
+export interface GetPetListParams {
+  queryParams?: {
+    houseId?: string;
+  };
+}
+
+export interface PetList {
   id: string;
   name: string;
   birthDate: string;
@@ -38,13 +43,15 @@ export type GetPetListResponse = {
       name: string;
       email: string;
     };
-    status: PetOwnershiopStatus;
+    status: PET_OWNERSHIP_STATUS_ENUM;
   };
   profileImageUrl: string;
-}[];
+}
 
-export default async function getPetList(houseId?: string) {
+export type GetPetListResponse = PetList[];
+
+export default async function getPetList({ queryParams }: GetPetListParams) {
   return apiClient.get<GetPetListResponse>("/api/v1/pets", {
-    params: { houseId },
+    params: { ...queryParams },
   });
 }

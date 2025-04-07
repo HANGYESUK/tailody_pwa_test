@@ -1,10 +1,11 @@
 import { apiClient } from "@/api/httpsClient";
 
-export type PostPetReplaceResidentsPayload = {
-  petIds?: string[];
-};
+export interface PostPetReplaceResidentsParams {
+  pathParams?: { houseId: string };
+  bodyParams?: { petIds: string[] };
+}
 
-export type PostPetReplaceResidentsResponse = {
+export interface PostPetReplaceResidentsResponse {
   residences: [
     {
       id: string;
@@ -28,14 +29,14 @@ export type PostPetReplaceResidentsResponse = {
       details: string;
     },
   ];
-};
+}
 
-export default async function postPetReplaceResidents(
-  houseId: string,
-  body: PostPetReplaceResidentsPayload,
-) {
+export default async function postPetReplaceResidents({
+  pathParams,
+  bodyParams,
+}: PostPetReplaceResidentsParams) {
   return apiClient.post<PostPetReplaceResidentsResponse>(
-    `/api/v1/pets/houses/${houseId}/replace-residents`,
-    body,
+    `/api/v1/pets/houses/${pathParams?.houseId}/replace-residents`,
+    { ...bodyParams },
   );
 }
