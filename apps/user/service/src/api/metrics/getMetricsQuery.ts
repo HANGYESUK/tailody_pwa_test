@@ -1,13 +1,7 @@
 import { apiClient } from "@/api/httpsClient";
+import { METRIC_ENUM } from "@/@types/metric.ts";
 
-export enum METRIC_ENUM {
-  TEMPERATURE = "TEMPERATURE",
-  HUMIDITY = "HUMIDITY",
-  NOISE = "NOISE",
-  DUST = "DUST",
-}
-
-type GetMetricQueryPayload = {
+type GetMetricQueryParams = {
   nodeId: number;
   from: string;
   to: string;
@@ -29,8 +23,10 @@ export type GetMetricQueryResponse = {
   };
 };
 
-export default async function getMetricsQuery(payload: GetMetricQueryPayload) {
+export default async function getMetricsQuery(
+  queryParams: GetMetricQueryParams,
+) {
   return apiClient.get<GetMetricQueryResponse>(`/api/v1/metrics/query`, {
-    params: { ...payload },
+    params: { ...queryParams },
   });
 }
