@@ -16,16 +16,20 @@ import {
 import useHeaderUpdate from "@/hook/useHeaderUpdate";
 import { useForm } from "react-hook-form";
 import postEmailVerify from "@/api/auth/postEmailVerify";
-import postRegister, { PostRegisterPayload } from "@/api/auth/postRegister";
 import { useInputError } from "@/hook/useInputError";
 import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import postLogin from "@/api/auth/postLogin.ts";
+import postRegisterUser from "@/api/auth/postRegisterUser.ts";
 
-type SignupFormType = PostRegisterPayload & {
-  passwordConfirm: string;
+interface SignupForm {
   phone: string;
-};
+  email: string;
+  verificationCode: string;
+  password: string;
+  passwordConfirm: string;
+  name: string;
+  agreeTerms: boolean;
+}
 
 interface TermType {
   type: "terms" | "privacy";
@@ -68,7 +72,7 @@ export default function SignUpPage() {
     formState: { errors, isValid },
     trigger,
     handleSubmit,
-  } = useForm<SignupFormType>({
+  } = useForm<SignupForm>({
     mode: "all",
     defaultValues: {
       email: "",
@@ -80,12 +84,12 @@ export default function SignUpPage() {
     },
   });
 
-  const { getInputError } = useInputError<SignupFormType>({
+  const { getInputError } = useInputError<SignupForm>({
     formError: errors,
   });
 
   const { mutateAsync: emailVerify, isPending } = useMutation({
-    mutationFn: (email: string) => postEmailVerify({ email }),
+    mutationFn: (email: string) => postEmailVerify({ bodyParams: { email } }),
   });
 
   const handleEnterKeyPress = (e: React.KeyboardEvent) => {
@@ -112,7 +116,7 @@ export default function SignUpPage() {
   };
 
   const { mutateAsync: postSignup, isPending: isSignupPending } = useMutation({
-    mutationFn: postRegister,
+    mutationFn: postRegisterUser,
   });
 
   const handleAllCheck = (checked: boolean) => {
@@ -146,8 +150,8 @@ export default function SignUpPage() {
     (term) => termAgreements[term.type],
   );
 
-  const handleSignUp = async (data: PostRegisterPayload) => {
-    const result = await postSignup({ ...data });
+  const handleSignUp = async (data: SignupForm) => {
+    const result = await postSignup({ bodyParams: { ...data } });
 
     if (result.success) {
       navigate("/signup_complete");

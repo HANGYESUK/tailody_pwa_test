@@ -71,7 +71,9 @@ export default function ResetPasswordPage() {
             }
             onClick={async () => {
               await passwordReset({
-                newPassword: password,
+                bodyParams: {
+                  newPassword: password,
+                },
                 resetToken: token,
               })
                 .then((data) => {

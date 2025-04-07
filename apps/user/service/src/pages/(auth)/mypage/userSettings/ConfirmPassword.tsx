@@ -47,8 +47,10 @@ const ConfirmPasswordPage = () => {
 
   const handlePasswordConfirm = async () => {
     await loginMutate({
-      email: userEmail,
-      password: password,
+      bodyParams: {
+        email: userEmail,
+        password: password,
+      },
     })
       .then((data) => {
         if (data.success) {
