@@ -1,23 +1,25 @@
 import { apiClient } from "@/api/httpsClient";
+import { METRIC_ENUM } from "@/@types/metric.ts";
 
-type GetNodeDetailPayload = {
-  nodeId: number;
-  metricType: "TEMPERATURE" | "HUMIDITY" | "NOISE" | "DUST";
-};
+export interface GetNodeDetailParams {
+  pathParams: {
+    nodeId: number;
+    metricType: METRIC_ENUM;
+  };
+}
 
-export type GetNodeDetailResponse = {
+export interface GetNodeDetailResponse {
   nodeId: string;
-  metricType: "TEMPERATURE" | "HUMIDITY" | "NOISE" | "DUST";
+  metricType: METRIC_ENUM;
   value: number;
   unit: string;
   timestamp: string;
-};
+}
 
 export default async function getNodeSpecificData({
-  nodeId,
-  metricType,
-}: GetNodeDetailPayload) {
+  pathParams,
+}: GetNodeDetailParams) {
   return apiClient.get<GetNodeDetailResponse>(
-    `/api/v1/metrics/nodes/${nodeId}/current?metricType=${metricType}`,
+    `/api/v1/metrics/nodes/${pathParams.nodeId}/current?metricType=${pathParams.metricType}`,
   );
 }

@@ -12,7 +12,7 @@ import PetListDrawer from "@/pages/(user)/house-manage/detail/PetListDrawer.tsx"
 import deleteNode from "@/api/nodes/deleteNode.ts";
 import getNodeDetail from "@/api/nodes/getNodeDetail.ts";
 import PetCard from "@/pages/(user)/pet-manage/components/PetCard.tsx";
-import { METRIC_ENUM } from "@/api/metrics/getMetricsQuery.ts";
+import { METRIC_ENUM } from "@/@types/metric.ts";
 
 const sectionClass =
   "self-stretch w-full py-2 bg-white rounded-xl flex flex-col gap-4 mb-6";
@@ -42,7 +42,7 @@ const HouseDetail = () => {
 
   const { data: nodeDetailResponse, refetch } = useQuery({
     queryKey: ["getNodeDetail", nodeId],
-    queryFn: () => getNodeDetail(nodeId),
+    queryFn: () => getNodeDetail({ pathParams: { nodeId } }),
     enabled: !!nodeId,
   });
 
@@ -108,7 +108,7 @@ const HouseDetail = () => {
   // 하우스 삭제 처리 함수
   const handleDeleteHouse = async () => {
     try {
-      await nodeDelete(`${nodeId}`);
+      await nodeDelete({ pathParams: { nodeId } });
     } catch (error) {
       console.error("하우스 삭제 오류:", error);
     }

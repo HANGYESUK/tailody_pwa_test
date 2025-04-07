@@ -1,5 +1,11 @@
 import { apiClient } from "@/api/httpsClient";
-import { METRIC_ENUM } from "@/api/metrics/getMetricsQuery.ts";
+import { METRIC_ENUM } from "@/@types/metric.ts";
+
+export interface GetNodeDetailParams {
+  pathParams: {
+    nodeId: string;
+  };
+}
 
 export type GetNodeDetailResponse = {
   id: number;
@@ -49,6 +55,10 @@ export type GetNodeDetailResponse = {
   updatedAt: string;
 };
 
-export default async function getNodeDetail(nodeId: string) {
-  return apiClient.get<GetNodeDetailResponse>(`/api/v1/nodes/${nodeId}`);
+export default async function getNodeDetail({
+  pathParams,
+}: GetNodeDetailParams) {
+  return apiClient.get<GetNodeDetailResponse>(
+    `/api/v1/nodes/${pathParams.nodeId}`,
+  );
 }

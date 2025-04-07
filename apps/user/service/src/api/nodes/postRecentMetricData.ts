@@ -1,13 +1,11 @@
 import { apiClient } from "@/api/httpsClient.ts";
+import { COMMAND_ENUM } from "@/@types/nodes.ts";
 
-export enum COMMAND_ENUM {
-  CURRENT_METRICS = "CURRENT_METRICS",
-  CONTROL_DOOR = "CONTROL_DOOR",
-}
-
-export interface PostRecentMetricDataRequest {
-  nodeId: string;
-  command: COMMAND_ENUM;
+export interface PostRecentMetricDataParams {
+  pathParams: {
+    nodeId: string;
+    command: COMMAND_ENUM;
+  };
 }
 
 export type PostRecentMetricDataResponse = {
@@ -34,10 +32,9 @@ export type PostRecentMetricDataResponse = {
 };
 
 export default async function postRecentMetricData({
-  nodeId,
-  command,
-}: PostRecentMetricDataRequest) {
+  pathParams,
+}: PostRecentMetricDataParams) {
   return apiClient.post<PostRecentMetricDataResponse>(
-    `/api/v1/nodes/${nodeId}/control/${command}`,
+    `/api/v1/nodes/${pathParams.nodeId}/control/${pathParams.command}`,
   );
 }
