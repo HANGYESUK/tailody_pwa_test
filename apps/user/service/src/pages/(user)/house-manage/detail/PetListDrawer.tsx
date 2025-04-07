@@ -15,9 +15,8 @@ import {
 import { HouseIcon } from "lucide-react";
 import ImageCard from "@/components/common/ImageCard.tsx";
 import { AiFillHeart } from "react-icons/ai";
-import { GENDER_ENUM } from "@/api/pets/postRegPet.ts";
-import postPetResidents from "@/api/pets/postPetResidents.ts";
 import postPetReplaceResidents from "@/api/pets/postPetReplaceResidents.ts";
+import { GENDER_ENUM } from "@/@types/pet.ts";
 
 interface PetListDrawerProps {
   open: boolean;
@@ -57,15 +56,18 @@ const PetListDrawer = ({
     refetch,
   } = useQuery({
     queryKey: ["getPetList"],
-    queryFn: () => getPetList(),
+    queryFn: () => getPetList({}),
     enabled: open,
   });
 
   const { mutateAsync: petResidents } = useMutation({
     mutationKey: ["postPetResidents", houseId, selectedPets],
     mutationFn: () =>
-      postPetReplaceResidents(houseId, {
-        petIds: selectedPets,
+      postPetReplaceResidents({
+        pathParams: { houseId },
+        bodyParams: {
+          petIds: selectedPets,
+        },
       }),
     onSuccess: () => {
       refetch();
