@@ -284,15 +284,15 @@ const EnvChartPage = () => {
     startDate: Date,
     endDate: Date,
   ): { startDate: Date; endDate: Date } => {
-    console.log("current startDate", startDate);
-    console.log("current endDate", endDate);
-
     const periodDays =
       Math.round(
         (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24),
       ) + 1;
     const newStartDate = new Date(endDate);
-    newStartDate.setDate(newStartDate.getDate() + 1);
+
+    const isSelectedOneDay = periodDays === 2;
+
+    newStartDate.setDate(newStartDate.getDate() + (isSelectedOneDay ? 0 : 1));
 
     const newEndDate = new Date(newStartDate);
     newEndDate.setDate(newEndDate.getDate() + (periodDays - 1));
@@ -554,14 +554,14 @@ const EnvChartPage = () => {
       // X축 눈금은 데이터의 시작과 끝을 기준으로 7개 포인트로 균등 분할
       const ticks = generateTicksFromDateRange(filteredByDate, 7);
 
-      // 디버깅용 로그
-      console.log("선택된 기간:", selectedPeriod);
-      console.log("전체 데이터 포인트 수:", filteredByDate.length);
-      console.log("생성된 X축 ticks:", ticks);
-      console.log(
-        "X축 ticks 표시:",
-        ticks.map((t) => formatTickDate(t, selectedPeriod)),
-      );
+      // // 디버깅용 로그
+      // console.log("선택된 기간:", selectedPeriod);
+      // console.log("전체 데이터 포인트 수:", filteredByDate.length);
+      // console.log("생성된 X축 ticks:", ticks);
+      // console.log(
+      //   "X축 ticks 표시:",
+      //   ticks.map((t) => formatTickDate(t, selectedPeriod)),
+      // );
 
       setXAxisTicks(ticks);
     } else {
