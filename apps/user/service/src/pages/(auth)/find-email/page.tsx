@@ -3,7 +3,7 @@ import FoundEmailResult from "./FoundEmailResult";
 import useHeaderUpdate from "@/hook/useHeaderUpdate";
 import { Button, Input, LoadingComponent, Text, toastMessage } from "@repo/ui";
 import { useForm } from "react-hook-form";
-import getFindEmail, { GetFindEmailPayload } from "@/api/auth/getFindEmail";
+import getFindEmail from "@/api/auth/getFindEmail";
 import { useMutation } from "@tanstack/react-query";
 
 type FindEmailForm = {
@@ -24,8 +24,8 @@ const FindEmailPage = () => {
     mutationFn: getFindEmail,
   });
 
-  const handleVerificationConfirm = async (data: GetFindEmailPayload) => {
-    const result = await findEmail({ name: data.name });
+  const handleVerificationConfirm = async (data: FindEmailForm) => {
+    const result = await findEmail({ queryParams: { name: data.name } });
 
     if (result.success && result.data && result.data.length === 0) {
       toastMessage({ message: "조회된 회원이 없습니다.", type: "warning" });
