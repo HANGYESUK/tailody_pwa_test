@@ -1,23 +1,23 @@
-import React from 'react';
-import './App.css';
+import "./App.css";
+import "@repo/ui/dist/index.css";
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import HomePage from "./pages/Home.tsx";
+import MainLayout from "./components/layout/MainLayout.tsx";
+import { SidebarProvider } from "@repo/ui";
+import SideNavbar from "./components/common/SideNavbar.tsx";
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Router>
+      <SidebarProvider>
+        <SideNavbar />
+        <MainLayout>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+          </Routes>
+        </MainLayout>
+      </SidebarProvider>
+    </Router>
   );
 }
 
