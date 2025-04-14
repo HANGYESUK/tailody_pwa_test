@@ -104,13 +104,6 @@ const SidebarHeaderContent = ({
         <SidebarGroupLabel>{title}</SidebarGroupLabel>
       </div>
 
-      {/* 축소 상태일 때는 중앙에 햄버거 아이콘 표시 */}
-      <div
-        className={`absolute left-1/2 -translate-x-1/2 transition-all duration-200`}
-      >
-        <Menu size={20} />
-      </div>
-
       {/* 사이드바 토글 버튼 */}
       <SidebarTrigger />
     </div>

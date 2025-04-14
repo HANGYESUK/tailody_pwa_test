@@ -17,7 +17,7 @@ const buttonVariants = cva(
         outline:
           "border border-input text-primary bg-background shadow-sm disabled:bg-neutral-50 disabled:text-neutral-200 disabled:border-none disabled:cursor-default",
         ghost:
-          "text-accent-foreground/70 hover:bg-primary/10 hover:text-neutral-400 disabled:text-neutral-200 disabled:cursor-default",
+          "text-accent-foreground/70 hover:text-neutral-400 disabled:text-neutral-200 disabled:cursor-default",
         link: "text-primary underline-offset-4 hover:underline disabled:text-neutral-200 disabled:cursor-default",
         secondary:
           "bg-neutral-50 text-neutral-400 disabled:bg-neutral-50 disabled:text-neutral-200 disabled:cursor-default",
@@ -103,7 +103,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const Comp = asChild ? Slot : "button";
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
+        className={cn(buttonVariants({ variant, size }), className)}
         ref={ref}
         style={{
           boxShadow: hasShadow
