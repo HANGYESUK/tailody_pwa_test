@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   Button,
   Checkbox,
+  LoadingComponent,
   Table,
   TableBody,
   TableCell,
@@ -70,13 +71,13 @@ export interface DataTableProps<T> {
   /** 커스텀 CSS 클래스 */
   className?: string;
   /** 행 키 추출 함수 */
-  getRowId?: (item: T) => string;
+  getRowId: (item: T) => string;
 }
 
 /**
  * DataTable 컴포넌트 - 데이터 표시, 페이지네이션, 선택 기능 등이 포함된 테이블
  */
-function DataTable<T extends Record<string, ReactNode>>({
+function DataTable<T>({
   data = [],
   columns = [],
   pageList,
@@ -94,46 +95,25 @@ function DataTable<T extends Record<string, ReactNode>>({
   isAllSelected = false,
   onRowClick,
   className = "",
-  getRowId = (item: T) => item.id?.toString() || "",
+  getRowId,
 }: DataTableProps<T>) {
   const goPrevPage = () => {
     handlePrevPage();
-    if (onResetSelected) onResetSelected();
   };
 
   const goNextPage = () => {
     handleNextPage();
-    if (onResetSelected) onResetSelected();
   };
 
-  // 셀 값을 안전하게 렌더링하는 함수
-  const safeCellRenderer = (
-    item: T,
-    columnKey: string,
-    onClick?: () => void,
-  ): React.ReactNode => {
-    const value = item[columnKey];
-
-    if (value === null || value === undefined) {
-      return <div onClick={onClick}>""</div>;
-    }
-
-    if (typeof value === "bigint") {
-      return <div onClick={onClick}>{String(value)}</div>;
-    }
-
-    if (
-      typeof value === "string" ||
-      typeof value === "number" ||
-      typeof value === "boolean" ||
-      isValidElement(value)
-    ) {
-      return <div onClick={onClick}>{value}</div>;
-    }
-
-    // 최종 안전장치: 모든 값을 문자열로 변환
-    return <div onClick={onClick}>{String(value)}</div>;
-  };
+  if (isLoading) {
+    return (
+      <LoadingComponent
+        text="데이터를 불러오는 중입니다..."
+        size="lg"
+        color="primary"
+      />
+    );
+  }
 
   return (
     <div className="w-full">
@@ -211,7 +191,7 @@ function DataTable<T extends Record<string, ReactNode>>({
                         <div className="flex items-start">
                           {column.render
                             ? column.render(item)
-                            : safeCellRenderer(
+                            : defaultRender<T>(
                                 item,
                                 column.key,
                                 column.onClick,
@@ -273,4 +253,44 @@ function DataTable<T extends Record<string, ReactNode>>({
   );
 }
 
+/// TODO default로 렌더링하는 함수 추후 필요시 외부 함수로 변경 필요 25.04.15
+function defaultRender<T>(
+  item: T,
+  columnKey: string,
+  onClick?: () => void,
+): React.ReactNode {
+  // 객체가 아닌 경우 또는 null인 경우 처리
+  if (item === null || item === undefined || typeof item !== "object") {
+    return <div onClick={onClick}>-</div>;
+  }
+
+  // item을 객체로 타입 단언(Type Assertion)
+  const itemObj = item as Record<string, ReactNode>;
+
+  // 일반 속성 접근
+  const value = itemObj[columnKey];
+
+  // 값이 null 또는 undefined인 경우
+  if (value === null || value === undefined) {
+    return <div onClick={onClick}>-</div>;
+  }
+
+  // BigInt 타입 처리
+  if (typeof value === "bigint") {
+    return <div onClick={onClick}>{String(value)}</div>;
+  }
+
+  // 기본 타입 및 ReactElement 처리
+  if (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean" ||
+    isValidElement(value)
+  ) {
+    return <div onClick={onClick}>{value}</div>;
+  }
+
+  // 최종 안전장치: 모든 값을 문자열로 변환
+  return <div onClick={onClick}>{String(value)}</div>;
+}
 export default DataTable;
