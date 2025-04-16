@@ -40,8 +40,6 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
         className={cn("w-full caption-bottom text-sm", className)}
         {...props}
       >
-        {children}
-
         {isLoading && (
           <tbody className="relative">
             {Array.from({ length: skeletonRows }).map((_, rowIndex) => (
@@ -59,12 +57,6 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
           </tbody>
         )}
       </table>
-
-      {isLoading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-background/50">
-          {/* 필요에 따라 여기에 추가 로딩 인디케이터 배치 가능 */}
-        </div>
-      )}
     </div>
   ),
 );
