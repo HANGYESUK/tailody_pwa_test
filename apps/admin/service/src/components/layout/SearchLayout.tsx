@@ -1,14 +1,12 @@
 import React, { FormEvent, ReactNode } from "react";
 import {
   Button,
-  DateInput,
   DateInputProps,
-  Input,
   InputProps,
-  Select,
   SelectProps,
   Text,
 } from "@repo/ui";
+import FormFieldRenderer from "@/components/FormFieldRenderer.tsx";
 
 interface SearchLayoutProps {
   /**
@@ -47,36 +45,6 @@ const SearchLayout = ({
   onReset,
   children,
 }: SearchLayoutProps) => {
-  const typeParsedRender = (
-    title: string,
-    type: "input" | "select" | "Date",
-    config: InputProps | SelectProps | DateInputProps,
-  ) => {
-    switch (type) {
-      case "select":
-        return (
-          <Select
-            placeholder={`${title}을 선택해 주세요.`}
-            {...(config as SelectProps)}
-          />
-        );
-      case "input":
-        return (
-          <Input
-            placeholder={`${title}을 입력해 주세요.`}
-            {...(config as InputProps)}
-          />
-        );
-      case "Date":
-        return (
-          <DateInput
-            placeholder={`날짜를 입력해 주세요.`}
-            {...(config as DateInputProps)}
-          />
-        );
-    }
-  };
-
   return (
     <div className="w-full bg-white border border-gray-200 rounded-xl shadow-sm mb-6">
       <form
@@ -90,7 +58,11 @@ const SearchLayout = ({
                 <Text className={"font-semibold text-gray-700"}>
                   {data.label}
                 </Text>
-                {typeParsedRender(data.label, data.type, data.config)}
+                <FormFieldRenderer
+                  title={data.label}
+                  type={data.type}
+                  config={data.config}
+                />
               </div>
             ))}
             {children}
