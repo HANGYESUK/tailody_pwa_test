@@ -1,5 +1,5 @@
 // PetListDrawer 컴포넌트 생성
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import getPetList from "@/api/pets/getPetList.ts";
 import {
@@ -57,8 +57,13 @@ const PetListDrawer = ({
   } = useQuery({
     queryKey: ["getPetList"],
     queryFn: () => getPetList({}),
-    enabled: open,
   });
+
+  useEffect(() => {
+    if (open) {
+      refetch();
+    }
+  }, [open]);
 
   const { mutateAsync: petResidents } = useMutation({
     mutationKey: ["postPetResidents", houseId, selectedPets],
@@ -182,8 +187,6 @@ const CheckablePetCard = ({
       });
     }
   };
-
-  console.log(`Card: selectedPets: ${selectedPets}, pet: ${pet}`);
 
   return (
     <Card
