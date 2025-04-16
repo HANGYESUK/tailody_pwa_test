@@ -36,6 +36,6 @@ export default async function postPetResidents({
 }: PostPetResidentsParams) {
   return apiClient.post<PostPetResidentsResponse>(
     `/api/v1/pets/houses/${pathParams.houseId}/check-in`,
-    { ...bodyParams },
+    bodyParams,
   );
 }
