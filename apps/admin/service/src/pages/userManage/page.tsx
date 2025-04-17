@@ -1,10 +1,12 @@
 import React, { FormEvent, useState } from "react";
 import SearchLayout from "@/components/layout/SearchLayout.tsx";
 import FunctionLayout from "@/components/layout/FunctionLayout.tsx";
-import { Button, LoadingComponent, Option } from "@repo/ui";
+import { Button, Option } from "@repo/ui";
 import DataTable, { Column } from "@/components/common/DataTable.tsx";
 import users, { UserManageDataType } from "@/constants/USER_MANAGE_MOCK.ts";
 import useDataTableState from "@/hook/useDataTableState.ts";
+import UserModal from "@/pages/userManage/modal/UserModal.tsx";
+import ConfirmModal from "@/components/common/ConfirmModal.tsx";
 
 const UserManagePage = () => {
   // 검색 상태 관리
@@ -14,6 +16,12 @@ const UserManagePage = () => {
     role: "",
   });
 
+  // 모달 상태 관리
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+  const [isOpenUserModal, setIsOpenUserModal] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<
+    UserManageDataType | undefined
+  >();
   const [page, setPage] = useState(0);
 
   const [isSearchQueryOpen, setIsSearchQueryOpen] = useState(false);
@@ -54,13 +62,53 @@ const UserManagePage = () => {
     },
   ];
 
+  // 검색 제출 핸들러
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    setIsTestLoading(true);
+
+    // 실제로는 API 호출
+    setTimeout(() => {
+      setIsTestLoading(false);
+      // 검색 결과 처리
+    }, 1000);
+  };
+
+  // 검색 초기화 핸들러
+  const handleReset = () => {
+    setSearchQuery({
+      name: "",
+      email: "",
+      role: "",
+    });
+  };
+
+  // 사용자 삭제 처리 핸들러
+  const handleDeleteUsers = () => {
+    // 선택된 사용자 삭제 처리
+    handleResetSelected();
+    setIsDeleteConfirmOpen(false);
+    console.log("사용자 삭제 됨");
+  };
+
+  // 사용자 수정 핸들러
+  const handleEditUser = (user: UserManageDataType) => {
+    setSelectedUser(user);
+    setIsOpenUserModal(true);
+  };
+
   // 컬럼 정의
   const columns: Column<UserManageDataType>[] = [
     {
       key: "name",
       title: "사용자",
       render: (user) => (
-        <div className="text-sm font-medium text-gray-900">{user.name}</div>
+        <div
+          onClick={() => handleEditUser(user)}
+          className="text-sm font-medium text-gray-900 cursor-pointer"
+        >
+          {user.name}
+        </div>
       ),
     },
     {
@@ -70,8 +118,8 @@ const UserManagePage = () => {
         <span
           className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
             user.role === "ADMIN"
-              ? "bg-green-100 text-green-800"
-              : "bg-blue-100 text-blue-800"
+              ? "bg-brand-600 text-white"
+              : "bg-blue-500 text-white"
           }`}
         >
           {user.role}
@@ -98,27 +146,6 @@ const UserManagePage = () => {
     },
   ];
 
-  // 검색 제출 핸들러
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    setIsTestLoading(true);
-
-    // 실제로는 API 호출
-    setTimeout(() => {
-      setIsTestLoading(false);
-      // 검색 결과 처리
-    }, 1000);
-  };
-
-  // 검색 초기화 핸들러
-  const handleReset = () => {
-    setSearchQuery({
-      name: "",
-      email: "",
-      role: "",
-    });
-  };
-
   return (
     <div className="flex flex-col w-full">
       <div className="p-6">
@@ -138,11 +165,17 @@ const UserManagePage = () => {
             <Button
               variant={"ghost"}
               className={"font-bold rounded-md bg-white"}
+              disabled={selectedItems.length === 0}
               size={"sm"}
+              onClick={() => setIsDeleteConfirmOpen(true)}
             >
               삭제
             </Button>
-            <Button className={"px-4 py-2 rounded-md"} size={"sm"}>
+            <Button
+              className={"px-4 py-2 rounded-md"}
+              size={"sm"}
+              onClick={() => setIsOpenUserModal(true)}
+            >
               사용자 등록
             </Button>
           </div>
@@ -200,31 +233,39 @@ const UserManagePage = () => {
           />
         )}
 
-        {isDatTableLoading ? (
-          <LoadingComponent
-            text="데이터를 불러오는 중입니다..."
-            size="md"
-            color="primary"
-          />
-        ) : (
-          <DataTable<UserManageDataType>
-            data={paginatedData}
-            columns={columns}
-            isLoading={isDatTableLoading}
-            pageList={pageList}
-            currentPage={page}
-            handleNextPage={handleNextPage}
-            handlePrevPage={handlePrevPage}
-            handlePageChange={handlePageChange}
-            selectable={true}
-            selectedItems={selectedItems}
-            onSelectRow={handleSelectRow}
-            onSelectAll={handleSelectAll}
-            isAllSelected={isAllSelected}
-            onResetSelected={handleResetSelected}
-            getRowId={getRowId}
-          />
-        )}
+        <DataTable<UserManageDataType>
+          data={paginatedData}
+          columns={columns}
+          isLoading={isDatTableLoading}
+          pageList={pageList}
+          currentPage={page}
+          handleNextPage={handleNextPage}
+          handlePrevPage={handlePrevPage}
+          handlePageChange={handlePageChange}
+          selectedItems={selectedItems}
+          onSelectRow={handleSelectRow}
+          onSelectAll={handleSelectAll}
+          isAllSelected={isAllSelected}
+          onResetSelected={handleResetSelected}
+          getRowId={getRowId}
+        />
+
+        <ConfirmModal
+          open={isDeleteConfirmOpen}
+          onClickConfirm={handleDeleteUsers}
+          title={"선택한 사용자를 삭제하시겠습니까?"}
+          onClose={() => setIsDeleteConfirmOpen(false)}
+        />
+
+        <UserModal
+          open={isOpenUserModal}
+          userFormData={selectedUser}
+          onClose={() => {
+            setSelectedUser(undefined);
+            setIsOpenUserModal(false);
+          }}
+          title={"사용자 수정"}
+        />
       </div>
     </div>
   );
