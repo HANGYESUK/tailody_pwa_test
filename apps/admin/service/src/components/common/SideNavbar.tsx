@@ -59,21 +59,15 @@ const SideNavbar = () => {
     },
     {
       title: "하우스 관리",
-      url: "/house",
+      url: "/house-manage",
       icon: Calendar,
-      active: location.pathname.includes("house"),
-    },
-    {
-      title: "권한 관리",
-      url: "/permissions",
-      icon: Search,
-      active: location.pathname.includes("permissions"),
+      active: location.pathname.includes("house-manage"),
     },
     {
       title: "알림 관리",
-      url: "/notifications",
+      url: "/notification-manage",
       icon: Settings,
-      active: location.pathname.includes("notifications"),
+      active: location.pathname.includes("notification-manage"),
     },
   ];
 
