@@ -22,11 +22,11 @@ FROM nginx:alpine
 
 
 # Nginx 설정 복사
-COPY docker/apps/project_ph/nginx.conf /etc/nginx/conf.d/default.conf
+COPY ./nginx.conf /etc/nginx/conf.d/default.conf
 # 빌드된 파일 복사
 # COPY --from=build /app/build /usr/share/nginx/html
 # 테스트 빌드 파일 복사 (실제 빌드 대신)
-COPY test-build/ /usr/share/nginx/html/
+COPY . /usr/share/nginx/html/
 
 # Cloud Run 환경 변수 설정
 ENV PORT 8080
