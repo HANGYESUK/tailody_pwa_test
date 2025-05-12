@@ -1,5 +1,5 @@
 {
-  "name": "service",
+  "name": "admin-service",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,8 +7,11 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "pnpm run build && firebase deploy --project=admin-service --only hosting"
+
   },
+
   "dependencies": {
     "@repo/ui": "workspace:*",
     "@tanstack/react-query": "^5.64.2",

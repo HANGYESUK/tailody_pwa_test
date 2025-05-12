@@ -1,10 +1,11 @@
 import { ReactNode } from "react";
+import { Text } from "@repo/ui";
 
 interface HeaderProps {
   /**
    * 페이지 제목
    */
-  title: string;
+  title?: string;
 
   /**
    * 페이지 설명 (선택사항)
@@ -20,11 +21,11 @@ interface HeaderProps {
 /**
  * 최상단의 페이지 이름과 관리자 정보를 보여주는 헤더 컴포넌트
  */
-const HeaderLayout = ({ title, description, rightArea }: HeaderProps) => {
+const HeaderLayout = ({ title = "", description, rightArea }: HeaderProps) => {
   return (
     <header className="flex items-center justify-between w-full p-4 bg-white border-b border-gray-200">
       <div className="flex items-center gap-2">
-        <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
+        <Text variant={"label"}>{title}</Text>
         {description && <p className="text-sm text-gray-500">{description}</p>}
       </div>
       {rightArea && <div className="flex items-center">{rightArea}</div>}
