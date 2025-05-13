@@ -1,6 +1,6 @@
 packages:
-  - "apps/user/*"
-  - "apps/admin/*"
+  - "apps/project_pn/*"
+  - "apps/project_ph/*"
   - "packages/*"
 
 link-workspace-packages: true
