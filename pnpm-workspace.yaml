@@ -1,6 +1,7 @@
 packages:
-  - "apps/project_pn/*"
-  - "apps/project_ph/*"
+  - "apps/admin"
+  - "apps/pet_hoteling/*"
+  - "apps/pet_monitoring/*"
   - "packages/*"
 
 link-workspace-packages: true
