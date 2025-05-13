@@ -1,14 +1,13 @@
 import { apiClient } from "@/api/httpsClient.ts";
-import { GENDER_ENUM } from "@/api/pets/postRegPet.ts";
-import { BreedEnum } from "@/api/pets/getBreedList.ts";
-import { buildUrl } from "@/utils/buildUrl.ts";
+import { BREED_ENUM, GENDER_ENUM, RESIDENCE_ENUM } from "@/@types/pet.ts";
 
-export enum Residence_ENUM {
-  ACTIVE = "active",
-  INACTIVE = "inactive",
+export interface GetReportsParams {
+  pathParams: {
+    petId?: string;
+  };
 }
 
-export type GetPetDetailResponse = {
+export interface GetPetDetailResponse {
   id: string;
   name: string;
   birthDate: string;
@@ -17,7 +16,7 @@ export type GetPetDetailResponse = {
   breed: {
     id: number;
     code: string;
-    type: BreedEnum;
+    type: BREED_ENUM;
     name: string;
     description: string;
   };
@@ -30,12 +29,14 @@ export type GetPetDetailResponse = {
       name: string;
       email: string;
     };
-    status: Residence_ENUM;
+    status: RESIDENCE_ENUM;
   };
   profileImageUrl: string;
   desexualized: null;
-};
+}
 
-export default async function getPetDetail(petId?: string) {
-  return apiClient.get<GetPetDetailResponse>(`/api/v1/pets/${petId}`);
+export default async function getPetDetail({ pathParams }: GetReportsParams) {
+  return apiClient.get<GetPetDetailResponse>(
+    `/api/v1/pets/${pathParams.petId}`,
+  );
 }

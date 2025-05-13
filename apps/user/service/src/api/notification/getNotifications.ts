@@ -1,30 +1,15 @@
 import { apiClient } from "@/api/httpsClient.ts";
-import { METRIC_ENUM } from "@/api/metrics/getMetricsQuery.ts";
+import { METRIC_ENUM } from "@/@types/metric.ts";
+import { CONTROL_ENUM } from "@/@types/nodes.ts";
+import { NOTICE_ENUM, SOURCE_ENUM } from "@/@types/notification.ts";
 
-export enum SOURCE_ENUM {
-  NODE = "NODE",
-  SENSOR = "SENSOR",
-  ACTUATOR = "ACTUATOR",
-  SYSTEM = "SYSTEM",
-  OTHER = "OTHER",
+export interface GetNotificationsQueryParams {
+  nodeId: string;
+  metricType: METRIC_ENUM;
+  controlType: CONTROL_ENUM;
+  page: number;
+  size: number;
 }
-
-export enum CONTROL_ENUM {
-  AIR_REFRESHER = "AIR_REFRESHER",
-  DOOR_LOCK = "DOOR_LOCK",
-}
-
-export enum NOTICE_ENUM {
-  INFO = "INFO",
-  WARNING = "WARNING",
-  CRITICAL = "CRITICAL",
-}
-
-export type GetNotificationsRequest = {
-  metricType?: METRIC_ENUM;
-  controlType?: CONTROL_ENUM;
-  nodeId?: string;
-};
 
 export type GetNotificationsResponse = {
   content: {
@@ -46,6 +31,10 @@ export type GetNotificationsResponse = {
   last: boolean;
 };
 
-export default async function getNotifications(url: string) {
-  return apiClient.get<GetNotificationsResponse>(`/api/v1/notifications${url}`);
+export default async function getNotifications(
+  queryParams: GetNotificationsQueryParams,
+) {
+  return apiClient.get<GetNotificationsResponse>(`/api/v1/notifications`, {
+    params: queryParams,
+  });
 }

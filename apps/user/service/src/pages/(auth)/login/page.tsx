@@ -11,13 +11,15 @@ import {
   toastMessage,
 } from "@repo/ui";
 import { useForm } from "react-hook-form";
-import postLogin, { PostLoginPayload } from "@/api/auth/postLogin";
+import postLogin from "@/api/auth/postLogin";
 import { useInputError } from "@/hook/useInputError";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-interface LoginFormType extends PostLoginPayload {
+interface LoginFormType {
   isSavedId: boolean;
+  email: string;
+  password: string;
 }
 
 const LoginPage = () => {
@@ -29,7 +31,6 @@ const LoginPage = () => {
     register,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors, isValid },
   } = useForm<LoginFormType>({
     mode: "onChange",
@@ -67,8 +68,7 @@ const LoginPage = () => {
   const onSubmit = async (data: LoginFormType) => {
     try {
       const response = await loginMutate({
-        email: data.email,
-        password: data.password,
+        bodyParams: { email: data.email, password: data.password },
       });
 
       // 로그인 성공 후 아이디 저장 처리

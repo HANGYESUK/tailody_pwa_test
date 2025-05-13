@@ -16,11 +16,12 @@ import useBottomNavUpdate from "@/hook/useBottomNavUpdate";
 import React, { useMemo, useRef, useState } from "react";
 import { uploadFile } from "@/api/@fileUpload/fileUploadUtil.ts";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import getBreedList, { BreedEnum } from "@/api/pets/getBreedList.ts";
-import postRegPet, { GENDER_ENUM } from "@/api/pets/postRegPet.ts";
 import deletePet from "@/api/pets/deletePet.ts";
 import { useNavigate } from "react-router-dom";
-import putModiPet, { PutModifiedPetsPayload } from "@/api/pets/putModiPet.ts";
+import putModiPet from "@/api/pets/putModiPet.ts";
+import { BREED_ENUM, GENDER_ENUM } from "@/@types/pet.ts";
+import getBreedList from "@/api/pets/getBreedList.ts";
+import postRegPet from "@/api/pets/postRegPet.ts";
 
 export interface PetRegisterModalProps {
   type?: "register" | "modified";
@@ -30,7 +31,7 @@ export interface PetRegisterModalProps {
 
 export type PetFormType = {
   petId: string;
-  animalType: BreedEnum;
+  animalType: BREED_ENUM;
   breedId: string;
   name: string;
   birthDate: string;
@@ -80,7 +81,28 @@ const PetForm = ({ type, formData, onClose }: PetRegisterModalProps) => {
 
   const { mutateAsync: postRegisterPet, isPending: isRegPending } = useMutation(
     {
-      mutationFn: postRegPet,
+      mutationFn: ({
+        data,
+      }: {
+        data: {
+          name: string;
+          birthDate: string;
+          breedId: number;
+          weight: number;
+          gender: GENDER_ENUM;
+          residence?: {
+            houseId: number;
+            checkInDate: string;
+          };
+          profileImageUrl?: string;
+        };
+      }) => {
+        return postRegPet({
+          bodyParams: {
+            ...data,
+          },
+        });
+      },
       onSuccess: () => {
         toastMessage({
           message: "반려동물이 등록 되었습니다.",
@@ -98,9 +120,25 @@ const PetForm = ({ type, formData, onClose }: PetRegisterModalProps) => {
         data,
       }: {
         petId: string;
-        data: PutModifiedPetsPayload;
+        data: {
+          name: string;
+          birthDate: string;
+          breedId: number;
+          weight: number;
+          gender: GENDER_ENUM;
+          residence?: {
+            houseId: number;
+            checkInDate: string;
+          };
+          profileImageUrl?: string;
+        };
       }) => {
-        return putModiPet(petId, data);
+        return putModiPet({
+          pathParams: { petId },
+          bodyParams: {
+            ...data,
+          },
+        });
       },
       onSuccess: () => {
         toastMessage({
@@ -130,12 +168,14 @@ const PetForm = ({ type, formData, onClose }: PetRegisterModalProps) => {
   const onPetSubmit = async (data: PetFormType) => {
     if (type === "register") {
       await postRegisterPet({
-        name: data.name,
-        birthDate: data.birthDate,
-        gender: data.gender,
-        weight: data.weight,
-        profileImageUrl: data.imageUrl,
-        breedId: Number(data.breedId),
+        data: {
+          name: data.name,
+          birthDate: data.birthDate,
+          gender: data.gender,
+          weight: data.weight,
+          profileImageUrl: data.imageUrl,
+          breedId: Number(data.breedId),
+        },
       });
     } else {
       await putModifiedPet({
@@ -207,11 +247,11 @@ const PetForm = ({ type, formData, onClose }: PetRegisterModalProps) => {
   const animalTypeOptions = [
     {
       label: "고양이",
-      value: BreedEnum.CAT,
+      value: BREED_ENUM.CAT,
     },
     {
       label: "강아지",
-      value: BreedEnum.DOG,
+      value: BREED_ENUM.DOG,
     },
   ];
 
@@ -324,7 +364,7 @@ const PetForm = ({ type, formData, onClose }: PetRegisterModalProps) => {
                     })}
                     value={watch("animalType")}
                     onValueChange={(value) =>
-                      setValue("animalType", value as BreedEnum)
+                      setValue("animalType", value as BREED_ENUM)
                     }
                     isLoading={isModifiedLoading}
                   />

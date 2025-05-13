@@ -27,10 +27,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import getMetricsQuery, { METRIC_ENUM } from "@/api/metrics/getMetricsQuery.ts";
-import postRegCondition, {
-  CONDITION_OPTION_TYPE,
-} from "@/api/notification/postRegCondition.ts";
+import getMetricsQuery from "@/api/metrics/getMetricsQuery.ts";
+import postRegCondition from "@/api/notification/postRegCondition.ts";
 import getConditions from "@/api/notification/getConditions.ts";
 import { useForm } from "react-hook-form";
 import patchModifiedCondition from "@/api/notification/patchModifiedConditions.ts";
@@ -40,6 +38,7 @@ import patchToggleCondition from "@/api/notification/patchToggleCondition.ts";
 import { convertToUTCString } from "@/utils/convertToUTCString.ts";
 import { convertStringToDate } from "@/utils/convertStringToDate.ts";
 import getNodeDetail from "@/api/nodes/getNodeDetail.ts";
+import { CONDITION_OPTION_TYPE, METRIC_ENUM } from "@/@types/metric.ts";
 
 enum PERIOD_ENUM {
   DAY = "1일",
@@ -116,7 +115,7 @@ const EnvChartPage = () => {
     refetch: conditionsRefetch,
   } = useQuery({
     queryKey: ["getConditions", nodeId],
-    queryFn: () => getConditions(nodeId),
+    queryFn: () => getConditions({ pathParams: { nodeId } }),
     enabled: !!nodeId,
   });
 
@@ -168,7 +167,7 @@ const EnvChartPage = () => {
 
   const { data: nodeDetail } = useQuery({
     queryKey: ["getNodeDetail", nodeId],
-    queryFn: () => getNodeDetail(nodeId),
+    queryFn: () => getNodeDetail({ pathParams: { nodeId } }),
     enabled: !!nodeId,
   });
 
@@ -255,9 +254,11 @@ const EnvChartPage = () => {
 
     if (Math.abs(timeDiffHours - 24) < 1) {
       // 약 24시간 차이가 나는 경우 (1일 기준)
-      // 종료일 = 현재 시작일
+
+      // 새 종료일 = 현재 시작일 (이전 날의 끝)
       const newEndDate = new Date(startDate);
-      // 시작일 = 종료일 - 24시간
+
+      // 새 시작일 = 새 종료일 - 24시간 (이전 날의 시작)
       const newStartDate = new Date(newEndDate);
       newStartDate.setHours(newStartDate.getHours() - 24);
 
@@ -288,7 +289,10 @@ const EnvChartPage = () => {
         (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24),
       ) + 1;
     const newStartDate = new Date(endDate);
-    newStartDate.setDate(newStartDate.getDate() + 1);
+
+    const isSelectedOneDay = periodDays === 2;
+
+    newStartDate.setDate(newStartDate.getDate() + (isSelectedOneDay ? 0 : 1));
 
     const newEndDate = new Date(newStartDate);
     newEndDate.setDate(newEndDate.getDate() + (periodDays - 1));
@@ -550,14 +554,14 @@ const EnvChartPage = () => {
       // X축 눈금은 데이터의 시작과 끝을 기준으로 7개 포인트로 균등 분할
       const ticks = generateTicksFromDateRange(filteredByDate, 7);
 
-      // 디버깅용 로그
-      console.log("선택된 기간:", selectedPeriod);
-      console.log("전체 데이터 포인트 수:", filteredByDate.length);
-      console.log("생성된 X축 ticks:", ticks);
-      console.log(
-        "X축 ticks 표시:",
-        ticks.map((t) => formatTickDate(t, selectedPeriod)),
-      );
+      // // 디버깅용 로그
+      // console.log("선택된 기간:", selectedPeriod);
+      // console.log("전체 데이터 포인트 수:", filteredByDate.length);
+      // console.log("생성된 X축 ticks:", ticks);
+      // console.log(
+      //   "X축 ticks 표시:",
+      //   ticks.map((t) => formatTickDate(t, selectedPeriod)),
+      // );
 
       setXAxisTicks(ticks);
     } else {
@@ -614,8 +618,10 @@ const EnvChartPage = () => {
         isActive: boolean;
       }) =>
         patchToggleCondition({
-          conditionId,
-          body: {
+          pathParams: {
+            conditionId,
+          },
+          bodyParams: {
             active: isActive,
           },
         }),
@@ -1048,8 +1054,10 @@ const ThresholdModal = ({
 
   const { mutateAsync: regCondition } = useMutation({
     mutationFn: (thresholdData: {
-      nodeId: string;
-      body: {
+      pathParams: {
+        nodeId: string;
+      };
+      bodyParams: {
         name: string;
         metricType: METRIC_ENUM;
         metadata: {
@@ -1064,9 +1072,11 @@ const ThresholdModal = ({
 
   const { mutateAsync: modifiedCondition } = useMutation({
     mutationFn: (thresholdData: {
-      nodeId: string;
-      conditionId: string;
-      body: {
+      pathParams: {
+        nodeId: string;
+        conditionId: string;
+      };
+      bodyParams: {
         name: string;
         metricType: METRIC_ENUM;
         metadata: {
@@ -1080,7 +1090,8 @@ const ThresholdModal = ({
   });
 
   const { mutateAsync: delCondition } = useMutation({
-    mutationFn: (conditionId: string) => deleteCondition(conditionId),
+    mutationFn: (conditionId: string) =>
+      deleteCondition({ pathParams: { conditionId } }),
     onSuccess: () => {
       if (onDeleteSuccess) onDeleteSuccess();
       onClose();
@@ -1118,8 +1129,10 @@ const ThresholdModal = ({
       // 필요한 경우 API 직접 호출
       if (formType === "register") {
         await regCondition({
-          nodeId,
-          body: {
+          pathParams: {
+            nodeId,
+          },
+          bodyParams: {
             name: data.name,
             metricType,
             metadata: {
@@ -1134,9 +1147,11 @@ const ThresholdModal = ({
         onSuccessSubmit();
       } else {
         await modifiedCondition({
-          nodeId,
-          conditionId: data.conditionId,
-          body: {
+          pathParams: {
+            nodeId,
+            conditionId: data.conditionId,
+          },
+          bodyParams: {
             name: data.name,
             metricType,
             metadata: {

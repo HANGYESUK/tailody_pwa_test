@@ -1,5 +1,5 @@
 // PetListDrawer 컴포넌트 생성
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import getPetList from "@/api/pets/getPetList.ts";
 import {
@@ -15,9 +15,8 @@ import {
 import { HouseIcon } from "lucide-react";
 import ImageCard from "@/components/common/ImageCard.tsx";
 import { AiFillHeart } from "react-icons/ai";
-import { GENDER_ENUM } from "@/api/pets/postRegPet.ts";
-import postPetResidents from "@/api/pets/postPetResidents.ts";
 import postPetReplaceResidents from "@/api/pets/postPetReplaceResidents.ts";
+import { GENDER_ENUM } from "@/@types/pet.ts";
 
 interface PetListDrawerProps {
   open: boolean;
@@ -57,15 +56,23 @@ const PetListDrawer = ({
     refetch,
   } = useQuery({
     queryKey: ["getPetList"],
-    queryFn: () => getPetList(),
-    enabled: open,
+    queryFn: () => getPetList({}),
   });
+
+  useEffect(() => {
+    if (open) {
+      refetch();
+    }
+  }, [open]);
 
   const { mutateAsync: petResidents } = useMutation({
     mutationKey: ["postPetResidents", houseId, selectedPets],
     mutationFn: () =>
-      postPetReplaceResidents(houseId, {
-        petIds: selectedPets,
+      postPetReplaceResidents({
+        pathParams: { houseId },
+        bodyParams: {
+          petIds: selectedPets,
+        },
       }),
     onSuccess: () => {
       refetch();
@@ -180,8 +187,6 @@ const CheckablePetCard = ({
       });
     }
   };
-
-  console.log(`Card: selectedPets: ${selectedPets}, pet: ${pet}`);
 
   return (
     <Card

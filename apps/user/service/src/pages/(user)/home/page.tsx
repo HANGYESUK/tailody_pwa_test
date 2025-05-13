@@ -25,10 +25,9 @@ import * as React from "react";
 import { useEffect, useState } from "react";
 import CardContainer from "@/components/common/CardContainer.tsx";
 import InfoRow from "@/components/common/InfoRow.tsx";
-import postRecentMetricData, {
-  COMMAND_ENUM,
-} from "@/api/nodes/postRecentMetricData.ts";
-import { METRIC_ENUM } from "@/api/metrics/getMetricsQuery.ts";
+import postRecentMetricData from "@/api/nodes/postRecentMetricData.ts";
+import { METRIC_ENUM } from "@/@types/metric.ts";
+import { COMMAND_ENUM } from "@/@types/nodes.ts";
 
 type NodeDataType = {
   nodeId: number;
@@ -228,7 +227,7 @@ const HomePage = () => {
       }: {
         nodeId: string;
         command: COMMAND_ENUM;
-      }) => postRecentMetricData({ nodeId, command }),
+      }) => postRecentMetricData({ pathParams: { nodeId, command } }),
       onError: (error) => {
         // 오류 발생 시 처리
         handleDataError();
@@ -586,7 +585,8 @@ const EnvCard = ({
   } = useQuery({
     queryKey: ["nodeSpecificData", metricType, nodeId],
     refetchInterval: 30000, // 30초마다 업데이트
-    queryFn: () => getNodeSpecificData({ nodeId: nodeId, metricType }),
+    queryFn: () =>
+      getNodeSpecificData({ pathParams: { nodeId: nodeId, metricType } }),
     enabled: !isLoading && isActive && enableNodeSpecificDataRefresh,
   });
 

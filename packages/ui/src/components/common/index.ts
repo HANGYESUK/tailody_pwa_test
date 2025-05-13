@@ -13,3 +13,8 @@ export * from "./select";
 export * from "./tabs";
 export * from "./toggle";
 export * from "./loading";
+export * from "./tooltip";
+export * from "./sheet";
+export * from "./separator";
+export * from "./sidebar";
+export * from "./table";

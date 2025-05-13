@@ -1,27 +1,38 @@
 import { apiClient } from "@/api/httpsClient.ts";
-import { CONDITION_OPTION_TYPE } from "@/api/notification/postRegCondition.ts";
-import { METRIC_ENUM } from "@/api/metrics/getMetricsQuery.ts";
+import { CONDITION_OPTION_TYPE, METRIC_ENUM } from "@/@types/metric.ts";
 
-export type GetConditionsResponse = {
+export interface GetConditionsParams {
+  pathParams: {
+    nodeId: string;
+  };
+}
+
+// 개별 컨디션 아이템 타입 정의
+export interface Condition {
   id: string;
   name: string;
   metadata: {
-    thresholdValue: 31.0;
+    thresholdValue: number;
     thresholdType: CONDITION_OPTION_TYPE;
     unit: string;
   };
   metricType: METRIC_ENUM;
-  durationSeconds: 300;
-  frequencyCount: 3;
-  frequencyMinutes: 5;
+  durationSeconds: number;
+  frequencyCount: number;
+  frequencyMinutes: number;
   active: boolean;
   nodeIds: number[];
   createdAt: string;
   updatedAt: string;
-}[];
+}
 
-export default async function getConditions(nodeId: string) {
+// 응답 타입을 인터페이스로 정의
+export type GetConditionsResponse = Condition[];
+
+export default async function getConditions({
+  pathParams,
+}: GetConditionsParams) {
   return apiClient.get<GetConditionsResponse>(
-    `/api/v1/anomalies/conditions/nodes/${nodeId}`,
+    `/api/v1/anomalies/conditions/nodes/${pathParams.nodeId}`,
   );
 }

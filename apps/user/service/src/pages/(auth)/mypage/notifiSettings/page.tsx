@@ -4,10 +4,10 @@ import useHeaderUpdate from "@/hook/useHeaderUpdate";
 import { Card, CardContent, Text, Toggle } from "@repo/ui";
 import useBottomNavUpdate from "@/hook/useBottomNavUpdate";
 import { useNavigate } from "react-router-dom";
-import patchModifiedNotifiSettings from "@/api/auth/patchModifiedNotifiSettings.ts";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import getNotifiSettings from "@/api/auth/getNotifiSettings.ts";
 import { Loader2 } from "lucide-react";
+import patchNotifiSettings from "@/api/auth/patchNotifiSettings.ts";
 
 const sectionClass = "self-stretch w-full py-2 flex flex-col gap-4 mb-4";
 
@@ -39,31 +39,33 @@ const NotificationSettingsPage = () => {
     queryFn: getNotifiSettings,
   });
 
-  const {
-    mutateAsync: modifiedNodification,
-    isPending: isNotifiChangePending,
-  } = useMutation({
-    mutationFn: patchModifiedNotifiSettings,
-    onSuccess: () => {
-      setPendingType("none");
-      refetch();
-    },
-    onError: () => {
-      setPendingType("none");
-    },
-  });
+  const { mutateAsync: updateNotification, isPending: isNotifiChangePending } =
+    useMutation({
+      mutationFn: patchNotifiSettings,
+      onSuccess: () => {
+        setPendingType("none");
+        refetch();
+      },
+      onError: () => {
+        setPendingType("none");
+      },
+    });
 
   const handleToggle = async (toggleType: "push" | "night") => {
     setPendingType(toggleType);
     switch (toggleType) {
       case "push":
-        await modifiedNodification({
-          pushNotificationEnabled: !pushNotification,
+        await updateNotification({
+          bodyParams: {
+            pushNotificationEnabled: !pushNotification,
+          },
         });
         break;
       case "night":
-        await modifiedNodification({
-          nightNotificationEnabled: !nightNotification,
+        await updateNotification({
+          bodyParams: {
+            nightNotificationEnabled: !nightNotification,
+          },
         });
     }
   };

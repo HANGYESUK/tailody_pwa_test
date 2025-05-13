@@ -1,9 +1,5 @@
 import { apiClient } from "@/api/httpsClient.ts";
-
-export enum BreedEnum {
-  DOG = "DOG",
-  CAT = "CAT",
-}
+import { BREED_ENUM } from "@/@types/pet.ts";
 
 export type GetBreedListResponse = {
   createdAt: string;
@@ -17,6 +13,6 @@ export type GetBreedListResponse = {
   description: string;
 }[];
 
-export default async function getBreedList(type: BreedEnum) {
+export default async function getBreedList(type: BREED_ENUM) {
   return apiClient.get<GetBreedListResponse>(`/api/v1/pet-breeds?type=${type}`);
 }

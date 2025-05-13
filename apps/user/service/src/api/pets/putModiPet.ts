@@ -1,20 +1,25 @@
 import { apiClient } from "@/api/httpsClient";
-import { GENDER_ENUM, PetOwnershiopStatus } from "@/api/pets/postRegPet.ts";
+import { GENDER_ENUM, PET_OWNERSHIP_STATUS_ENUM } from "@/@types/pet.ts";
 
-export type PutModifiedPetsPayload = {
-  name: string;
-  birthDate: string;
-  breedId: number;
-  weight: number;
-  gender: GENDER_ENUM;
-  residence?: {
-    houseId: number;
-    checkInDate: string;
+export interface PutModifiedPetsParams {
+  pathParams: {
+    petId: string;
   };
-  profileImageUrl?: string;
-};
+  bodyParams?: {
+    name: string;
+    birthDate: string;
+    breedId: number;
+    weight: number;
+    gender: GENDER_ENUM;
+    residence?: {
+      houseId: number;
+      checkInDate: string;
+    };
+    profileImageUrl?: string;
+  };
+}
 
-export type PutModifiedPetsResponse = {
+export interface PutModifiedPetsResponse {
   id: string;
   name: string;
   birthDate: string;
@@ -36,14 +41,17 @@ export type PutModifiedPetsResponse = {
       name: string;
       email: string;
     };
-    status: PetOwnershiopStatus;
+    status: PET_OWNERSHIP_STATUS_ENUM;
   };
   profileImageUrl: string;
-};
+}
 
-export default async function putModiPet(
-  petId: string,
-  body: PutModifiedPetsPayload,
-) {
-  return apiClient.put<PutModifiedPetsResponse>(`/api/v1/pets/${petId}`, body);
+export default async function putModiPet({
+  pathParams,
+  bodyParams,
+}: PutModifiedPetsParams) {
+  return apiClient.put<PutModifiedPetsResponse>(
+    `/api/v1/pets/${pathParams.petId}`,
+    { ...bodyParams },
+  );
 }

@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { IoIosArrowDown, IoMdClose } from "react-icons/io";
 import useHeaderUpdate from "@/hook/useHeaderUpdate";
 import { useNavigate } from "react-router-dom";
@@ -19,16 +13,14 @@ import {
 } from "@repo/ui";
 import useBottomNavUpdate from "@/hook/useBottomNavUpdate";
 import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
-import getNotifications, {
-  CONTROL_ENUM,
-  NOTICE_ENUM,
-  SOURCE_ENUM,
-} from "@/api/notification/getNotifications";
+import getNotifications from "@/api/notification/getNotifications";
 import putReadNotification from "@/api/notification/putReadNotification";
 import deleteNotification from "@/api/notification/deleteNotification";
-import { METRIC_ENUM } from "@/api/metrics/getMetricsQuery";
 import getNodeList from "@/api/nodes/getNodeList";
 import formatDateTime from "@/utils/formatDateTime.ts";
+import { METRIC_ENUM } from "@/@types/metric.ts";
+import { CONTROL_ENUM } from "@/@types/nodes.ts";
+import { NOTICE_ENUM, SOURCE_ENUM } from "@/@types/notification.ts";
 
 // 스켈레톤 UI를 위한 배열
 const SKELETON_ARR = [0, 1, 2, 3, 4];
@@ -65,7 +57,6 @@ const AlertListPage = () => {
     isShow: false,
   });
 
-  // Fetch node list for filters
   const { data: nodeList, isLoading: nodeListLoading } = useInfiniteQuery({
     queryKey: ["getNodeList"],
     queryFn: () => getNodeList(),
@@ -73,38 +64,6 @@ const AlertListPage = () => {
     initialPageParam: 0,
   });
 
-  // 필터 상태를 URL 매개변수로 변환하는 함수
-  const buildUrl = useCallback(
-    (page = 0) => {
-      const queryParts: string[] = [];
-
-      // 검색 파라미터 추가
-      if (searchQuery.nodeId) {
-        queryParts.push(`nodeId=${encodeURIComponent(searchQuery.nodeId)}`);
-      }
-
-      if (searchQuery.metricType) {
-        queryParts.push(
-          `metricType=${encodeURIComponent(searchQuery.metricType)}`,
-        );
-      }
-
-      if (searchQuery.controlType) {
-        queryParts.push(
-          `controlType=${encodeURIComponent(searchQuery.controlType)}`,
-        );
-      }
-
-      // 페이지네이션 파라미터 추가
-      queryParts.push(`page=${page}`);
-      queryParts.push(`size=${PAGE_SIZE}`);
-
-      return queryParts.length > 0 ? `?${queryParts.join("&")}` : "";
-    },
-    [searchQuery],
-  );
-
-  // Infinite query for notifications with pagination
   const {
     data: notificationsData,
     fetchNextPage,
@@ -115,9 +74,13 @@ const AlertListPage = () => {
   } = useInfiniteQuery({
     queryKey: ["infiniteNotifications", searchQuery],
     queryFn: async ({ pageParam = 0 }) => {
-      const url = buildUrl(pageParam);
-      console.log("Fetching notifications with URL:", url);
-      const response = await getNotifications(url);
+      const response = await getNotifications({
+        nodeId: searchQuery.nodeId as string,
+        metricType: searchQuery.metricType as METRIC_ENUM,
+        controlType: searchQuery.controlType as CONTROL_ENUM,
+        page: pageParam,
+        size: PAGE_SIZE,
+      });
       return response.data;
     },
     getNextPageParam: (lastPage) => {
@@ -132,7 +95,7 @@ const AlertListPage = () => {
   const { mutateAsync: readNotification, isPending: isReadNotiPending } =
     useMutation({
       mutationFn: (notificationId: string) =>
-        putReadNotification(notificationId),
+        putReadNotification({ pathParams: { notificationId } }),
       onSuccess: () => {
         toastMessage({
           message: "메세지 확인 완료",
@@ -145,7 +108,7 @@ const AlertListPage = () => {
   const { mutateAsync: deleNotification, isPending: isDelNotiPending } =
     useMutation({
       mutationFn: (notificationId: string) =>
-        deleteNotification(notificationId),
+        deleteNotification({ pathParams: { notificationId } }),
       onSuccess: () => {
         toastMessage({
           message: "메세지 삭제 완료",

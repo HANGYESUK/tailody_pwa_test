@@ -1,5 +1,15 @@
 import { apiClient } from "@/api/httpsClient.ts";
 
-export default async function putReadNotification(notificationId: string) {
-  return apiClient.put(`/api/v1/notifications/${notificationId}/read`);
+export interface PutReadNotificationParams {
+  pathParams: {
+    notificationId: string;
+  };
+}
+
+export default async function putReadNotification({
+  pathParams,
+}: PutReadNotificationParams) {
+  return apiClient.put(
+    `/api/v1/notifications/${pathParams.notificationId}/read`,
+  );
 }

@@ -40,7 +40,7 @@ export default function PetManage() {
     refetch,
   } = useQuery({
     queryKey: ["getPetList"],
-    queryFn: () => getPetList(),
+    queryFn: () => getPetList({}),
   });
 
   const petList = useMemo(() => {

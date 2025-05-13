@@ -2,8 +2,7 @@ import * as React from "react";
 import { AiFillHeart } from "react-icons/ai";
 import { Button, Card, CardContent, Paws, Text } from "@repo/ui";
 import ImageCard from "@/components/common/ImageCard";
-import { Link, useNavigate } from "react-router-dom";
-import { navigate } from "@storybook/addon-links";
+import { useNavigate } from "react-router-dom";
 
 const PET_WITH_LINK = {
   name: "-",

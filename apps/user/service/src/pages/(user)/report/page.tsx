@@ -116,11 +116,13 @@ const ReportListPage: React.FC = () => {
     queryKey,
     queryFn: async ({ pageParam = 0 }) => {
       const response = await getReports({
-        displayName: searchParams.displayName,
-        startDate: formatDateForUrl(searchParams.startDate),
-        endDate: formatDateForUrl(searchParams.endDate),
-        page: pageParam,
-        size: PAGE_SIZE,
+        queryParams: {
+          displayName: searchParams.displayName,
+          startDate: formatDateForUrl(searchParams.startDate),
+          endDate: formatDateForUrl(searchParams.endDate),
+          page: pageParam,
+          size: PAGE_SIZE,
+        },
       });
       return response.data;
     },

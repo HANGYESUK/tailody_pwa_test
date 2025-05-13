@@ -15,7 +15,7 @@ import { useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import getMyInfo from "@/api/auth/getMyInfo.ts";
-import patchModifiedMyInfo from "@/api/auth/patchModifiedMyInfo.ts";
+import patchModifiedMyInfo from "@/api/auth/patchMyInfo.ts";
 
 const sectionClass = "self-stretch w-full py-2 flex flex-col gap-2 mb-4";
 
@@ -54,13 +54,6 @@ const UserSettingPage = () => {
       },
     });
 
-  // 회원탈퇴 처리 핸들러
-  const handleWithdrawal = () => {
-    // 여기에 회원탈퇴 로직 구현
-    // 확인 모달 등을 표시할 수 있음
-    console.log("회원탈퇴 처리");
-  };
-
   // 메뉴 클릭 핸들러
   const handleMenuClick = (path: string) => {
     navigate(path);
@@ -76,7 +69,9 @@ const UserSettingPage = () => {
     if (name.trim()) {
       setIsEditNameModalOpen(false);
       await modifiedMyinfo({
-        name,
+        bodyParams: {
+          name,
+        },
       });
 
       // API 호출이 필요하다면 여기에 구현

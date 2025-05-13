@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import useHeaderUpdate from "@/hook/useHeaderUpdate";
 import { Button, Card, cn, Text } from "@repo/ui";
 import useBottomNavUpdate from "@/hook/useBottomNavUpdate";
@@ -15,7 +15,7 @@ const text =
 `.repeat(5);
 
 const infoSectionClass =
-  "w-full self-stretch px-4 py-6 bg-white rounded-xl border border-[#e7e7e7] flex";
+  "w-full self-stretch p-4 bg-white rounded-xl border border-[#e7e7e7] flex";
 
 const PetDetail = () => {
   const navigate = useNavigate();
@@ -38,7 +38,7 @@ const PetDetail = () => {
     refetch,
   } = useQuery({
     queryKey: ["getPetDetail", petId],
-    queryFn: () => getPetDetail(petId || ""),
+    queryFn: () => getPetDetail({ pathParams: { petId: petId || "" } }),
   });
 
   const [isPetModal, setIsPetModal] = useState<{

@@ -2,11 +2,13 @@ import { Button, Input, LoadingComponent, Text } from "@repo/ui";
 import { useState } from "react";
 import useHeaderUpdate from "@/hook/useHeaderUpdate";
 import { useForm } from "react-hook-form";
-import postPasswordResetRequest, {
-  PostPasswordResetRequestPayload,
-} from "@/api/auth/postPasswordResetRequest";
+import postPasswordResetRequest from "@/api/auth/postPasswordResetRequest";
 import RequsetComplete from "@/pages/(auth)/find-password/RequsetComplete.tsx";
 import { useMutation } from "@tanstack/react-query";
+
+interface FindEmailForm {
+  email: string;
+}
 
 export default function FindPasswordPage() {
   useHeaderUpdate({
@@ -20,7 +22,7 @@ export default function FindPasswordPage() {
     handleSubmit,
     setValue,
     formState: { isValid },
-  } = useForm<PostPasswordResetRequestPayload>({
+  } = useForm<FindEmailForm>({
     mode: "onChange",
     reValidateMode: "onChange",
     defaultValues: {
@@ -31,12 +33,10 @@ export default function FindPasswordPage() {
 
   const { mutateAsync: passwordReset, isPending } = useMutation({
     mutationFn: ({ email }: { email: string }) =>
-      postPasswordResetRequest({ email }),
+      postPasswordResetRequest({ bodyParams: { email } }),
   });
 
-  const handleVerificationConfirm = async (
-    data: PostPasswordResetRequestPayload,
-  ) => {
+  const handleVerificationConfirm = async (data: FindEmailForm) => {
     const result = await passwordReset({ ...data });
     if (result.success) {
       setIsResetPassword(true);

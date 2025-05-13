@@ -1,13 +1,11 @@
 import { apiClient } from "@/api/httpsClient.ts";
+import { CONDITION_OPTION_TYPE } from "@/@types/metric.ts";
 
-export enum CONDITION_OPTION_TYPE {
-  UPPER_BOUND = "UPPER_BOUND",
-  LOWER_BOUND = "LOWER_BOUND",
-}
-
-export interface PostRegConditionRequest {
-  nodeId: string;
-  body: {
+export interface PostRegConditionParams {
+  pathParams: {
+    nodeId: string;
+  };
+  bodyParams: {
     name: string;
     metricType: string;
     metadata: {
@@ -37,11 +35,11 @@ export type PostRegConditionResponse = {
 };
 
 export default async function postRegCondition({
-  nodeId,
-  body,
-}: PostRegConditionRequest) {
+  pathParams,
+  bodyParams,
+}: PostRegConditionParams) {
   return apiClient.post<PostRegConditionResponse>(
-    `/api/v1/anomalies/conditions/nodes/${nodeId}`,
-    body,
+    `/api/v1/anomalies/conditions/nodes/${pathParams.nodeId}`,
+    { ...bodyParams },
   );
 }
