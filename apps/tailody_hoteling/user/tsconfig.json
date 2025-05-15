@@ -5,7 +5,7 @@
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "skipLibCheck": true,
-    "types": ["react", "react-dom", "node"],
+    "types": ["react", "react-dom"],
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
@@ -20,9 +20,10 @@
     "paths": {
       "@/*": ["src/*"],
       "@repo/ui": ["../../../packages/ui/src/index"],
-      "@repo/ui/*": ["../../../packages/ui/src/*"]
+      "@repo/ui/*": ["../../../packages/ui/src/*"],
+      "@repo/api": ["../../../packages/api/index"],
+      "@repo/api/*": ["../../../packages/api/*"],
     }
   },
   "include": ["src", "packages/ui/src"],
-  "references": [{ "path": "./tsconfig.node.json" }]
 }
