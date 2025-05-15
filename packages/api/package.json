@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@esbuild-plugins/tsconfig-paths": "^0.1.2",
-    "@types/node": "^20.0.0",
+    "@types/node": "^18",
     "tsup": "^8.1.0"
   }
 }
