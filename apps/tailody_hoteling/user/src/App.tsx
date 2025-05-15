@@ -1,5 +1,4 @@
 import "./App.css";
-import "@repo/ui/dist/index.css";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import LoginPage from "@/pages/login/page";
 

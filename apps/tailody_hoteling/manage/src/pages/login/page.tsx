@@ -1,7 +1,16 @@
 import { useToggle } from "react-use";
-import { Button, Input, Modal, PasswordInput, Text } from "@repo/ui";
+import {
+  Button,
+  Input,
+  Modal,
+  PasswordInput,
+  Text,
+  toastMessage,
+} from "@repo/ui";
 import { useForm } from "react-hook-form";
 import { useEffect } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { postLogin } from "@repo/api";
 
 interface LoginFormType {
   isSavedId: boolean;
@@ -12,7 +21,12 @@ interface LoginFormType {
 const LoginPage = () => {
   const [open, setOpen] = useToggle(false);
 
-  const { register, setValue } = useForm<LoginFormType>({
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors, isValid },
+  } = useForm<LoginFormType>({
     mode: "onChange",
     defaultValues: {
       email: "",
@@ -20,6 +34,32 @@ const LoginPage = () => {
       isSavedId: false,
     },
   });
+
+  const { mutateAsync: loginMutate, isPending } = useMutation({
+    mutationFn: postLogin,
+  });
+
+  const onSubmit = async (data: LoginFormType) => {
+    try {
+      const response = await loginMutate({
+        bodyParams: { email: data.email, password: data.password },
+      });
+
+      console.log(response);
+
+      if (response.success && response?.data) {
+        toastMessage({ message: "로그인 성공!" });
+      } else {
+        setOpen(true); // 로그인 실패 모달 표시
+      }
+    } catch (error) {
+      console.error("Login error:", error);
+      toastMessage({
+        message: "로그인 중 오류가 발생했습니다.",
+        type: "error",
+      });
+    }
+  };
 
   // 컴포넌트 마운트 시 저장된 이메일 불러오기
   useEffect(() => {
@@ -32,7 +72,7 @@ const LoginPage = () => {
 
   return (
     <div>
-      <form id="loginForm" noValidate>
+      <form id="loginForm" noValidate onSubmit={handleSubmit(onSubmit)}>
         <article className="h-full flex flex-1 flex-col items-center justify-center gap-10">
           {/* 로고 섹션 */}
           <img

@@ -17,7 +17,9 @@ export default defineConfig({
     };
   },
   tsconfig: "./tsconfig.json",
-  // 환경 변수를 번들에 주입
+  // axios를 external로 처리하여 번들에 포함시키지 않음
+  external: ["axios", "dotenv"],
+  // Node.js 환경 변수를 브라우저에서 사용하지 않도록 수정
   define: {
     "process.env.API_URL": JSON.stringify(
       process.env.API_URL || "https://localhost:3000",
@@ -32,7 +34,18 @@ export default defineConfig({
       process.env.API_RETRY_DELAY || "1000",
     ),
   },
-  // 빌드 시 환경변수 로그
+  // 브라우저용 빌드 설정
+  platform: "browser",
+  target: "es2020",
+  // polyfill 설정
+  esbuildOptions(options) {
+    options.platform = "browser";
+    options.target = "es2020";
+    options.define = {
+      ...options.define,
+      global: "globalThis",
+    };
+  },
   onSuccess: () => {
     console.log("Build completed with env vars:");
     console.log("API_URL:", process.env.API_URL);

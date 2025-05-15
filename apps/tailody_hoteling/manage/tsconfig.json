@@ -5,7 +5,7 @@
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "skipLibCheck": true,
-    "types": ["react", "react-dom"],
+    "types": ["react", "react-dom", "node"],
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
@@ -26,4 +26,5 @@
     }
   },
   "include": ["src", "packages/ui/src"],
+  "references": [{ "path": "./tsconfig.node.json" }]
 }
