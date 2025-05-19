@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer } from "recharts";
-import { ChevronRight, Home } from "lucide-react";
+import { ChevronRight, Home, Loader } from "lucide-react";
 import {
   AirQuality,
   Badge,
@@ -13,93 +13,37 @@ import {
   Temperature,
   Text,
 } from "@repo/ui";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import {
+  getHouseAssignment,
+  getNodesMetricsStatus,
+  GetNodesMetricsStatusResponse,
+  getNodesStatusSummary,
+  GetNodesStatusSummaryResponse,
+  getNotifications,
+  GetNotificationsContent,
+} from "@repo/api";
+import { METRIC_ENUM } from "@repo/api/@types/metric";
+import { NOTICE_ENUM } from "@repo/api/@types/notification.ts";
+import formatDateTime from "@/utils/formatDateTime.ts";
 
 // 차트 데이터와 색상 설정
-const chartColors = {
-  green: "#22c55e",
-  yellow: "#facc15",
-  red: "#ef4444",
-  gray: "#6b7280",
+enum CHART_COLORS_ENUM {
+  GREEN = "#22c55e",
+  YELLOW = "#facc15",
+  RED = "#ef4444",
+  GRAY = "#6b7280",
+}
+
+type STATUS_CHART_TYPE = {
+  name: string;
+  value: number;
+  color: CHART_COLORS_ENUM;
 };
 
-const chartData = [
-  { name: "정상", value: 65, color: chartColors.green },
-  { name: "경고", value: 20, color: chartColors.yellow },
-  { name: "위험", value: 10, color: chartColors.red },
-  { name: "미연결", value: 5, color: chartColors.gray },
-];
-
-// 알림 데이터
-const notifications = [
-  {
-    id: 1,
-    level: "warning",
-    type: "env",
-    metricType: "온도",
-    icon: Home,
-    title: "뮤트스케어_03",
-    date: "2025. 10. 12 오전 9시 10분",
-    description: "premium_mute_01의 온도가 30도로 경고했습니다.",
-  },
-  {
-    id: 2,
-    level: "danger",
-    type: "env",
-    metricType: "온도",
-    icon: Home,
-    title: "뮤트스케어_03",
-    date: "2025. 10. 12 오전 8시 10분",
-    description: "premium_mute_01의 온도가 30도로 경고했습니다.",
-  },
-  {
-    id: 3,
-    level: "warning",
-    type: "pet_action",
-    metricType: "행동",
-    icon: Paw,
-    title: "뮤트스케어_03",
-    date: "2025. 10. 12 오전 8시 10분",
-    description: "뮤트스케어_03에 입주한 컴퓨터가 주변을 배움기만 합니다.",
-  },
-  {
-    id: 4,
-    level: "danger",
-    type: "pet_action",
-    metricType: "행동",
-    icon: Paw,
-    title: "뮤트스케어_03",
-    date: "2025. 10. 12 오전 8시 10분",
-    description: "뮤트스케어_03에 입주한 컴퓨터가 주변을 배움기만 합니다.",
-  },
-  {
-    id: 4,
-    level: "danger",
-    type: "pet_action",
-    metricType: "행동",
-    icon: Paw,
-    title: "뮤트스케어_03",
-    date: "2025. 10. 12 오전 8시 10분",
-    description: "뮤트스케어_03에 입주한 컴퓨터가 주변을 배움기만 합니다.",
-  },
-  {
-    id: 5,
-    level: "danger",
-    type: "env",
-    metricType: "소음",
-    icon: Home,
-    title: "뮤트스케어_05",
-    date: "2025. 10. 12 오전 10시 30분",
-    description: "premium_mute_01의 소음이 120dB로 경고했습니다.",
-  },
-];
-
-// 하우스 임실 현황 데이터
-const house_enter_Data = [
-  { name: "소형 하우스", total: 15, enter: 0, percentage: 0 },
-  { name: "중형 하우스", total: 15, enter: 5, percentage: 50 },
-  { name: "대형 하우스", total: 15, enter: 10, percentage: 80 },
-  { name: "커스텀 하우스", total: 15, enter: 2, percentage: 13 },
-];
+type ChartDataByMetric = {
+  [key in METRIC_ENUM]?: STATUS_CHART_TYPE[];
+};
 
 const house_type_options = [
   { label: "프리미엄", value: "PREMIUM" },
@@ -107,7 +51,15 @@ const house_type_options = [
 ];
 
 // 차트 컴포넌트
-const StatusChart = ({ title }: { title: string }) => {
+const StatusChart = ({
+  title,
+  chartData,
+  isLoading = false,
+}: {
+  title: string;
+  chartData?: STATUS_CHART_TYPE[];
+  isLoading?: boolean;
+}) => {
   const Icon = (() => {
     switch (title) {
       case "온도 상태":
@@ -142,11 +94,13 @@ const StatusChart = ({ title }: { title: string }) => {
             <AirQuality width={20} height={20} />
           </div>
         );
+      default:
+        return null;
     }
   })();
 
   return (
-    <Card className="bg-white border-0 shadow-sm">
+    <Card className="bg-white border-0 shadow-sm" isLoading={isLoading}>
       <CardContent className="p-6">
         <div className="flex items-center justify-between">
           <Text variant={"label"} className="text-gray-700 text-center">
@@ -156,59 +110,368 @@ const StatusChart = ({ title }: { title: string }) => {
         </div>
 
         <div className="relative h-48">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={chartData}
-                cx="40%"
-                cy="50%"
-                innerRadius={50}
-                outerRadius={80}
-                startAngle={90}
-                endAngle={450}
-                dataKey="value"
-              >
-                {chartData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Pie>
-              <Legend
-                verticalAlign="middle"
-                align="right"
-                layout="vertical"
-                iconType="circle"
-                iconSize={8}
-                formatter={(value, entry) => (
-                  <span className="text-xs text-gray-600">
-                    {value} : {entry?.payload?.value}
-                  </span>
-                )}
-                wrapperStyle={{
-                  paddingLeft: "20px",
-                  right: "0px",
-                }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
+          {chartData && chartData.length > 0 ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={chartData}
+                  cx="40%"
+                  cy="50%"
+                  innerRadius={50}
+                  outerRadius={80}
+                  startAngle={90}
+                  endAngle={450}
+                  dataKey="value"
+                >
+                  {chartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Legend
+                  verticalAlign="middle"
+                  align="right"
+                  layout="vertical"
+                  iconType="circle"
+                  iconSize={8}
+                  formatter={(value, entry) => (
+                    <span className="text-xs text-gray-600">
+                      {value} : {entry?.payload?.value}
+                    </span>
+                  )}
+                  wrapperStyle={{
+                    paddingLeft: "20px",
+                    right: "0px",
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex items-center justify-center h-full">
+              <Text className="text-gray-400">데이터가 없습니다</Text>
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>
   );
 };
 
+// 알림 아이템 컴포넌트
+const NotificationItem = (props: GetNotificationsContent) => {
+  const alert = props;
+  // 알림 아이콘 결정
+  const Icon = alert.sourceType === "SENSOR" ? Home : Paw;
+
+  const parsedNoticeToString = (alertType: NOTICE_ENUM) => {
+    switch (alertType) {
+      case NOTICE_ENUM.INFO:
+        return "일반";
+      case NOTICE_ENUM.WARNING:
+        return "경고";
+      case NOTICE_ENUM.CRITICAL:
+        return "위험";
+      default:
+        return "알 수 없음";
+    }
+  };
+
+  const parsedNoticeToStatus = (alertType: NOTICE_ENUM) => {
+    switch (alertType) {
+      case NOTICE_ENUM.INFO:
+        return "success";
+      case NOTICE_ENUM.WARNING:
+        return "warning";
+      case NOTICE_ENUM.CRITICAL:
+        return "error";
+      default:
+        return "success";
+    }
+  };
+
+  // 동적 클래스 생성 대신 직접 문자열로 처리
+  const getColorClass = (
+    alertType: NOTICE_ENUM,
+  ): { bg: string; border: string; text: string } => {
+    switch (alertType) {
+      case NOTICE_ENUM.INFO:
+        return {
+          bg: "bg-blue-100",
+          border: "border-blue-100",
+          text: "text-blue-500",
+        };
+      case NOTICE_ENUM.WARNING:
+        return {
+          bg: "bg-yellow-100",
+          border: "border-yellow-100",
+          text: "text-yellow-500",
+        };
+      case NOTICE_ENUM.CRITICAL:
+        return {
+          bg: "bg-red-100",
+          border: "border-red-100",
+          text: "text-red-500",
+        };
+      default:
+        return {
+          bg: "bg-blue-100",
+          border: "border-blue-100",
+          text: "text-blue-500",
+        };
+    }
+  };
+
+  // 색상 클래스 가져오기
+  const colorClass = getColorClass(alert.type);
+
+  // metricCautions와 controlCautions에 대한 안전한 처리
+  const metricCautions = alert.metricCautions || [];
+  const controlCautions = alert.controlCautions || [];
+
+  return (
+    <div
+      key={alert.id}
+      className={`rounded-xl p-4 ${colorClass.border} border shadow-sm`}
+    >
+      <div className="flex gap-4">
+        <div
+          className={`w-10 h-10 rounded-lg ${colorClass.bg} flex items-center justify-center flex-shrink-0`}
+        >
+          <Icon className={`w-6 h-6 ${colorClass.text}`} />
+        </div>
+        <div className="flex-1 space-y-3">
+          <div className="flex items-center justify-between">
+            <Text variant={"secondary"} className="font-bold text-lg">
+              {alert.sourceType}
+            </Text>
+            <Text className="text-gray-500 text-sm mt-1">
+              {formatDateTime(alert.createdAt)}
+            </Text>
+          </div>
+          <div className="space-y-1 text-left">
+            {alert.message && (
+              <Text variant={"secondary"} className="font-semibold">
+                {alert.message}
+              </Text>
+            )}
+          </div>
+          <div className={"flex items-center "}>
+            {
+              <div className="flex items-center justify-between gap-2">
+                <Badge status={parsedNoticeToStatus(alert.type)}>
+                  {parsedNoticeToString(alert.type)}
+                </Badge>
+                <Text variant={"secondary"} className={"font-semibold"}>
+                  {alert.sourceType === "SENSOR"
+                    ? `환경 • ${metricCautions.length > 0 ? metricCautions.join(", ") : "없음"}`
+                    : `반려동물 • ${controlCautions.length > 0 ? controlCautions.join(", ") : "없음"}`}
+                </Text>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// 센서 데이터를 차트 포맷으로 변환하는 함수
+const transformSensorDataToChartFormat = (
+  inputData: GetNodesMetricsStatusResponse,
+): ChartDataByMetric => {
+  if (!inputData || !inputData.metrics) return {};
+
+  // 결과 객체 초기화
+  const result: ChartDataByMetric = {};
+
+  // 입력 데이터의 각 센서 타입에 대해 처리
+  Object.keys(inputData.metrics).forEach((sensorType) => {
+    // 타입 안전성을 위해 METRIC_ENUM 타입인지 확인
+    if (Object.values(METRIC_ENUM).includes(sensorType as METRIC_ENUM)) {
+      const metricType = sensorType as METRIC_ENUM;
+      const statusData = inputData.metrics[metricType];
+
+      if (statusData) {
+        // 각 센서 타입별로 차트 데이터 배열 생성
+        result[metricType] = [
+          {
+            name: "정상",
+            value: statusData.normal,
+            color: CHART_COLORS_ENUM.GREEN,
+          },
+          {
+            name: "경고",
+            value: statusData.warning,
+            color: CHART_COLORS_ENUM.YELLOW,
+          },
+          {
+            name: "위험",
+            value: statusData.critical,
+            color: CHART_COLORS_ENUM.RED,
+          },
+          {
+            name: "미연동",
+            value: statusData.unconnected,
+            color: CHART_COLORS_ENUM.GRAY,
+          },
+        ];
+      }
+    }
+  });
+
+  return result;
+};
+
+// 노드 상태 요약 데이터를 차트 포맷으로 변환하는 함수
+const transformStatusSummaryToChartFormat = (
+  summaryData: GetNodesStatusSummaryResponse,
+): STATUS_CHART_TYPE[] => {
+  if (!summaryData) return [];
+
+  return [
+    {
+      name: "정상",
+      value: summaryData.normal,
+      color: CHART_COLORS_ENUM.GREEN,
+    },
+    {
+      name: "경고",
+      value: summaryData.warning,
+      color: CHART_COLORS_ENUM.YELLOW,
+    },
+    {
+      name: "위험",
+      value: summaryData.error,
+      color: CHART_COLORS_ENUM.RED,
+    },
+  ];
+};
+
 // 메인 대시보드 컴포넌트
 const DashboardPage = () => {
   const [selectHouseType, setSelectHouseType] = useState("PREMIUM");
+  const [metricStatus, setMetricStatus] = useState<ChartDataByMetric>({});
+  const [statusSummaryChartData, setStatusSummaryChartData] = useState<
+    STATUS_CHART_TYPE[]
+  >([]);
+
+  const observerRef = useRef<HTMLDivElement>(null);
+  const notificationsContainerRef = useRef<HTMLDivElement>(null);
+
+  const { data: houseAssignment, isLoading: isHouseAssignmentLoading } =
+    useQuery({
+      queryKey: ["getHouseAssignment"],
+      queryFn: getHouseAssignment,
+    });
+
+  const { data: nodesStatusSummary, isLoading: isNodesStatusSummaryLoading } =
+    useQuery({
+      queryKey: ["getNodesStatusSummary"],
+      queryFn: getNodesStatusSummary,
+    });
+
+  const { data: nodesMetricsStatus, isLoading: isNodesMetricsStatusLoading } =
+    useQuery({
+      queryKey: ["getNodesMetricsStatus"],
+      queryFn: getNodesMetricsStatus,
+    });
+
+  const {
+    data: recentNotifications,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading: isRecentNotificationsLoading,
+  } = useInfiniteQuery({
+    queryKey: ["infiniteNotifications"],
+    queryFn: async ({ pageParam = 0 }) => {
+      const response = await getNotifications({
+        page: pageParam,
+        size: 10,
+      });
+      return response.data;
+    },
+    getNextPageParam: (lastPage) => {
+      if (lastPage) {
+        return lastPage?.last ? undefined : lastPage?.pageNumber + 1;
+      }
+      return undefined;
+    },
+    initialPageParam: 0,
+  });
+
+  // 최근 알림 무한 스크롤
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      {
+        root: null, // viewport 기준
+        rootMargin: "0px 0px 100px 0px", // 하단 100px 전에 감지
+        threshold: 0.1, // 10% 이상 보이면 감지
+      },
+    );
+
+    if (observerRef.current) {
+      observer.observe(observerRef.current);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+
+  useEffect(() => {
+    if (nodesMetricsStatus?.data) {
+      const transformedData = transformSensorDataToChartFormat(
+        nodesMetricsStatus.data,
+      );
+      setMetricStatus(transformedData);
+    }
+  }, [nodesMetricsStatus]);
+
+  useEffect(() => {
+    if (nodesStatusSummary?.data) {
+      const transformedData = transformStatusSummaryToChartFormat(
+        nodesStatusSummary.data,
+      );
+      setStatusSummaryChartData(transformedData);
+    }
+  }, [nodesStatusSummary]);
+
+  // 모든 알림 데이터 합치기
+  const allNotifications = useMemo(() => {
+    if (!recentNotifications) return [];
+    return recentNotifications.pages.flatMap((page) => page?.content || []);
+  }, [recentNotifications]);
 
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="p-6">
         {/* 상태 차트 그리드 */}
         <div className="grid grid-cols-4 gap-6 my-4">
-          <StatusChart title="온도 상태" />
-          <StatusChart title="습도 상태" />
-          <StatusChart title="공기질 상태" />
-          <StatusChart title="소음 상태" />
+          <StatusChart
+            title="온도 상태"
+            chartData={metricStatus[METRIC_ENUM.TEMPERATURE]}
+            isLoading={isNodesMetricsStatusLoading}
+          />
+          <StatusChart
+            title="습도 상태"
+            chartData={metricStatus[METRIC_ENUM.HUMIDITY]}
+            isLoading={isNodesMetricsStatusLoading}
+          />
+          <StatusChart
+            title="공기질 상태"
+            chartData={metricStatus[METRIC_ENUM.DUST]}
+            isLoading={isNodesMetricsStatusLoading}
+          />
+          <StatusChart
+            title="소음 상태"
+            chartData={metricStatus[METRIC_ENUM.NOISE]}
+            isLoading={isNodesMetricsStatusLoading}
+          />
         </div>
 
         <div className="flex items-center justify-between gap-6 mt-4">
@@ -227,12 +490,15 @@ const DashboardPage = () => {
         </div>
 
         {/* 하단 레이아웃: 좌측 패널과 알림 */}
-        <div className="flex gap-6 h-1/2">
+        <div className="flex gap-6 h-full">
           {/* 왼쪽 패널 */}
-          <div className="w-1/2 space-y-6">
+          <div className="w-1/2 space-y-6 flex flex-col gap-2">
             {/* 활성화 현황 */}
             <div className="w-1/2">
-              <Card className="bg-white border-0 shadow-sm ">
+              <Card
+                className="bg-white border-0 shadow-sm"
+                isLoading={isNodesStatusSummaryLoading}
+              >
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-4">
                     <Text
@@ -248,48 +514,57 @@ const DashboardPage = () => {
                     </div>
                   </div>
                   <div className="relative h-48">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={chartData}
-                          cx="40%"
-                          cy="50%"
-                          innerRadius={50}
-                          outerRadius={80}
-                          startAngle={90}
-                          endAngle={450}
-                          dataKey="value"
-                        >
-                          {chartData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
-                          ))}
-                        </Pie>
-                        <Legend
-                          verticalAlign="middle"
-                          align="right"
-                          layout="vertical"
-                          iconType="circle"
-                          iconSize={8}
-                          formatter={(value, entry) => (
-                            <span className="text-xs text-gray-600">
-                              {value} : {entry?.payload?.value}
-                            </span>
-                          )}
-                          wrapperStyle={{
-                            paddingLeft: "20px",
-                            right: "0px",
-                          }}
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
+                    {statusSummaryChartData.length > 0 ? (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={statusSummaryChartData}
+                            cx="40%"
+                            cy="50%"
+                            innerRadius={50}
+                            outerRadius={80}
+                            startAngle={90}
+                            endAngle={450}
+                            dataKey="value"
+                          >
+                            {statusSummaryChartData.map((entry, index) => (
+                              <Cell key={`cell-${index}`} fill={entry.color} />
+                            ))}
+                          </Pie>
+                          <Legend
+                            verticalAlign="middle"
+                            align="right"
+                            layout="vertical"
+                            iconType="circle"
+                            iconSize={8}
+                            formatter={(value, entry) => (
+                              <span className="text-xs text-gray-600">
+                                {value} : {entry?.payload?.value}
+                              </span>
+                            )}
+                            wrapperStyle={{
+                              paddingLeft: "20px",
+                              right: "0px",
+                            }}
+                          />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div className="flex items-center justify-center h-full">
+                        <Text className="text-gray-400">데이터가 없습니다</Text>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
             </div>
 
             {/* 하우스 입실 현황 */}
-            <div className="my-4">
-              <Card className="bg-white border-0 shadow-sm">
+            <div>
+              <Card
+                className="bg-white border-0 shadow-sm"
+                isLoading={isHouseAssignmentLoading}
+              >
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-6 gap-2">
                     <div
@@ -315,33 +590,53 @@ const DashboardPage = () => {
                     />
                   </div>
                   <div className="space-y-4 w-full">
-                    {house_enter_Data.map((house, index) => (
-                      <div key={index} className="space-y-2">
-                        <div className="flex justify-between items-center">
-                          <Text variant={"label"} className="text-gray-700">
-                            {house.name}
-                          </Text>
-                          <Text className="text-gray-900 font-semibold">
-                            사용중인 하우스 : {house.enter}대
-                          </Text>
-                        </div>
-                        <div className="relative">
-                          <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-blue-500 rounded-full transition-all duration-300"
-                              style={{
-                                width: `${(house.enter / house.total) * 100}%`,
-                              }}
-                            />
+                    {(() => {
+                      // 먼저 필터링된 데이터를 변수에 할당
+                      const filteredHouses = houseAssignment?.data?.filter(
+                        (item) => item.productSpec.type === selectHouseType,
+                      );
+
+                      // 필터링된 데이터가 없거나 로딩 중인 경우 처리
+                      if (!filteredHouses || filteredHouses.length === 0) {
+                        return (
+                          <div className="flex items-center justify-center py-10">
+                            <Text className="text-gray-400">
+                              표시할 하우스 데이터가 없습니다
+                            </Text>
+                          </div>
+                        );
+                      }
+
+                      // 데이터가 있는 경우 매핑하여 표시
+                      return filteredHouses.map((house, index) => (
+                        <div key={index} className="space-y-2">
+                          <div className="flex justify-between items-center">
+                            <Text variant={"label"} className="text-gray-700">
+                              {house.productSpec.description}
+                            </Text>
+                            <Text className="text-gray-900 font-semibold">
+                              사용중인 하우스 : {house.stats.assigned}대
+                            </Text>
+                          </div>
+                          <div className="relative">
+                            <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-blue-500 rounded-full transition-all duration-300"
+                                style={{
+                                  width: `${Math.max(0, Math.min(100, (house.stats.assigned / house.stats.total) * 100))}%`,
+                                }}
+                              />
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <Text className={"text-xs"}>
+                              입실 현황 : {house.stats.assigned} /{" "}
+                              {house.stats.total}
+                            </Text>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <Text className={"text-xs"}>
-                            입실 현황 : {house.enter} / {house.total}
-                          </Text>
-                        </div>
-                      </div>
-                    ))}
+                      ));
+                    })()}
                   </div>
                 </CardContent>
               </Card>
@@ -350,102 +645,42 @@ const DashboardPage = () => {
 
           {/* 오른쪽 알림 패널 */}
           <div className="w-1/2">
-            <Card className="bg-white border-0 shadow-sm h-full">
-              <CardContent className="p-6">
+            <Card
+              className="bg-white border-0 shadow-sm h-full"
+              isLoading={isRecentNotificationsLoading}
+            >
+              <CardContent className="p-6 flex flex-col h-full">
                 <div className="flex items-center justify-between mb-6">
                   <Text variant={"label"} className="text-gray-700 text-center">
                     최근 알림
                   </Text>
                 </div>
 
-                <div className="space-y-4 overflow-auto">
-                  {notifications.map((notification) => {
-                    const Icon = notification.icon;
-                    //TODO tailwindcss의 값이 적용이 안되는 부분이 있어 config 수정 필요 (25.05.15)
-                    const bgColor =
-                      notification.level === "danger"
-                        ? "border-red-100"
-                        : "border-yellow-100";
-                    const borderColor =
-                      notification.level === "danger"
-                        ? "border-red-100"
-                        : "border-yellow-200";
-                    const iconBgColor =
-                      notification.level === "danger"
-                        ? "bg-red-100"
-                        : "bg-yellow-500";
-                    const iconBorderColor =
-                      notification.level === "danger"
-                        ? "border-red-100"
-                        : "border-yellow-100";
-                    const iconColor =
-                      notification.level === "danger"
-                        ? "text-red-500"
-                        : "text-yellow-500";
-
-                    return (
+                <div
+                  className="space-y-4 overflow-auto flex-1"
+                  ref={notificationsContainerRef}
+                  style={{ maxHeight: "400px" }}
+                >
+                  {allNotifications.length > 0 ? (
+                    <>
+                      {allNotifications.map((alert) => (
+                        <NotificationItem key={alert.id} {...alert} />
+                      ))}
+                      {/* 무한 스크롤 옵저버 요소 */}
                       <div
-                        key={notification.id}
-                        className={`rounded-xl p-4 ${bgColor} border shadow-sm`}
+                        ref={observerRef}
+                        className="h-4 flex items-center justify-center w-full"
                       >
-                        <div className="flex gap-4">
-                          <div
-                            className={`w-10 h-10 rounded-lg ${iconBgColor} flex items-center justify-center flex-shrink-0`}
-                          >
-                            <Icon className={`w-6 h-6 ${iconColor}`} />
-                          </div>
-                          <div className="flex-1 space-y-3">
-                            <div className="flex items-center justify-between">
-                              <Text
-                                variant={"secondary"}
-                                className="font-bold  text-lg"
-                              >
-                                {notification.title}
-                              </Text>
-                              <Text className="text-gray-500 text-sm mt-1">
-                                {notification.date}
-                              </Text>
-                            </div>
-                            <div className="space-y-1 text-left">
-                              {notification.description && (
-                                <Text
-                                  variant={"secondary"}
-                                  className="font-semibold"
-                                >
-                                  {notification.description}
-                                </Text>
-                              )}
-                            </div>
-                            <div className={"flex items-center "}>
-                              {notification.level && (
-                                <div className="flex items-center justify-between gap-2">
-                                  <Badge
-                                    status={
-                                      notification.level === "danger"
-                                        ? "error"
-                                        : "warning"
-                                    }
-                                  >
-                                    {notification.level === "danger"
-                                      ? "위험"
-                                      : "경고"}
-                                  </Badge>
-                                  <Text
-                                    variant={"secondary"}
-                                    className={"font-semibold"}
-                                  >
-                                    {notification.type === "env"
-                                      ? `환경 • ${notification.metricType}`
-                                      : `반려동물 • ${notification.metricType}`}
-                                  </Text>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        </div>
+                        {isFetchingNextPage && (
+                          <Loader className="w-6 h-6 text-gray-400 animate-spin" />
+                        )}
                       </div>
-                    );
-                  })}
+                    </>
+                  ) : (
+                    <div className="flex items-center justify-center h-full">
+                      <Text className="text-gray-400">알림이 없습니다</Text>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>

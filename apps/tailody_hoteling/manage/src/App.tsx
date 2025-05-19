@@ -22,15 +22,27 @@ const queryClient = new QueryClient({
   },
 });
 
+// 인터셉터 초기화 함수를 전역으로 빼서 앱 시작 전에 호출
+const initializeInterceptors = () => {
+  // 인터셉터 설정
+  setProjectInterceptors(() => setupWebManageInterceptors());
+  // API 클라이언트 가져오기
+  const apiClient = getApiClient();
+  // axios 인스턴스 설정
+  const axiosInstance = apiClient.getAxiosInstance();
+  setAxiosInstance(axiosInstance);
+};
+
+// 앱 시작 전에 인터셉터 초기화
+initializeInterceptors();
+
 function App() {
   useEffect(() => {
-    // 인터셉터 설정
-    setProjectInterceptors(() => setupWebManageInterceptors());
-    // API 클라이언트 가져오기
-    const apiClient = getApiClient();
-    // axios 인스턴스 설정
-    const axiosInstance = apiClient.getAxiosInstance();
-    setAxiosInstance(axiosInstance);
+    const isLogin = !!localStorage.getItem("token");
+
+    if (!isLogin && location.pathname === "/") {
+      window.location.replace("/login");
+    }
   }, []);
 
   return (
