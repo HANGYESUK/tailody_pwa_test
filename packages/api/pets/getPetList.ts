@@ -1,0 +1,57 @@
+import { apiClient } from "../httpsClient";
+import { GENDER_ENUM, PET_OWNERSHIP_STATUS_ENUM } from "../@types/pet";
+
+export interface GetPetListParams {
+  queryParams?: {
+    houseId?: string;
+  };
+}
+
+export interface PetList {
+  id: string;
+  name: string;
+  birthDate: string;
+  weight: number;
+  gender: GENDER_ENUM;
+  breed: {
+    id: number;
+    code: string;
+    type: string;
+    name: string;
+    description: string;
+  };
+  notes: [];
+  residenceInfo: {
+    houseInfo: {
+      id: number;
+      displayName: string;
+      profileImageUrl: string | null;
+      productSpec: {
+        id: number;
+        size: string;
+        productType: string;
+        description: string;
+      };
+    };
+    checkInDate: string;
+    checkOutDate: string | null;
+  } | null;
+  ownership: {
+    id: string;
+    owner: {
+      id: string;
+      name: string;
+      email: string;
+    };
+    status: PET_OWNERSHIP_STATUS_ENUM;
+  };
+  profileImageUrl: string;
+}
+
+export type GetPetListResponse = PetList[];
+
+export default async function getPetList({ queryParams }: GetPetListParams) {
+  return apiClient.get<GetPetListResponse>("/api/v1/pets", {
+    params: { ...queryParams },
+  });
+}
