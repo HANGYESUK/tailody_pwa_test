@@ -1,7 +1,6 @@
-"use client";
-
 import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
+import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 
 interface TabItem {
@@ -10,16 +9,76 @@ interface TabItem {
   content?: React.ReactNode;
 }
 
+// TabsList variants 정의
+const tabsListVariants = cva("flex items-center justify-start gap-1", {
+  variants: {
+    variant: {
+      default: "bg-neutral-50 rounded-xl p-1",
+      outline: "border border-neutral-200 rounded-xl p-1",
+      ghost: "bg-transparent",
+      underline: "bg-transparent border-b border-neutral-200",
+      pills: "bg-transparent gap-2",
+    },
+    size: {
+      sm: "h-8",
+      md: "h-11",
+      lg: "h-14",
+    },
+  },
+  defaultVariants: {
+    variant: "default",
+    size: "md",
+  },
+});
+
+// TabsTrigger variants 정의
+const tabsTriggerVariants = cva(
+  "flex items-center justify-center whitespace-nowrap font-medium focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 transition-all",
+  {
+    variants: {
+      variant: {
+        default: [
+          "flex-1 text-neutral-200",
+          "data-[state=active]:bg-brand-500 data-[state=active]:text-white data-[state=active]:font-semibold data-[state=active]:rounded-lg",
+        ],
+        outline: [
+          "flex-1 text-neutral-400 border border-transparent",
+          "data-[state=active]:border-brand-500 data-[state=active]:text-brand-500 data-[state=active]:bg-brand-50 data-[state=active]:rounded-lg",
+        ],
+        ghost: [
+          "flex-1 text-neutral-400 hover:text-neutral-600 hover:bg-neutral-50 rounded-lg",
+          "data-[state=active]:bg-brand-500 data-[state=active]:text-white data-[state=active]:font-semibold data-[state=active]:rounded-lg",
+        ],
+        underline: [
+          "flex-1 text-neutral-400 border-b-2 border-transparent rounded-none",
+          "data-[state=active]:text-brand-500 data-[state=active]:border-brand-500",
+        ],
+        pills: [
+          "px-4 text-neutral-400 bg-neutral-100 rounded-full hover:bg-neutral-200",
+          "data-[state=active]:text-white data-[state=active]:bg-brand-500",
+        ],
+      },
+      size: {
+        sm: "h-6 p-1 text-sm",
+        md: "h-9 p-2 text-base",
+        lg: "h-12 p-3 text-lg",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "md",
+    },
+  },
+);
+
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
->(({ className, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> &
+    VariantProps<typeof tabsListVariants>
+>(({ className, variant, size, ...props }, ref) => (
   <TabsPrimitive.List
     ref={ref}
-    className={cn(
-      "flex h-11 p-1 bg-neutral-50 rounded-xl items-center justify-start gap-1",
-      className,
-    )}
+    className={cn(tabsListVariants({ variant, size }), className)}
     {...props}
   />
 ));
@@ -27,25 +86,12 @@ TabsList.displayName = TabsPrimitive.List.displayName;
 
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
->(({ className, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> &
+    VariantProps<typeof tabsTriggerVariants>
+>(({ className, variant, size, ...props }, ref) => (
   <TabsPrimitive.Trigger
     ref={ref}
-    className={cn(
-      // 기본 레이아웃
-      "flex flex-1 items-center justify-center whitespace-nowrap h-9",
-      // 패딩과 텍스트
-      "p-2 text-base",
-      // 기본 상태
-      "text-neutral-200 font-medium",
-      // 활성화 상태
-      "data-[state=active]:bg-brand-500 data-[state=active]:text-white data-[state=active]:font-semibold data-[state=active]:rounded-lg",
-      // 접근성
-      "focus-visible:outline-none",
-      // 비활성화 상태
-      "disabled:pointer-events-none disabled:opacity-50",
-      className,
-    )}
+    className={cn(tabsTriggerVariants({ variant, size }), className)}
     {...props}
   />
 ));
@@ -63,12 +109,14 @@ const TabsContent = React.forwardRef<
 ));
 TabsContent.displayName = TabsPrimitive.Content.displayName;
 
-interface TabsProps {
+interface TabsProps extends VariantProps<typeof tabsListVariants> {
   items: TabItem[];
   activeTab?: string;
   className?: string;
   onChange?: (value: string) => void;
   showContent?: boolean;
+  triggerClassName?: string;
+  contentClassName?: string;
 }
 
 const CustomTabs = ({
@@ -76,7 +124,11 @@ const CustomTabs = ({
   activeTab,
   className,
   onChange,
-  showContent,
+  showContent = true,
+  variant = "default",
+  size = "md",
+  triggerClassName,
+  contentClassName,
 }: TabsProps) => {
   const handleTabChange = (value: string) => {
     onChange?.(value);
@@ -88,9 +140,15 @@ const CustomTabs = ({
       onValueChange={handleTabChange}
       className={className}
     >
-      <TabsList className="w-full">
+      <TabsList variant={variant} size={size} className="w-full">
         {items.map((item) => (
-          <TabsTrigger key={item.value} value={item.value}>
+          <TabsTrigger
+            key={item.value}
+            value={item.value}
+            variant={variant}
+            size={size}
+            className={triggerClassName}
+          >
             {item.label}
           </TabsTrigger>
         ))}
@@ -98,7 +156,11 @@ const CustomTabs = ({
 
       {showContent &&
         items.map((item) => (
-          <TabsContent key={item.value} value={item.value}>
+          <TabsContent
+            key={item.value}
+            value={item.value}
+            className={contentClassName}
+          >
             {item.content}
           </TabsContent>
         ))}
@@ -106,4 +168,5 @@ const CustomTabs = ({
   );
 };
 
-export { CustomTabs };
+export { CustomTabs, tabsListVariants, tabsTriggerVariants };
+export type { TabItem, TabsProps };
