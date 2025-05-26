@@ -16,11 +16,16 @@ const DefaultLayout = ({ children, className }: DefaultLayoutProps) => {
   if (isMobile === undefined) return null; // 로딩 중일 때는 렌더링하지 않음
 
   return (
-    <div className="flex min-h-screen justify-center bg-white px-2">
+    <div
+      className={cn(
+        "flex min-h-screen justify-center bg-white",
+        isMobile ? "px-2" : "",
+      )}
+    >
       <div
         className={cn(
           "relative w-full",
-          isMobile ? "min-w-[375px] max-w-[500px]" : "w-[375px]",
+          isMobile ? "min-w-[375px] max-w-[500px]" : "w-full",
           "bg-white",
           className,
         )}

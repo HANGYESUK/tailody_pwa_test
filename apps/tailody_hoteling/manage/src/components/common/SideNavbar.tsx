@@ -12,29 +12,16 @@ import {
   Text,
   useSidebar,
 } from "@repo/ui";
-import { Calendar, Inbox, Settings } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Calendar, Inbox, Settings, User } from "lucide-react";
 import { useLocation } from "react-router";
 
 // 사이드바 헤더 컴포넌트
 const SidebarHeaderContent = () => {
-  const { state } = useSidebar();
-  const [fadeOut, setFadeOut] = useState(false);
-
-  // 상태 변경 시 애니메이션 적용
-  useEffect(() => {
-    if (state === "collapsed") {
-      setFadeOut(true);
-    } else {
-      setFadeOut(false);
-    }
-  }, [state]);
-
   return (
     <div className="relative flex justify-between items-center">
       <SidebarGroupLabel>
         <Text variant="label" className="text-xl font-semibold">
-          프로젝트P 어드민
+          테일로디 호텔링
         </Text>
       </SidebarGroupLabel>
 
@@ -55,13 +42,13 @@ const SideNavbar = () => {
       title: "대시보드",
       url: "/home",
       icon: Inbox,
-      active: location.pathname.includes("webview-manage"),
+      active: location.pathname.includes("home"),
     },
     {
       title: "사용자 관리",
       url: "/user-manage",
-      icon: Inbox,
-      active: location.pathname.includes("webview-manage"),
+      icon: User,
+      active: location.pathname.includes("user-manage"),
     },
     {
       title: "하우스 관리",

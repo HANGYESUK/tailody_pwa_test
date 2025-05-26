@@ -43,8 +43,6 @@ const LoginPage = () => {
         bodyParams: { email: data.email, password: data.password },
       });
 
-      console.log(response);
-
       if (response.success && response?.data) {
         toastMessage({ message: "로그인 성공!" });
         navigate("/home");
