@@ -6,7 +6,7 @@ import axios, {
   InternalAxiosRequestConfig,
 } from "axios";
 
-import { getConfig } from "@api/apiConfig";
+import { getConfig } from "./apiConfig";
 
 export interface APIResponse<T> extends APIErrorResponse {
   success?: boolean;
