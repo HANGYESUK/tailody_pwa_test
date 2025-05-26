@@ -101,6 +101,24 @@ export default {
       .map((n) => [`bg-danger-${n}`, `text-danger-${n}`, `border-danger-${n}`])
       .flat(),
 
+    // 필요한 모든 spacing 클래스
+    ...Array.from({ length: 24 }, (_, i) => [
+      `m-${i}`,
+      `mx-${i}`,
+      `my-${i}`,
+      `mt-${i}`,
+      `mr-${i}`,
+      `mb-${i}`,
+      `ml-${i}`,
+      `p-${i}`,
+      `px-${i}`,
+      `py-${i}`,
+      `pt-${i}`,
+      `pr-${i}`,
+      `pb-${i}`,
+      `pl-${i}`,
+    ]).flat(),
+
     // Border Radius
     "rounded-lg",
     "rounded-md",

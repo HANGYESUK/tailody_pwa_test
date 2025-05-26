@@ -1,6 +1,11 @@
 import "./App.css";
 import "@repo/ui/dist/index.css";
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Navigate,
+  Route,
+  Routes,
+} from "react-router-dom";
 import LoginPage from "@/pages/login/page";
 import { getApiClient, setProjectInterceptors } from "@repo/api";
 import {
@@ -8,9 +13,10 @@ import {
   setupWebManageInterceptors,
 } from "@/api/tailody_manage_interceptors.ts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect } from "react";
 import MainContainer from "@/components/layout/MainLayout.tsx";
 import DashboardPage from "@/pages/dashboard/page.tsx";
+import HouseManage from "@/pages/houseManage/page.tsx";
+import { DefaultLayout } from "@repo/ui";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -24,37 +30,59 @@ const queryClient = new QueryClient({
 
 // 인터셉터 초기화 함수를 전역으로 빼서 앱 시작 전에 호출
 const initializeInterceptors = () => {
-  // 인터셉터 설정
-  setProjectInterceptors(() => setupWebManageInterceptors());
-  // API 클라이언트 가져오기
-  const apiClient = getApiClient();
-  // axios 인스턴스 설정
-  const axiosInstance = apiClient.getAxiosInstance();
-  setAxiosInstance(axiosInstance);
+  try {
+    // 인터셉터 설정
+    setProjectInterceptors(() => setupWebManageInterceptors());
+    // API 클라이언트 가져오기
+    const apiClient = getApiClient();
+    // axios 인스턴스 설정
+    const axiosInstance = apiClient.getAxiosInstance();
+    setAxiosInstance(axiosInstance);
+  } catch (error) {
+    console.error("인터셉터 초기화 실패:", error);
+  }
 };
 
 // 앱 시작 전에 인터셉터 초기화
 initializeInterceptors();
 
 function App() {
-  useEffect(() => {
-    const isLogin = !!localStorage.getItem("token");
-
-    if (!isLogin && location.pathname === "/") {
-      window.location.replace("/login");
-    }
-  }, []);
-
   return (
     <QueryClientProvider client={queryClient}>
-      <Router>
-        <MainContainer>
+      <DefaultLayout>
+        <Router>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/home" element={<DashboardPage />} />
+            <>
+              <Route path="/" element={<Navigate to="/home" replace />} />
+              <Route
+                path="/*"
+                element={
+                  <MainContainer>
+                    <Routes>
+                      <Route path="/home" element={<DashboardPage />} />
+                      <Route path="/house-manage" element={<HouseManage />} />
+                      <Route
+                        path="/user-manage"
+                        element={<div>사용자 관리 페이지</div>}
+                      />
+                      <Route
+                        path="/notification-manage"
+                        element={<div>알림 관리 페이지</div>}
+                      />
+                      {/* 잘못된 경로는 /home으로 리다이렉트 */}
+                      <Route
+                        path="*"
+                        element={<Navigate to="/home" replace />}
+                      />
+                    </Routes>
+                  </MainContainer>
+                }
+              />
+            </>
           </Routes>
-        </MainContainer>
-      </Router>
+        </Router>
+      </DefaultLayout>
     </QueryClientProvider>
   );
 }

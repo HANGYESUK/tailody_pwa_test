@@ -448,7 +448,7 @@ const DashboardPage = () => {
   }, [recentNotifications]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <div className="p-6">
         {/* 상태 차트 그리드 */}
         <div className="grid grid-cols-4 gap-6 my-4">

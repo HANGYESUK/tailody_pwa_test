@@ -40,6 +40,8 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
         className={cn("w-full caption-bottom text-sm", className)}
         {...props}
       >
+        {children}
+
         {isLoading && (
           <tbody className="relative">
             {Array.from({ length: skeletonRows }).map((_, rowIndex) => (

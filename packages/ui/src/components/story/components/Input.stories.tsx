@@ -123,6 +123,116 @@ export const DatePicker: Story = {
   ),
 };
 
+// 새로 추가된 시간 선택 기능이 포함된 DatePicker 스토리들
+export const DatePickerWithTime: Story = {
+  render: (args) => (
+    <DateInput
+      placeholder="Select date and time"
+      onSelectDate={(date) => console.log("Selected date with time:", date)}
+      enableTimeSelection={true}
+      showMonthYearDropdowns={true}
+      yearRange={10}
+      {...args}
+    />
+  ),
+};
+
+export const DatePickerWith24HourTime: Story = {
+  render: (args) => (
+    <DateInput
+      placeholder="Select date and time (24h)"
+      onSelectDate={(date) => console.log("Selected date with 24h time:", date)}
+      enableTimeSelection={true}
+      is24Hour={true}
+      showMonthYearDropdowns={true}
+      yearRange={10}
+      {...args}
+    />
+  ),
+};
+
+export const DatePickerWithSeconds: Story = {
+  render: (args) => (
+    <DateInput
+      placeholder="Select date, time and seconds"
+      onSelectDate={(date) => console.log("Selected date with seconds:", date)}
+      enableTimeSelection={true}
+      showSeconds={true}
+      showMonthYearDropdowns={true}
+      yearRange={10}
+      {...args}
+    />
+  ),
+};
+
+export const DatePickerWith24HourAndSeconds: Story = {
+  render: (args) => (
+    <DateInput
+      placeholder="Select date, time (24h) and seconds"
+      onSelectDate={(date) =>
+        console.log("Selected date with 24h time and seconds:", date)
+      }
+      enableTimeSelection={true}
+      is24Hour={true}
+      showSeconds={true}
+      showMonthYearDropdowns={true}
+      yearRange={10}
+      {...args}
+    />
+  ),
+};
+
+export const DatePickerWithCustomFormat: Story = {
+  render: (args) => (
+    <DateInput
+      placeholder="Custom format (yyyy/MM/dd HH:mm)"
+      onSelectDate={(date) =>
+        console.log("Selected date with custom format:", date)
+      }
+      enableTimeSelection={true}
+      is24Hour={true}
+      dateTimeFormat="yyyy/MM/dd HH:mm"
+      showMonthYearDropdowns={true}
+      yearRange={10}
+      {...args}
+    />
+  ),
+};
+
+export const DatePickerWithInitialDateTime: Story = {
+  render: (args) => {
+    const initialDate = new Date();
+    initialDate.setHours(14, 30, 45); // 2:30:45 PM
+
+    return (
+      <DateInput
+        placeholder="With initial date and time"
+        onSelectDate={(date) => console.log("Selected date:", date)}
+        enableTimeSelection={true}
+        showSeconds={true}
+        initialValue={initialDate}
+        showMonthYearDropdowns={true}
+        yearRange={10}
+        {...args}
+      />
+    );
+  },
+};
+
+export const DatePickerGhostVariant: Story = {
+  render: (args) => (
+    <DateInput
+      placeholder="Ghost variant with time"
+      variants="ghost"
+      onSelectDate={(date) => console.log("Selected date (ghost):", date)}
+      enableTimeSelection={true}
+      showMonthYearDropdowns={true}
+      yearRange={10}
+      {...args}
+    />
+  ),
+};
+
 export const DateRangePicker: Story = {
   render: (args) => (
     <DateRangeInput
@@ -209,6 +319,12 @@ export const DifferentInputsLoading: Story = {
       <Input placeholder="Regular input" isLoading />
       <PasswordInput placeholder="Password input" isLoading />
       <DateInput placeholder="Date input" onSelectDate={() => {}} isLoading />
+      <DateInput
+        placeholder="Date input with time"
+        onSelectDate={() => {}}
+        enableTimeSelection={true}
+        isLoading
+      />
       <DateRangeInput
         placeholder="Date range input"
         onSelectDateRange={() => {}}
@@ -292,6 +408,79 @@ export const TextAreaLoading: Story = {
   ),
 };
 
+// 시간 선택 기능을 보여주는 종합 예시
+export const TimeSelectionShowcase: Story = {
+  render: () => (
+    <div className="flex flex-col gap-6 w-96">
+      <div>
+        <h4 className="text-lg font-medium mb-3">시간 선택 기능 모음</h4>
+
+        <div className="space-y-4">
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">
+              기본 12시간 형식
+            </label>
+            <DateInput
+              placeholder="날짜와 시간 선택"
+              onSelectDate={(date) => console.log("12h format:", date)}
+              enableTimeSelection={true}
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">
+              24시간 형식
+            </label>
+            <DateInput
+              placeholder="24시간 형식"
+              onSelectDate={(date) => console.log("24h format:", date)}
+              enableTimeSelection={true}
+              is24Hour={true}
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">
+              초 단위 포함
+            </label>
+            <DateInput
+              placeholder="초 단위까지 선택"
+              onSelectDate={(date) => console.log("With seconds:", date)}
+              enableTimeSelection={true}
+              showSeconds={true}
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">
+              24시간 + 초 단위
+            </label>
+            <DateInput
+              placeholder="24시간 + 초 단위"
+              onSelectDate={(date) => console.log("24h with seconds:", date)}
+              enableTimeSelection={true}
+              is24Hour={true}
+              showSeconds={true}
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">
+              커스텀 형식 (yyyy.MM.dd a hh:mm)
+            </label>
+            <DateInput
+              placeholder="커스텀 형식"
+              onSelectDate={(date) => console.log("Custom format:", date)}
+              enableTimeSelection={true}
+              dateTimeFormat="yyyy.MM.dd a hh:mm"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  ),
+};
+
 // 실제 폼 예시
 export const FormExample: Story = {
   render: () => (
@@ -326,6 +515,37 @@ export const FormExample: Story = {
   ),
 };
 
+// 시간 선택이 포함된 실제 폼 예시
+export const FormExampleWithTime: Story = {
+  render: () => (
+    <div className="w-96 p-6 border border-gray-200 rounded-lg">
+      <div className="space-y-4">
+        <h3 className="text-lg font-medium">이벤트 등록</h3>
+        <Input placeholder="이벤트 제목" />
+        <DateInput
+          placeholder="시작 날짜 및 시간"
+          onSelectDate={(date) => console.log("Start:", date)}
+          enableTimeSelection={true}
+        />
+        <DateInput
+          placeholder="종료 날짜 및 시간"
+          onSelectDate={(date) => console.log("End:", date)}
+          enableTimeSelection={true}
+        />
+        <TextArea placeholder="이벤트 설명" rows={3} />
+        <div className="flex gap-2 mt-4">
+          <button className="px-4 py-2 bg-gray-200 rounded-lg w-1/2">
+            취소
+          </button>
+          <button className="px-4 py-2 bg-blue-500 text-white rounded-lg w-1/2">
+            등록
+          </button>
+        </div>
+      </div>
+    </div>
+  ),
+};
+
 // 로딩 상태 폼 예시
 export const LoadingFormExample: Story = {
   render: () => (
@@ -344,4 +564,44 @@ export const LoadingFormExample: Story = {
       </div>
     </div>
   ),
+};
+
+// 날짜 제한이 있는 DateInput 예시
+export const DateInputWithLimits: Story = {
+  render: () => {
+    const today = new Date();
+    const minDate = new Date();
+    minDate.setDate(today.getDate() - 30); // 30일 전부터
+    const maxDate = new Date();
+    maxDate.setDate(today.getDate() + 30); // 30일 후까지
+
+    return (
+      <div className="flex flex-col gap-4 w-80">
+        <div>
+          <label className="text-sm font-medium text-gray-700 mb-1 block">
+            날짜 제한 (±30일)
+          </label>
+          <DateInput
+            placeholder="제한된 날짜 범위"
+            onSelectDate={(date) => console.log("Limited date:", date)}
+            minDate={minDate}
+            maxDate={maxDate}
+          />
+        </div>
+
+        <div>
+          <label className="text-sm font-medium text-gray-700 mb-1 block">
+            시간 선택 + 날짜 제한
+          </label>
+          <DateInput
+            placeholder="제한된 날짜 + 시간"
+            onSelectDate={(date) => console.log("Limited datetime:", date)}
+            enableTimeSelection={true}
+            minDate={minDate}
+            maxDate={maxDate}
+          />
+        </div>
+      </div>
+    );
+  },
 };
