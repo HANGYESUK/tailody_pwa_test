@@ -9,7 +9,8 @@ import {
 } from "@/api/tailody_manage_interceptors.ts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { getConfigStatus } from "@repo/api/apiConfig.ts";
+import MainContainer from "@/components/layout/MainLayout.tsx";
+import DashboardPage from "@/pages/dashboard/page.tsx";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,27 +22,38 @@ const queryClient = new QueryClient({
   },
 });
 
+// 인터셉터 초기화 함수를 전역으로 빼서 앱 시작 전에 호출
+const initializeInterceptors = () => {
+  // 인터셉터 설정
+  setProjectInterceptors(() => setupWebManageInterceptors());
+  // API 클라이언트 가져오기
+  const apiClient = getApiClient();
+  // axios 인스턴스 설정
+  const axiosInstance = apiClient.getAxiosInstance();
+  setAxiosInstance(axiosInstance);
+};
+
+// 앱 시작 전에 인터셉터 초기화
+initializeInterceptors();
+
 function App() {
   useEffect(() => {
-    // 컴포넌트 마운트 후에 인터셉터 설정
+    const isLogin = !!localStorage.getItem("token");
 
-    // 인터셉터 설정
-    setProjectInterceptors(() => setupWebManageInterceptors());
-
-    // API 클라이언트 가져오기
-    const apiClient = getApiClient();
-
-    // axios 인스턴스 설정
-    const axiosInstance = apiClient.getAxiosInstance();
-    setAxiosInstance(axiosInstance);
+    if (!isLogin && location.pathname === "/") {
+      window.location.replace("/login");
+    }
   }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       <Router>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-        </Routes>
+        <MainContainer>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/home" element={<DashboardPage />} />
+          </Routes>
+        </MainContainer>
       </Router>
     </QueryClientProvider>
   );

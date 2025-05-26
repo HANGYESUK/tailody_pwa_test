@@ -11,6 +11,7 @@ import { useForm } from "react-hook-form";
 import { useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { postLogin } from "@repo/api";
+import { useNavigate } from "react-router";
 
 interface LoginFormType {
   isSavedId: boolean;
@@ -21,12 +22,9 @@ interface LoginFormType {
 const LoginPage = () => {
   const [open, setOpen] = useToggle(false);
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    formState: { errors, isValid },
-  } = useForm<LoginFormType>({
+  const navigate = useNavigate();
+
+  const { register, handleSubmit, setValue } = useForm<LoginFormType>({
     mode: "onChange",
     defaultValues: {
       email: "",
@@ -35,7 +33,7 @@ const LoginPage = () => {
     },
   });
 
-  const { mutateAsync: loginMutate, isPending } = useMutation({
+  const { mutateAsync: loginMutate } = useMutation({
     mutationFn: postLogin,
   });
 
@@ -49,6 +47,7 @@ const LoginPage = () => {
 
       if (response.success && response?.data) {
         toastMessage({ message: "로그인 성공!" });
+        navigate("/home");
       } else {
         setOpen(true); // 로그인 실패 모달 표시
       }

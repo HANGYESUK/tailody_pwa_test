@@ -1,5 +1,3 @@
-export { default as getHouseDetail } from "./getHouseDetail";
-export { default as getHouseList } from "./getHouseList";
+export { default as getHouseAssignment } from "./getHouseAssignment";
 
-export type { GetHouseDetailResponse } from "./getHouseDetail";
-export type { GetHouseListResponse } from "./getHouseList";
+export type { GetHouseAssignmentResponse } from "./getHouseAssignment";
