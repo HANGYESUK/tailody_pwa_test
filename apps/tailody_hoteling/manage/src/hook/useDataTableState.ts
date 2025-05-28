@@ -19,10 +19,12 @@ interface UseDataTableStateProps<T> {
   initialSelectedItems?: string[];
   /** 데이터 배열 */
   tableData: T[];
+  /** 페이지네이션 사용 여부 */
+  usePagination?: boolean;
 }
 
 interface UseDataTableStateReturn<T> {
-  /** 페이지네이션 적용된 데이터 */
+  /** 페이지네이션 적용된 데이터 (페이지네이션 미사용시 전체 데이터) */
   paginatedData: T[];
   /** 현재 페이지 번호 */
   pageList: number[];
@@ -50,7 +52,7 @@ interface UseDataTableStateReturn<T> {
 
 /**
  * 데이터 테이블의 상태 관리를 위한 커스텀 훅
- * 페이지네이션과 아이템 선택 관련 로직을 제공합니다.
+ * 페이지네이션(선택적)과 아이템 선택 관련 로직을 제공합니다.
  */
 function useDataTableState<T extends { id: string | number }>({
   page = 1,
@@ -62,6 +64,7 @@ function useDataTableState<T extends { id: string | number }>({
   isLoading = false,
   initialSelectedItems = [],
   tableData,
+  usePagination = true,
 }: UseDataTableStateProps<T>): UseDataTableStateReturn<T> {
   const [selectedItems, setSelectedItems] =
     useState<string[]>(initialSelectedItems);
@@ -79,17 +82,26 @@ function useDataTableState<T extends { id: string | number }>({
   }, []);
 
   // 페이지네이션 데이터 계산
-  const paginatedData = tableData.slice(page * size, (page + 1) * size);
+  const paginatedData = useMemo(() => {
+    if (!usePagination) {
+      return tableData; // 페이지네이션 미사용시 전체 데이터 반환
+    }
+    return tableData.slice(page * size, (page + 1) * size);
+  }, [tableData, page, size, usePagination]);
 
   // 표시할 페이지 번호 계산
   const { totalPages, pageList } = useMemo(() => {
+    if (!usePagination) {
+      return { totalPages: 0, pageList: [] }; // 페이지네이션 미사용시 빈 배열
+    }
+
     // 기본 페이지 번호 배열
     const pageNumbers: number[] = [];
 
     // 현재 페이지 기준으로 -2, +2 범위의 페이지 번호 계산
     let startPage = Math.max(1, page - 2);
     const endPage = Math.min(
-      allPagesLength ? allPagesLength : tableData.length / size,
+      allPagesLength ? allPagesLength : Math.ceil(tableData.length / size),
       startPage + 4,
     );
 
@@ -104,26 +116,29 @@ function useDataTableState<T extends { id: string | number }>({
     }
 
     return { totalPages: pageNumbers.length, pageList: pageNumbers };
-  }, [tableData]);
+  }, [tableData, page, size, allPagesLength, usePagination]);
 
   // 페이지 변경 핸들러
   const handlePageChange = useCallback(
     (page: number) => {
+      if (!usePagination) return; // 페이지네이션 미사용시 무시
       if (page < 0 || page > totalPages) return;
       if (onClickPageNum) onClickPageNum(page);
     },
-    [onClickPageNum],
+    [onClickPageNum, totalPages, usePagination],
   );
 
-  // 페이지 변경 핸들러
+  // 다음 페이지 변경 핸들러
   const handleNextPage = useCallback(() => {
+    if (!usePagination) return; // 페이지네이션 미사용시 무시
     if (onClickNextPage) onClickNextPage();
-  }, [onClickNextPage]);
+  }, [onClickNextPage, usePagination]);
 
-  // 페이지 변경 핸들러
+  // 이전 페이지 변경 핸들러
   const handlePrevPage = useCallback(() => {
+    if (!usePagination) return; // 페이지네이션 미사용시 무시
     if (onClickPrevPage) onClickPrevPage();
-  }, [onClickPrevPage]);
+  }, [onClickPrevPage, usePagination]);
 
   // 행 선택 핸들러
   const handleSelectRow = useCallback(
@@ -164,7 +179,7 @@ function useDataTableState<T extends { id: string | number }>({
       // 전체 선택 해제
       setSelectedItems([]);
     } else {
-      // 전체 선택
+      // 전체 선택 (페이지네이션 사용시 현재 페이지만, 미사용시 전체 데이터)
       const allItemIds = paginatedData.map(getRowId);
       setSelectedItems(allItemIds);
     }
