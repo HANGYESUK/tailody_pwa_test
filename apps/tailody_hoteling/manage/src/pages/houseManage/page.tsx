@@ -58,8 +58,6 @@ const HouseManage = () => {
     enterState: "",
   });
 
-  const [page, setPage] = useState(0);
-
   // 검색 바
   const [isSearchQueryOpen, setIsSearchQueryOpen] = useState(false);
 
@@ -95,24 +93,17 @@ const HouseManage = () => {
 
   const {
     paginatedData,
-    pageList,
     selectedItems,
     isAllSelected,
-    handleNextPage,
-    handlePrevPage,
-    handlePageChange,
     handleSelectRow,
     handleSelectAll,
     handleResetSelected,
     getRowId,
     isDatTableLoading,
   } = useDataTableState<HouseManageDataType>({
-    page: page,
-    onClickNextPage: () => setPage((prev) => prev + 1),
-    onClickPrevPage: () => setPage((prev) => prev - 1),
-    onClickPageNum: (newPage) => setPage(newPage),
     isLoading: isTestLoading,
     tableData: houses,
+    usePagination: false,
   });
 
   const activeOptions: Option[] = [
@@ -174,9 +165,9 @@ const HouseManage = () => {
     // 사용 내역 설정
     setUsageDetails([
       { label: "입실시간", value: checkinFormat },
-      { label: "퇴실시간", value: checkoutFormat },
+      // { label: "퇴실시간", value: checkoutFormat },
       { label: "사용시간", value: usageTime },
-      { label: "추가옵션", value: checkinInfo.options || "없음" },
+      // { label: "추가옵션", value: checkinInfo.options || "없음" },
     ]);
 
     // 총 금액 설정
@@ -242,7 +233,7 @@ const HouseManage = () => {
         const isUseabled = !house.activeState && !house.sensorState;
         return (
           <Button
-            variant={`${isUseabled ? "secondary" : "outline"}`}
+            variant={`${isUseabled ? "default" : "outline"}`}
             size={"sm"}
             onClick={() => {
               if (isUseabled) {
@@ -280,7 +271,7 @@ const HouseManage = () => {
       ),
     },
     {
-      key: "info",
+      key: "update",
       title: "",
       render: (house) => (
         <Button
@@ -344,7 +335,7 @@ const HouseManage = () => {
             삭제
           </Button>
           <Button
-            className={"px-4 py-2 rounded-md bg-blue-50 text-blue-500"}
+            className={"px-4 py-2 rounded-md"}
             size={"sm"}
             onClick={() => setIsAddHouseModalOpen(true)}
           >
@@ -416,11 +407,6 @@ const HouseManage = () => {
         data={paginatedData}
         columns={columns}
         isLoading={isDatTableLoading}
-        pageList={pageList}
-        currentPage={page}
-        handleNextPage={handleNextPage}
-        handlePrevPage={handlePrevPage}
-        handlePageChange={handlePageChange}
         selectable={true}
         selectedItems={selectedItems}
         onSelectRow={handleSelectRow}
@@ -502,22 +488,24 @@ const HouseManage = () => {
                     <Text>{detail.value}</Text>
                   </div>
                 ))}
-
-                <div className="flex justify-between py-2 mt-2">
-                  <Text className="font-bold text-lg">최종금액</Text>
-                  <Text className="font-bold text-lg">{totalAmount}</Text>
-                </div>
+                {/*TODO 현재 API가 개발되어 있지않아 퇴실시간, 추가옵션, 최종금액은 추후에 추가 예정 25.05.27*/}
+                {/*<div className="flex justify-between py-2 mt-2">*/}
+                {/*  <Text className="font-bold text-lg">최종금액</Text>*/}
+                {/*  <Text className="font-bold text-lg">{totalAmount}</Text>*/}
+                {/*</div>*/}
               </div>
             </div>
           </HouseCheckInOutModal>
         </>
       )}
 
-      <HouseDetailModal
-        open={isDetailModalOpen}
-        onClose={() => setIsDetailModalOpen(false)}
-        houseId={"1234"}
-      />
+      {isDetailModalOpen && (
+        <HouseDetailModal
+          open={isDetailModalOpen}
+          onClose={() => setIsDetailModalOpen(false)}
+          houseId={"1234"}
+        />
+      )}
     </div>
   );
 };
