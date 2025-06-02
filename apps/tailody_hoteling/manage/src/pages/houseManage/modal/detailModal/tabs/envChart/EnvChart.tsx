@@ -18,13 +18,13 @@ import {
 } from "recharts";
 import React, { useEffect, useState } from "react";
 import { METRIC_ENUM } from "@repo/api/@types/metric.ts";
-import {
-  CONDITION_MOCK_DATA,
-  ENVCHART_MOCK_DATA,
-} from "@/constants/house/ENVCHART_MOCK_DATA.ts";
+import { useQuery } from "@tanstack/react-query";
+import { getConditions, getMetricsQuery } from "@repo/api";
+import { convertToUTCString } from "@/utils/convertToUTCString.ts";
 
 export interface EnvChartProps {
   envType: METRIC_ENUM;
+  nodeId: number;
 }
 
 // 데이터 항목의 타입 정의
@@ -121,19 +121,70 @@ const generateTicksFromDateRange = (
   return ticks;
 };
 
-const EnvChart = ({ envType }: EnvChartProps) => {
+const EnvChart = ({ envType, nodeId }: EnvChartProps) => {
   const [filteredData, setFilteredData] = useState<ChartDataItem[]>([]);
   const [xAxisTicks, setXAxisTicks] = useState<number[]>([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // 각 차트별 선택된 날짜 범위를 관리하는 state
+  // 날짜 범위 상태
   const [startDate, setStartDate] = useState<Date>(
     new Date(new Date().setDate(new Date().getDate() - 7)),
   );
-
-  // 각 차트별 선택된 날짜 범위를 관리하는 state
   const [endDate, setEndDate] = useState<Date>(new Date());
+
+  const {
+    data: conditionList,
+    isLoading: isConditionLading,
+    refetch: conditionsRefetch,
+  } = useQuery({
+    queryKey: ["getConditions", nodeId],
+    queryFn: () => getConditions({ pathParams: { nodeId } }),
+    enabled: !!nodeId,
+  });
+
+  const { data: metricsList, isLoading: isMetricLoading } = useQuery({
+    queryKey: ["getMetricsQuery", nodeId, startDate, endDate],
+    queryFn: () =>
+      getMetricsQuery({
+        nodeId: Number(nodeId),
+        from: convertToUTCString(startDate),
+        to: convertToUTCString(endDate),
+        metricType: envType,
+      }),
+    enabled: !!nodeId,
+  });
+
+  // 선택한 환경에 따라 데이터 필터링 및 날짜 범위 적용
+  useEffect(() => {
+    if (
+      metricsList &&
+      metricsList.data &&
+      metricsList.data.data &&
+      metricsList.data.data.result.length > 0 &&
+      metricsList.data.data.result[0].values.length > 0 &&
+      envType
+    ) {
+      const data = transformDataForChart(
+        metricsList.data.data.result[0].values,
+      );
+
+      // 날짜 범위에 맞게 데이터 필터링
+      const filteredByDate = data.filter((item) => {
+        const itemDate = item.dateObj;
+        return itemDate >= startDate && itemDate <= endDate;
+      });
+
+      // 변경: 샘플링하지 않고 모든 데이터 사용
+      setFilteredData(filteredByDate);
+
+      // X축 눈금은 데이터의 시작과 끝을 기준으로 7개 포인트로 균등 분할
+      const ticks = generateTicksFromDateRange(filteredByDate, 7);
+
+      setXAxisTicks(ticks);
+    } else {
+      return setFilteredData([]);
+    }
+  }, [nodeId, metricsList, envType, startDate, endDate]);
 
   const handleFromDateSelect = (date: Date | undefined) => {
     if (date) {
@@ -150,7 +201,7 @@ const EnvChart = ({ envType }: EnvChartProps) => {
           "startDate가 endDate보다 미래일 수 없습니다. startDate를 endDate로 설정합니다.",
         );
         // endDate와 동일한 날짜로 설정 (시간 정보는 원본 endDate 유지)
-        setStartDate(endDate);
+        setEndDate(endDate);
         return;
       } else {
         setStartDate(date);
@@ -209,36 +260,7 @@ const EnvChart = ({ envType }: EnvChartProps) => {
 
   const colors = getChartColors();
 
-  // 선택한 환경에 따라 데이터 필터링 및 날짜 범위 적용
-  useEffect(() => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      // ENVCHART_MOCK_DATA 확인 및 데이터 처리
-      if (ENVCHART_MOCK_DATA?.data?.data?.result?.[0]?.values) {
-        const data = transformDataForChart(
-          ENVCHART_MOCK_DATA.data.data.result[0].values,
-        );
-
-        // 전체 데이터를 사용 (날짜 필터링 제거)
-        setFilteredData(data);
-
-        const ticks = generateTicksFromDateRange(data, 7);
-        setXAxisTicks(ticks);
-      } else {
-        console.warn("ENVCHART_MOCK_DATA가 올바르지 않은 형식입니다.");
-        setError("데이터를 불러올 수 없습니다.");
-      }
-    } catch (err) {
-      console.error("차트 데이터 처리 중 오류:", err);
-      setError("차트 데이터 처리 중 오류가 발생했습니다.");
-    } finally {
-      setLoading(false);
-    }
-  }, [envType]);
-
-  if (loading) {
+  if (isMetricLoading) {
     return (
       <Card className="bg-white border border-gray-200 rounded-xl shadow-sm w-full">
         <CardContent className="p-4">
@@ -396,31 +418,30 @@ const EnvChart = ({ envType }: EnvChartProps) => {
                   strokeWidth={2}
                 />
 
-                {CONDITION_MOCK_DATA?.filter(
-                  (item) => item.metricType === envType,
-                ).map((item, index) => {
-                  return (
-                    <ReferenceLine
-                      key={`${envType}-${index}`}
-                      y={item.metadata.thresholdValue}
-                      label={{
-                        position: "insideTopLeft",
-                        fill:
+                {conditionList?.data
+                  ?.filter((item) => item.metricType === envType)
+                  .map((item) => {
+                    return (
+                      <ReferenceLine
+                        y={item.metadata.thresholdValue}
+                        label={{
+                          position: "insideTopLeft",
+                          fill:
+                            item.metadata.thresholdType === "UPPER_BOUND"
+                              ? "red"
+                              : "blue",
+                          fontSize: 12,
+                        }}
+                        stroke={
                           item.metadata.thresholdType === "UPPER_BOUND"
                             ? "red"
-                            : "blue",
-                        fontSize: 12,
-                      }}
-                      stroke={
-                        item.metadata.thresholdType === "UPPER_BOUND"
-                          ? "red"
-                          : "blue"
-                      }
-                      strokeDasharray="3 3"
-                      ifOverflow="extendDomain"
-                    />
-                  );
-                })}
+                            : "blue"
+                        }
+                        strokeDasharray="3 3"
+                        ifOverflow="extendDomain"
+                      />
+                    );
+                  })}
               </AreaChart>
             </ResponsiveContainer>
           </div>

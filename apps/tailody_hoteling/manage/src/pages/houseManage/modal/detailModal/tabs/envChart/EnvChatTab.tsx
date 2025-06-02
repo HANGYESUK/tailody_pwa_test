@@ -2,8 +2,27 @@ import { Card, Text } from "@repo/ui";
 import React from "react";
 import EnvChart from "./EnvChart.tsx";
 import { METRIC_ENUM } from "@repo/api/@types/metric.ts";
+import { useQuery } from "@tanstack/react-query";
+import { getNodeDetail, getNodeDetailByGroupId } from "@repo/api";
+import { useGroups } from "@/hook/useGroups.ts";
 
-const EnvChatTab = () => {
+interface EnvChatTabProps {
+  nodeId: number;
+}
+
+const EnvChatTab = ({ nodeId }: EnvChatTabProps) => {
+  const { selectedGroup } = useGroups();
+
+  const { data: nodeDetail, isLoading: isNodeDetailLoading } = useQuery({
+    queryKey: ["getNodeDetailByGroupId", nodeId, selectedGroup],
+    queryFn: () =>
+      getNodeDetailByGroupId({
+        pathParams: { nodeId },
+        queryParams: { groupId: selectedGroup?.id || -1 },
+      }),
+    enabled: selectedGroup?.id !== undefined,
+  });
+
   return (
     <div className="grid grid-cols-2 gap-6 min-h-full">
       {/* 온도 상태 */}
@@ -19,7 +38,7 @@ const EnvChatTab = () => {
         </div>
 
         <div>
-          <EnvChart envType={METRIC_ENUM.TEMPERATURE} />
+          <EnvChart envType={METRIC_ENUM.TEMPERATURE} nodeId={nodeId} />
         </div>
       </Card>
 
@@ -36,7 +55,7 @@ const EnvChatTab = () => {
         </div>
 
         <div className="mb-4">
-          <EnvChart envType={METRIC_ENUM.HUMIDITY} />
+          <EnvChart envType={METRIC_ENUM.HUMIDITY} nodeId={nodeId} />
         </div>
       </Card>
 
@@ -53,7 +72,7 @@ const EnvChatTab = () => {
         </div>
 
         <div className="mb-4">
-          <EnvChart envType={METRIC_ENUM.DUST} />
+          <EnvChart envType={METRIC_ENUM.DUST} nodeId={nodeId} />
         </div>
       </Card>
 
@@ -70,7 +89,7 @@ const EnvChatTab = () => {
         </div>
 
         <div className="mb-4">
-          <EnvChart envType={METRIC_ENUM.NOISE} />
+          <EnvChart envType={METRIC_ENUM.NOISE} nodeId={nodeId} />
         </div>
       </Card>
     </div>

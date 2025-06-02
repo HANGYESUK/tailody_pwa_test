@@ -63,6 +63,14 @@ function App() {
                       <Route path="/home" element={<DashboardPage />} />
                       <Route path="/house-manage" element={<HouseManage />} />
                       <Route
+                        path="/house-manage/detail"
+                        element={<HouseManage />}
+                      />
+                      <Route
+                        path="/house-manage/detail/:tab"
+                        element={<HouseManage />}
+                      />
+                      <Route
                         path="/user-manage"
                         element={<div>사용자 관리 페이지</div>}
                       />

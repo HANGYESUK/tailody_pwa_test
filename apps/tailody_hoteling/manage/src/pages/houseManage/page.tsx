@@ -1,61 +1,68 @@
-import React, { FormEvent, useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import SearchLayout from "@/components/layout/SearchLayout.tsx";
 import FunctionLayout from "@/components/layout/FunctionLayout.tsx";
-import { Badge, Button, Checkbox, Option, Text } from "@repo/ui";
+import { Badge, Button, Option, Text, toastMessage } from "@repo/ui";
 import DataTable, { Column } from "@/components/common/DataTable.tsx";
 import useDataTableState from "@/hook/useDataTableState.ts";
-import houses, {
-  HouseManageDataType,
-} from "@/constants/house/HOUSEMANAGE_MOCK_DATA.ts";
 import HouseProductModal, {
   HOUSE_FORM_TYPE,
 } from "@/pages/houseManage/modal/HouseProductModal.tsx";
 import HouseCheckInOutModal, {
   USER_FORM_TYPE,
-  UsageDetail,
-} from "@/pages/houseManage/modal/HouseCheckInOutModal.tsx";
-import { IoIosArrowDown } from "react-icons/io";
+} from "@/pages/houseManage/modal/chekInOutModal/HouseCheckInOutModal.tsx";
 import HouseDetailModal from "@/pages/houseManage/modal/detailModal/HouseDetailModal.tsx";
-
-// 추가 옵션 타입 정의
-type MoreOptionKey = "premium_upgrade" | "premium_food" | "health_check";
-
-// 추가 옵션 상태 타입 정의
-interface MoreOptionsState {
-  premium_upgrade: boolean;
-  premium_food: boolean;
-  health_check: boolean;
-}
-
-// 추가 옵션 정의
-const moreOptions: Array<{
-  id: string;
-  display: string;
-  value: MoreOptionKey;
-}> = [
-  {
-    id: "premium_upgrade",
-    display: "프리미엄 업그레이드",
-    value: "premium_upgrade",
-  },
-  {
-    id: "premium_food",
-    display: "최고급 간식 급여",
-    value: "premium_food",
-  },
-  {
-    id: "health_check",
-    display: "기생충 검사",
-    value: "health_check",
-  },
-];
+import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  deleteNode,
+  getNodesByGroupId,
+  GetNodesByGroupIdQueryParams,
+  GetNodesByGroupIdResponse,
+  NodesByGroupIdData,
+  postHouseCheckin,
+  postHouseCheckout,
+  postRegNode,
+  putUpdateNode,
+} from "@repo/api";
+import { useGroups } from "@/hook/useGroups.ts";
+import { UsageInfo } from "@repo/api/@types/admin/user.ts";
+import { useForm } from "react-hook-form";
+import { HOUSE_STATUS_ENUM } from "@repo/api/@types/nodes.ts";
 
 const HouseManage = () => {
+  const { selectedGroup } = useGroups();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { tab } = useParams<{ tab?: string }>();
+
+  // URL 상태 관리
+  const isDetailRoute = location.pathname.includes("/house-manage/detail");
+
+  // URL에서 nodeId와 houseId 파라미터 추출
+  const urlParams = new URLSearchParams(location.search);
+  const nodeIdFromUrl = urlParams.get("nodeId");
+  const houseIdFromUrl = urlParams.get("houseId");
+
   // 검색 상태 관리
-  const [searchQuery, setSearchQuery] = useState({
-    ownerName: "",
-    activeState: "",
-    enterState: "",
+  const [searchQuery, setSearchQuery] =
+    useState<GetNodesByGroupIdQueryParams>();
+
+  console.log(location.pathname);
+
+  // react-hook-form 설정
+  const {
+    handleSubmit,
+    register,
+    setValue,
+    reset,
+    formState: { errors, isDirty },
+  } = useForm<GetNodesByGroupIdQueryParams>({
+    defaultValues: {
+      userPhone: null,
+      occupied: null,
+      status: null,
+    },
+    mode: "onSubmit",
   });
 
   // 검색 바
@@ -69,27 +76,27 @@ const HouseManage = () => {
   // 입/퇴실 모달
   const [isCheckinModal, setIsCheckinModal] = useState(false);
   const [isCheckoutModal, setIsCheckoutModal] = useState(false);
-  const [selectCheckedUser, setSelectCheckedUser] = useState<USER_FORM_TYPE>();
-  const [selectHouseSerialNum, setSelectHouseSerialNum] = useState<number>();
+  const [selectCheckedData, setSelectCheckedData] = useState<UsageInfo>();
+  const [selectHouseSerialNum, setSelectHouseSerialNum] = useState<string>();
+  const [selectNodeId, setSelectNodeId] = useState<number>(-1);
 
-  // 추가 옵션 상태 관리 (타입 안전성 개선)
-  const [selectedMoreOptions, setSelectedMoreOptions] =
-    useState<MoreOptionsState>({
-      premium_upgrade: false, // 프리미엄 업그레이드
-      premium_food: false, // 최고급 간식 급여
-      health_check: false, // 기생충 검사
-    });
-
-  // 퇴실 모달에 표시할 사용 내역
-  const [usageDetails, setUsageDetails] = useState<UsageDetail[]>([]);
-  const [totalAmount, setTotalAmount] = useState("0원");
-
-  const [moreOptionExpanded, setMoreOptionExpanded] = useState(true);
-
-  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-
-  // 로딩 상태 관리
-  const [isTestLoading, setIsTestLoading] = useState(false);
+  const {
+    data: houseList,
+    isLoading: isHouseListLoading,
+    refetch: refetchHouseList,
+  } = useQuery({
+    queryKey: ["getNodesByGroupId", selectedGroup?.id, searchQuery],
+    enabled: !!selectedGroup?.id || !isDirty,
+    queryFn: () => {
+      // selectedGroup?.id가 undefined가 아님을 TypeScript에게 보장
+      if (selectedGroup?.id) {
+        return getNodesByGroupId({
+          pathParams: { groupId: selectedGroup.id },
+          queryParams: { ...searchQuery },
+        });
+      }
+    },
+  });
 
   const {
     paginatedData,
@@ -100,157 +107,417 @@ const HouseManage = () => {
     handleResetSelected,
     getRowId,
     isDatTableLoading,
-  } = useDataTableState<HouseManageDataType>({
-    isLoading: isTestLoading,
-    tableData: houses,
+  } = useDataTableState<GetNodesByGroupIdResponse[number]>({
+    isLoading: isHouseListLoading || isHouseListLoading,
+    tableData: houseList?.data || [],
     usePagination: false,
   });
 
   const activeOptions: Option[] = [
     {
-      label: "정상",
-      value: "ACTIVE",
+      label: "미입실",
+      value: "false", // 오타 수정: "flase" -> "false"
     },
     {
-      label: "비정상",
-      value: "ERROR",
+      label: "사용중",
+      value: "true",
     },
   ];
 
-  // 체크박스 상태 변경 핸들러 (타입 안전성 개선)
-  const handleOptionChange = (optionValue: MoreOptionKey, checked: boolean) => {
-    setSelectedMoreOptions((prev) => ({
-      ...prev,
-      [optionValue]: checked,
-    }));
+  const statusOptions: Option[] = [
+    {
+      label: "정상",
+      value: HOUSE_STATUS_ENUM.NORMAL,
+    },
+    {
+      label: "경고",
+      value: HOUSE_STATUS_ENUM.WARNING,
+    },
+    {
+      label: "위험",
+      value: HOUSE_STATUS_ENUM.ERROR,
+    },
+  ];
+
+  const {
+    mutateAsync: postHouseCheckinMutate,
+    isPending: isPostHouseCheckinPending,
+  } = useMutation({
+    mutationFn: (userData: USER_FORM_TYPE) =>
+      postHouseCheckin({
+        pathParams: {
+          groupId: selectedGroup?.id || "",
+        },
+        bodyParams: {
+          houseId: selectNodeId,
+          petIds: userData.petIds,
+          userId: userData.userId,
+          checkInTime: new Date().toISOString(),
+          note: userData.note || "",
+        },
+      }),
+    onSuccess: (data) => {
+      if (data.success) {
+        refetchHouseList();
+        setIsCheckinModal(false);
+        toastMessage({
+          message: "입실 처리 성공",
+          type: "success",
+        });
+      } else {
+        toastMessage({
+          message: "입실 처리 실패",
+          type: "error",
+        });
+      }
+    },
+    onError: () => {
+      toastMessage({
+        message: "입실 처리 중 오류가 발생했습니다",
+        type: "error",
+      });
+    },
+  });
+
+  const {
+    mutateAsync: postHouseCheckoutMutate,
+    isPending: isPostHouseCheckoutPending,
+  } = useMutation({
+    mutationFn: (usageIds: number[]) =>
+      postHouseCheckout({
+        pathParams: {
+          groupId: selectedGroup?.id || "",
+        },
+        bodyParams: {
+          usageIds: usageIds,
+        },
+      }),
+    onSuccess: (data) => {
+      if (data.success) {
+        refetchHouseList();
+        setIsCheckoutModal(false);
+        toastMessage({
+          message: "퇴실 처리 성공",
+          type: "success",
+        });
+      } else {
+        toastMessage({
+          message: "퇴실 처리 실패",
+          type: "error",
+        });
+      }
+    },
+    onError: () => {
+      toastMessage({
+        message: "퇴실 처리 중 오류가 발생했습니다",
+        type: "error",
+      });
+    },
+  });
+
+  const { mutateAsync: postRegHouseMutate, isPending: isPostRegHousePending } =
+    useMutation({
+      mutationFn: (house: HOUSE_FORM_TYPE) =>
+        postRegNode({
+          bodyParams: {
+            groupId: selectedGroup?.id,
+            displayName: house.name,
+            serialNumber: house.serialNumber,
+          },
+        }),
+      onSuccess: (data) => {
+        if (data.success) {
+          refetchHouseList();
+          setIsAddHouseModalOpen(false);
+          toastMessage({
+            message: "하우스 등록 성공",
+            type: "success",
+          });
+        } else {
+          toastMessage({
+            message: "하우스 등록 실패",
+            type: "error",
+          });
+        }
+      },
+      onError: () => {
+        toastMessage({
+          message: "하우스 등록 중 오류가 발생했습니다",
+          type: "error",
+        });
+      },
+    });
+
+  const { mutateAsync: updateNode, isPending: isUpdateNodePending } =
+    useMutation({
+      mutationFn: (house: HOUSE_FORM_TYPE) =>
+        putUpdateNode({
+          pathParams: {
+            nodeId: selectNodeId,
+          },
+          bodyParams: {
+            groupId: selectedGroup?.id,
+            displayName: house.name,
+          },
+        }),
+      onSuccess: (data) => {
+        if (data.success) {
+          refetchHouseList();
+          setIsEditHouseModalOpen(false);
+          toastMessage({
+            message: "하우스 수정 성공",
+            type: "success",
+          });
+        } else {
+          toastMessage({
+            message: "하우스 수정 실패",
+            type: "error",
+          });
+        }
+      },
+      onError: () => {
+        toastMessage({
+          message: "하우스 수정 중 오류가 발생했습니다",
+          type: "error",
+        });
+      },
+    });
+
+  const { mutateAsync: nodeDelete, isPending: isNodeDelPending } = useMutation({
+    mutationFn: () =>
+      deleteNode({
+        pathParams: {
+          nodeId: selectNodeId,
+        },
+        queryParams: {
+          groupId: selectedGroup?.id,
+        },
+      }),
+    onSuccess: (data) => {
+      if (data.success) {
+        refetchHouseList();
+        setIsEditHouseModalOpen(false);
+        toastMessage({
+          message: "하우스가 삭제되었습니다.",
+          type: "success",
+        });
+      } else {
+        toastMessage({
+          message: "하우스 삭제 실패",
+          type: "error",
+        });
+      }
+    },
+    onError: () => {
+      toastMessage({
+        message: "하우스 삭제 중 오류가 발생했습니다",
+        type: "error",
+      });
+    },
+  });
+
+  // URL에서 파라미터 설정
+  useEffect(() => {
+    if (nodeIdFromUrl && houseIdFromUrl) {
+      setSelectNodeId(parseInt(nodeIdFromUrl));
+    }
+  }, [nodeIdFromUrl, houseIdFromUrl]);
+
+  useEffect(() => {
+    if (selectedGroup?.id) {
+      setEditHouseData((prev) => {
+        if (!prev) {
+          return {
+            serialNumber: "",
+            name: "",
+            groupId: selectedGroup.id,
+          };
+        }
+        return {
+          ...prev,
+          groupId: selectedGroup.id,
+        };
+      });
+    }
+  }, [selectedGroup]);
+
+  const formatDateTime = (isoString: string): string => {
+    try {
+      const utcString = isoString.endsWith("Z") ? isoString : isoString + "Z";
+      const date = new Date(utcString);
+
+      if (isNaN(date.getTime())) {
+        throw new Error("Invalid date string");
+      }
+
+      const kstDate = new Date(date.getTime() + 9 * 60 * 60 * 1000);
+
+      const year = kstDate.getUTCFullYear();
+      const month = String(kstDate.getUTCMonth() + 1).padStart(2, "0");
+      const day = String(kstDate.getUTCDate()).padStart(2, "0");
+      const hours = String(kstDate.getUTCHours()).padStart(2, "0");
+      const minutes = String(kstDate.getUTCMinutes()).padStart(2, "0");
+
+      return `${year}-${month}-${day} ${hours}:${minutes}`;
+    } catch (error) {
+      console.error("Date formatting error:", error);
+      return "Invalid Date";
+    }
+  };
+
+  const calculateDuration = (
+    startIsoString: string,
+    endIsoString?: string,
+  ): string => {
+    try {
+      const startUtcString = startIsoString.endsWith("Z")
+        ? startIsoString
+        : startIsoString + "Z";
+      const startDate = new Date(startUtcString);
+
+      let endDate: Date;
+      if (endIsoString) {
+        const endUtcString = endIsoString.endsWith("Z")
+          ? endIsoString
+          : endIsoString + "Z";
+        endDate = new Date(endUtcString);
+      } else {
+        endDate = new Date();
+      }
+
+      if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+        throw new Error("Invalid date string");
+      }
+
+      const diffMs = endDate.getTime() - startDate.getTime();
+
+      if (diffMs < 0) {
+        return "0분";
+      }
+
+      const diffMinutes = Math.floor(diffMs / (1000 * 60));
+      const hours = Math.floor(diffMinutes / 60);
+      const minutes = diffMinutes % 60;
+
+      if (hours > 0 && minutes > 0) {
+        return `${hours}시간 ${minutes}분`;
+      } else if (hours > 0) {
+        return `${hours}시간`;
+      } else if (minutes > 0) {
+        return `${minutes}분`;
+      } else {
+        return "0분";
+      }
+    } catch (error) {
+      console.error("Duration calculation error:", error);
+      return "Invalid Duration";
+    }
   };
 
   // 퇴실 처리 준비 - 사용 내역 설정
-  const prepareCheckout = (serialNum: number, userData: USER_FORM_TYPE) => {
-    // 입실 정보 가져오기 (실제로는 API에서 가져와야 함)
-    const checkinData = localStorage.getItem(`checkin_${serialNum}`);
-    const checkinInfo = checkinData
-      ? JSON.parse(checkinData)
-      : {
-          timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
-          options: "프리미엄 업그레이드, 최고급 간식 급여",
-        };
-
-    // 입실 시간 계산
-    const checkinTime = new Date(checkinInfo.timestamp);
-    const checkoutTime = new Date();
-
-    // 사용 시간 계산
-    const diffMs = checkoutTime.getTime() - checkinTime.getTime();
-    const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
-    const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-    const usageTime = `${diffHrs}시간 ${diffMins}분`;
-
-    // 요금 계산 (예시)
-    const baseRate = 10000; // 시간당 기본 요금
-    const optionRate = 5000; // 옵션당 추가 요금
-    const selectedOptionCount = checkinInfo.options
-      ? checkinInfo.options.split(", ").length
-      : 0;
-    const totalFee =
-      baseRate * (diffHrs + (diffMins > 0 ? 1 : 0)) +
-      optionRate * selectedOptionCount;
-
-    // 체크인 시간 포맷팅
-    const checkinFormat = `${checkinTime.getFullYear()}.${String(checkinTime.getMonth() + 1).padStart(2, "0")}.${String(checkinTime.getDate()).padStart(2, "0")} ${checkinTime.getHours() < 12 ? "오전" : "오후"} ${String(checkinTime.getHours() % 12 || 12).padStart(2, "0")}:${String(checkinTime.getMinutes()).padStart(2, "0")}`;
-
-    // 체크아웃 시간 포맷팅
-    const checkoutFormat = `${checkoutTime.getFullYear()}.${String(checkoutTime.getMonth() + 1).padStart(2, "0")}.${String(checkoutTime.getDate()).padStart(2, "0")} ${checkoutTime.getHours() < 12 ? "오전" : "오후"} ${String(checkoutTime.getHours() % 12 || 12).padStart(2, "0")}:${String(checkoutTime.getMinutes()).padStart(2, "0")}`;
-
-    // 사용 내역 설정
-    setUsageDetails([
-      { label: "입실시간", value: checkinFormat },
-      // { label: "퇴실시간", value: checkoutFormat },
-      { label: "사용시간", value: usageTime },
-      // { label: "추가옵션", value: checkinInfo.options || "없음" },
-    ]);
-
-    // 총 금액 설정
-    setTotalAmount(`${totalFee.toLocaleString()}원`);
-
-    // 퇴실 모달 열기
+  const prepareCheckout = (serialNum: string, usageData: UsageInfo) => {
     setIsCheckoutModal(true);
-    setSelectCheckedUser(userData);
+    setSelectCheckedData(usageData);
     setSelectHouseSerialNum(serialNum);
   };
 
+  // 통합된 입실/퇴실 처리 함수
+  const handleCheckInOut = async (userData?: USER_FORM_TYPE) => {
+    if (isCheckinModal && userData) {
+      // 입실 처리
+      await postHouseCheckinMutate(userData);
+    } else if (isCheckoutModal && selectCheckedData) {
+      // 퇴실 처리
+      await postHouseCheckoutMutate([parseInt(selectCheckedData.id)]);
+    }
+  };
+
+  // 상세 모달 닫기 함수
+  const handleDetailModalClose = () => {
+    navigate("/house-manage");
+  };
+
   // 컬럼 정의
-  const columns: Column<HouseManageDataType>[] = [
+  const columns: Column<NodesByGroupIdData>[] = [
     {
-      key: "serialNum",
+      key: "serialNumber",
       title: "시리얼 번호",
-      render: (house) => (
+      render: (data) => (
         <div className="text-sm font-medium text-gray-900">
-          {house.serialNum}
+          {data.serialNumber}
         </div>
       ),
     },
     {
-      key: "nodeId",
+      key: "id",
       title: "노드 아이디",
     },
     {
       key: "productModel",
       title: "제품 모델",
+      render: (data) => (
+        <div className={"flex flex-col items-start"}>
+          <Text variant={"secondary"} bold>
+            {data.house ? data.house.displayName : "-"}
+          </Text>
+        </div>
+      ),
     },
     {
       key: "activeState",
       title: "활성화 상태",
       align: "center",
-      render: (house) => (
-        <Badge status={house.activeState ? "success" : "error"}>
-          {house.activeState ? "정상" : "비정상"}
+      render: (data) => (
+        <Badge status={data.connected ? "success" : "error"}>
+          {data.connected ? "정상" : "비정상"}
         </Badge>
       ),
     },
     {
       key: "ownerInfo",
       title: "소유자 정보",
-      render: (house) => (
+      render: (data) => (
         <div className={"flex flex-col items-start"}>
-          <Text variant={"label"}>{house.ownerInfo.name}</Text>
+          <Text variant={"label"}>
+            {data.usageInfo ? data.usageInfo.userInfo.name : "-"}
+          </Text>
         </div>
       ),
     },
     {
       key: "enterState",
       title: "입실 상태",
-      render: (house) => (
-        <Badge status={house.sensorState ? "success" : "error"}>
-          {house.sensorState ? "정상" : "비정상"}
+      render: (data) => (
+        <Badge status={data.usageInfo !== null ? "error" : "success"}>
+          {data.usageInfo !== null ? "사용중" : "미입실"}
         </Badge>
       ),
     },
     {
       key: "enterOut",
       title: "입/퇴실 처리",
-      render: (house) => {
-        const isUseabled = !house.activeState && !house.sensorState;
+      render: (data) => {
+        const isUseabled = data.usageInfo === null;
+        const isLoading =
+          isPostHouseCheckinPending || isPostHouseCheckoutPending;
+
         return (
           <Button
             variant={`${isUseabled ? "default" : "outline"}`}
             size={"sm"}
+            disabled={isLoading}
             onClick={() => {
               if (isUseabled) {
                 setIsCheckinModal(true);
-                setSelectHouseSerialNum(house.serialNum);
-              } else {
-                // 퇴실 처리 준비
-                const userData = {
-                  name: house.ownerInfo.name,
-                  petName: house.ownerInfo.name,
-                  phoneNumber: house.ownerInfo.role,
-                };
-                prepareCheckout(house.serialNum, userData);
+                setSelectHouseSerialNum(data.serialNumber);
+                setSelectNodeId(data.house.id);
+              } else if (data.usageInfo) {
+                prepareCheckout(data.serialNumber, data.usageInfo);
+                setSelectNodeId(data.house.id);
               }
             }}
           >
-            {isUseabled ? "입실 처리" : "퇴실 처리"}
+            {isLoading ? "처리중..." : isUseabled ? "입실 처리" : "퇴실 처리"}
           </Button>
         );
       },
@@ -258,12 +525,14 @@ const HouseManage = () => {
     {
       key: "info",
       title: "",
-      render: () => (
+      render: (node) => (
         <Button
           variant={"ghost"}
           className={"text-blue-500 font-bold"}
           onClick={() => {
-            setIsDetailModalOpen(true);
+            navigate(
+              `/house-manage/detail?nodeId=${node.id}&houseId=${node.house.id}`,
+            );
           }}
         >
           상세보기
@@ -273,50 +542,53 @@ const HouseManage = () => {
     {
       key: "update",
       title: "",
-      render: (house) => (
+      render: (data) => (
         <Button
           variant={"ghost"}
           className={"text-gray-500 font-bold"}
+          disabled={isUpdateNodePending || isNodeDelPending}
           onClick={() => {
             setEditHouseData({
-              serialNumber: house.serialNum,
-              displayName: house.id.toString(),
-              productType: "MUTE_SQUARE",
-              size: "SM",
+              serialNumber: data.serialNumber,
+              name: data?.house?.displayName || "",
+              groupId: selectedGroup?.id || -1,
             });
+            setSelectNodeId(data.id);
             setIsEditHouseModalOpen(true);
           }}
         >
-          수정하기
+          {isUpdateNodePending || isNodeDelPending ? "처리중..." : "수정하기"}
         </Button>
       ),
     },
   ];
 
   // 검색 제출 핸들러
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    setIsTestLoading(true);
-
-    // 실제로는 API 호출
-    setTimeout(() => {
-      setIsTestLoading(false);
-      // 검색 결과 처리
-    }, 1000);
+  const onSearchSubmit = (data: GetNodesByGroupIdQueryParams) => {
+    console.log("onSearchSubmit", data);
+    setSearchQuery(data);
   };
 
   // 검색 초기화 핸들러
   const handleReset = () => {
+    reset({
+      userPhone: null,
+      occupied: null,
+      status: null,
+    });
     setSearchQuery({
-      ownerName: "",
-      activeState: "",
-      enterState: "",
+      userPhone: null,
+      occupied: null,
+      status: null,
     });
   };
 
   return (
     <div className={"min-h-screen"}>
-      <FunctionLayout title="하우스 관리" description={`총 ${houses.length}개`}>
+      <FunctionLayout
+        title="하우스 관리"
+        description={`총 ${houseList?.data?.length || 0}개`}
+      >
         <div className={"flex gap-2"}>
           <Button
             variant={"ghost"}
@@ -337,17 +609,22 @@ const HouseManage = () => {
           <Button
             className={"px-4 py-2 rounded-md"}
             size={"sm"}
+            disabled={isPostRegHousePending}
             onClick={() => setIsAddHouseModalOpen(true)}
           >
-            하우스 등록
+            {isPostRegHousePending ? "등록중..." : "하우스 등록"}
           </Button>
         </div>
         <HouseProductModal
           onClose={() => setIsAddHouseModalOpen(false)}
+          onSubmit={async (data) => {
+            await postRegHouseMutate(data);
+          }}
           open={isAddHouseModalOpen}
           title={"하우스 등록"}
         />
       </FunctionLayout>
+
       {isSearchQueryOpen && (
         <SearchLayout
           searchQueryProps={{
@@ -355,59 +632,42 @@ const HouseManage = () => {
               label: "사용자 연락처",
               type: "input",
               config: {
-                value: searchQuery.ownerName,
-                onChange: (e) =>
-                  setSearchQuery((prev) => {
-                    return {
-                      ...prev,
-                      ownerName: e.target.value,
-                    };
-                  }),
+                ...register("userPhone"),
               },
             },
             activeState: {
               label: "활성화 상태",
               type: "select",
               config: {
-                value: searchQuery.activeState,
-                onValueChange: (option) => {
-                  setSearchQuery((prev) => {
-                    return {
-                      ...prev,
-                      activeState: option,
-                    };
-                  });
-                },
-                options: activeOptions,
+                ...register("status"),
+                onValueChange: (option: string) =>
+                  // TODO never타입 수정 25.06.02
+                  setValue("status", option as never),
+                options: statusOptions,
               },
             },
             enterState: {
               label: "입실 상태",
               type: "select",
               config: {
-                value: searchQuery.enterState,
-                onValueChange: (option) => {
-                  setSearchQuery((prev) => {
-                    return {
-                      ...prev,
-                      enterState: option,
-                    };
-                  });
-                },
+                ...register("occupied"),
+                onValueChange: (option: string) =>
+                  // TODO never타입 수정 25.06.02
+                  setValue("occupied", (option === "true") as never),
                 options: activeOptions,
               },
             },
           }}
-          onSubmit={handleSubmit}
+          onSubmit={handleSubmit(onSearchSubmit)}
           onReset={handleReset}
         />
       )}
 
-      <DataTable<HouseManageDataType>
+      <DataTable<NodesByGroupIdData>
         data={paginatedData}
         columns={columns}
         isLoading={isDatTableLoading}
-        selectable={true}
+        selectable={false}
         selectedItems={selectedItems}
         onSelectRow={handleSelectRow}
         onSelectAll={handleSelectAll}
@@ -417,11 +677,18 @@ const HouseManage = () => {
       />
 
       <HouseProductModal
+        mode={"edit"}
         onClose={() => setIsEditHouseModalOpen(false)}
         open={isEditHouseModalOpen}
         title={"하우스 수정"}
         houseFormData={editHouseData}
+        onSubmit={async (data) => {
+          await updateNode(data);
+        }}
+        onDelete={nodeDelete}
+        isLoading={isUpdateNodePending || isNodeDelPending}
       />
+
       {selectHouseSerialNum && (
         <>
           <HouseCheckInOutModal
@@ -429,81 +696,61 @@ const HouseManage = () => {
             onClose={() => setIsCheckinModal(false)}
             open={isCheckinModal}
             productSerialNum={selectHouseSerialNum}
-          >
-            <div>
-              <div
-                className="flex items-center justify-between py-2 cursor-pointer"
-                onClick={() => setMoreOptionExpanded(!moreOptionExpanded)}
-              >
-                <span className="font-medium">추가 옵션</span>
-                <IoIosArrowDown
-                  className={`transition-transform ${moreOptionExpanded ? "rotate-180" : ""}`}
-                />
-              </div>
-              {moreOptionExpanded && (
-                <div className="flex flex-col gap-2">
-                  {moreOptions.map((option) => (
-                    <div
-                      key={option.id}
-                      className="flex items-center gap-2 cursor-pointer"
-                      onClick={() => {
-                        handleOptionChange(
-                          option.value,
-                          !selectedMoreOptions[option.value],
-                        );
-                      }}
-                    >
-                      <Checkbox
-                        checked={selectedMoreOptions[option.value]}
-                        onCheckedChange={(checked) => {
-                          handleOptionChange(option.value, checked === true);
-                        }}
-                        className="mt-0.5"
-                      />
-                      <span className="text-sm text-neutral-700">
-                        {option.display}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </HouseCheckInOutModal>
+            onConfirm={handleCheckInOut}
+            isLoading={isPostHouseCheckinPending}
+          />
 
           <HouseCheckInOutModal
             title={"퇴실 처리"}
             onClose={() => setIsCheckoutModal(false)}
             open={isCheckoutModal}
-            userData={selectCheckedUser}
+            userData={
+              selectCheckedData
+                ? {
+                    id: selectCheckedData.id,
+                    petIds: [selectCheckedData.pet.id],
+                    name: selectCheckedData.userInfo.name,
+                    userId: selectCheckedData.userInfo.id,
+                    phoneNumber: selectCheckedData.userInfo.phoneNumber,
+                    note: "",
+                  }
+                : undefined
+            }
+            onConfirm={handleCheckInOut}
             productSerialNum={selectHouseSerialNum}
+            isLoading={isPostHouseCheckoutPending}
           >
             <div>
               <Text variant="label" className="text-md mb-2">
                 사용 내역
               </Text>
               <div className="w-full border-t border-neutral-200 pt-2">
-                {usageDetails.map((detail, index) => (
-                  <div key={index} className="flex justify-between py-2">
-                    <Text className="text-neutral-400">{detail.label}</Text>
-                    <Text>{detail.value}</Text>
-                  </div>
-                ))}
-                {/*TODO 현재 API가 개발되어 있지않아 퇴실시간, 추가옵션, 최종금액은 추후에 추가 예정 25.05.27*/}
-                {/*<div className="flex justify-between py-2 mt-2">*/}
-                {/*  <Text className="font-bold text-lg">최종금액</Text>*/}
-                {/*  <Text className="font-bold text-lg">{totalAmount}</Text>*/}
-                {/*</div>*/}
+                <div className="flex justify-between py-2">
+                  <Text className="text-neutral-400">입실시</Text>
+                  <Text>
+                    {formatDateTime(selectCheckedData?.checkInTime || "")}
+                  </Text>
+                </div>
+                <div className="flex justify-between py-2">
+                  <Text className="text-neutral-400">사용시간</Text>
+                  <Text>
+                    {calculateDuration(selectCheckedData?.checkInTime || "")}
+                  </Text>
+                </div>
               </div>
             </div>
           </HouseCheckInOutModal>
         </>
       )}
 
-      {isDetailModalOpen && (
+      {/* URL 기반 상세 모달 */}
+      {isDetailRoute && nodeIdFromUrl && houseIdFromUrl && (
         <HouseDetailModal
-          open={isDetailModalOpen}
-          onClose={() => setIsDetailModalOpen(false)}
-          houseId={"1234"}
+          open={true}
+          onClose={handleDetailModalClose}
+          houseId={parseInt(houseIdFromUrl)}
+          nodeId={parseInt(nodeIdFromUrl)}
+          defaultTab={tab}
         />
       )}
     </div>
