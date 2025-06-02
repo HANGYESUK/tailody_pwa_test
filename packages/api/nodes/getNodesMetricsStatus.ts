@@ -1,5 +1,11 @@
 import { apiClient } from "../httpsClient";
 
+export type GetNodesMetricsStatusParams = {
+  queryParams: {
+    groupId: number;
+  };
+};
+
 export type GetNodesMetricsStatusResponse = {
   metrics: {
     TEMPERATURE: {
@@ -35,8 +41,11 @@ export type GetNodesMetricsStatusResponse = {
   };
 };
 
-export default async function getNodesMetricsStatus() {
+export default async function getNodesMetricsStatus({
+  queryParams,
+}: GetNodesMetricsStatusParams) {
   return apiClient.get<GetNodesMetricsStatusResponse>(
     `/api/v1/nodes/metrics/status`,
+    { params: queryParams },
   );
 }

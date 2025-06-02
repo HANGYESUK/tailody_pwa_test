@@ -1,0 +1,4 @@
+export enum MEMBER_ROLE_ENUM {
+  MANAGER = "MANAGER",
+  CUSTOMER = "CUSTOMER",
+}

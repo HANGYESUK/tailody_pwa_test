@@ -12,6 +12,7 @@ export interface GetNotificationsQueryParams {
   nodeId?: string;
   metricType?: METRIC_ENUM;
   controlType?: CONTROL_ENUM;
+  read?: boolean;
   page?: number;
   size?: number;
 }
