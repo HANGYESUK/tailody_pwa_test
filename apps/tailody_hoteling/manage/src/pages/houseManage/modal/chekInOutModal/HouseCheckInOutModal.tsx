@@ -1,9 +1,10 @@
 import { Button, Input, Modal, Select, Text, TextArea } from "@repo/ui";
-import React, { ReactNode, useMemo, useEffect } from "react";
+import React, { ReactNode, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getAdminPetList } from "@repo/api";
-import getAdminUserList from "@repo/api/admin/user/getAdminUserList.ts";
-import { useForm, Controller } from "react-hook-form";
+import { getAdminPetList, getUserListByGroupId } from "@repo/api";
+import { Controller, useForm } from "react-hook-form";
+import { useGroups } from "@/hook/useGroups.ts";
+import { MEMBER_ROLE_ENUM } from "@repo/api/@types/group.ts";
 
 export interface UsageDetail {
   label: string;
@@ -65,6 +66,8 @@ const HouseCheckInOutModal = ({
     },
   });
 
+  const { selectedGroup } = useGroups();
+
   const watchedUserId = watch("userId");
 
   const {
@@ -72,15 +75,23 @@ const HouseCheckInOutModal = ({
     refetch: userListRefetch,
     isLoading: isUserListLoading,
   } = useQuery({
-    queryKey: ["getAdminUserList"],
-    queryFn: getAdminUserList,
+    queryKey: ["getUserListByGroupId", selectedGroup],
+    queryFn: () =>
+      getUserListByGroupId({
+        pathParams: {
+          groupId: selectedGroup?.id || undefined,
+        },
+        queryParams: {
+          role: MEMBER_ROLE_ENUM.CUSTOMER,
+        },
+      }),
   });
 
   const userSelectOption = useMemo(() => {
     return (
-      userList?.data?.content.map((item) => ({
-        label: item.name,
-        value: item.id,
+      userList?.data?.map((item) => ({
+        label: item.userName,
+        value: item.userId,
       })) || []
     );
   }, [userList]);
@@ -129,15 +140,12 @@ const HouseCheckInOutModal = ({
 
   // 사용자 선택 시 관련 필드 업데이트
   const handleUserChange = (userId: string) => {
-    const user = userList?.data?.content.find((item) => item.id === userId);
+    const user = userList?.data?.find((item) => item.userId === userId);
     if (user) {
       setValue("id", userId);
       setValue("userId", userId);
-      setValue("name", user.name);
-      setValue(
-        "phoneNumber",
-        user.phoneNumber ? user.phoneNumber : "01012345677",
-      );
+      setValue("name", user.userName);
+      setValue("phoneNumber", user.userPhone ? user.userPhone : "");
       setValue("petIds", []); // 사용자 변경 시 반려동물 선택 초기화
     }
   };

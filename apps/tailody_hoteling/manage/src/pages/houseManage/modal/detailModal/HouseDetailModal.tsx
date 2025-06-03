@@ -27,6 +27,7 @@ const HouseDetailModal = ({
   open,
   onClose,
   nodeId,
+  houseId,
   defaultTab,
 }: HouseDetailModalProps) => {
   const navigate = useNavigate();
@@ -108,7 +109,11 @@ const HouseDetailModal = ({
     //   label: "하우스 제어",
     //   content: <ControlManageTab />,
     // },
-    { value: "usage-history", label: "이용내역", content: <UsageHistoryTab /> },
+    {
+      value: "usage-history",
+      label: "이용내역",
+      content: <UsageHistoryTab houseId={houseId} />,
+    },
   ];
 
   return (

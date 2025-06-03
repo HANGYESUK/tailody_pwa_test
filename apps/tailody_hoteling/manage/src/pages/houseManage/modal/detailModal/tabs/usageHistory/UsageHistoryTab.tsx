@@ -16,7 +16,11 @@ interface SearchFormData {
   managerName: string;
 }
 
-const UsageHistoryTab = () => {
+export interface UsageHistoryTabProps {
+  houseId: number;
+}
+
+const UsageHistoryTab = ({ houseId }: UsageHistoryTabProps) => {
   const [page, setPage] = useState(0);
   const [isSearchQueryOpen, setIsSearchQueryOpen] = useState(false);
 
@@ -50,18 +54,25 @@ const UsageHistoryTab = () => {
     isLoading: ishouseUsageHistroyLoading,
     refetch,
   } = useQuery({
-    queryKey: ["getHouseUsagesHistory", selectedGroup, searchQuery, page],
+    queryKey: [
+      "getHouseUsagesHistory",
+      selectedGroup,
+      houseId,
+      searchQuery,
+      page,
+    ],
     queryFn: () =>
       getHouseUsagesHistory({
         pathParams: { groupId: selectedGroup?.id || -1 },
         queryParams: {
           page: page,
           size: 10,
-          userName: searchFormData.userName || undefined,
-          managerName: searchFormData.managerName || undefined,
+          userName: searchFormData.userName,
+          houseId: houseId,
+          managerName: searchFormData.managerName,
         },
       }),
-    enabled: selectedGroup?.id !== undefined,
+    enabled: selectedGroup?.id !== undefined || !houseId,
   });
 
   // 검색 제출 핸들러

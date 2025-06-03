@@ -47,8 +47,6 @@ const HouseManage = () => {
   const [searchQuery, setSearchQuery] =
     useState<GetNodesByGroupIdQueryParams>();
 
-  console.log(location.pathname);
-
   // react-hook-form 설정
   const {
     handleSubmit,
@@ -531,7 +529,7 @@ const HouseManage = () => {
           className={"text-blue-500 font-bold"}
           onClick={() => {
             navigate(
-              `/house-manage/detail?nodeId=${node.id}&houseId=${node.house.id}`,
+              `${node.house?.id ? `/house-manage/detail?nodeId=${node.id}&houseId=${node.house.id}` : `/house-manage/detail?nodeId=${node.id}`}`,
             );
           }}
         >
@@ -744,11 +742,11 @@ const HouseManage = () => {
       )}
 
       {/* URL 기반 상세 모달 */}
-      {isDetailRoute && nodeIdFromUrl && houseIdFromUrl && (
+      {isDetailRoute && nodeIdFromUrl && (
         <HouseDetailModal
           open={true}
           onClose={handleDetailModalClose}
-          houseId={parseInt(houseIdFromUrl)}
+          houseId={parseInt(houseIdFromUrl || "-1")}
           nodeId={parseInt(nodeIdFromUrl)}
           defaultTab={tab}
         />
