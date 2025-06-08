@@ -1,31 +1,32 @@
 import HeaderLayout from "@/components/layout/HeaderLayout.tsx";
-import React, { useState } from "react";
+import React, { useMemo, useEffect } from "react";
 import { useLocation } from "react-router";
 import getPageTitle from "@/utils/getPageTitle.ts";
 import { Select, Text } from "@repo/ui";
+import { useGroups } from "@/hook/useGroups.ts";
 
-const genderOptions: {
-  label: string;
-  value: string;
-}[] = [
-  {
-    label: "그룹1",
-    value: "Group1",
-  },
-  {
-    label: "그룹2",
-    value: "Group2",
-  },
-  {
-    label: "그룹3",
-    value: "Group3",
-  },
-];
 const Header = () => {
   const location = useLocation();
-  const [selectedGroup, setSelectedGroup] = useState<string>(
-    genderOptions[0].value,
-  );
+
+  const { groups, selectedGroup, setSelectedGroup, getGroupById } = useGroups();
+
+  useEffect(() => {
+    if (groups.length > 0 && !selectedGroup) {
+      setSelectedGroup(groups[0]);
+    }
+  }, [groups, selectedGroup, setSelectedGroup]);
+
+  const groupSelectOption = useMemo(() => {
+    return groups.map((item) => ({
+      label: item.name,
+      value: item.id.toString(),
+    }));
+  }, [groups]);
+
+  const handleGroupChange = (value: string) => {
+    const group = getGroupById(Number(value));
+    setSelectedGroup(group || null);
+  };
 
   const headerTitle = getPageTitle(location.pathname);
 
@@ -36,10 +37,10 @@ const Header = () => {
         <div className={"flex gap-2 items-center w-full"}>
           <div className={"flex-1"}>
             <Select
-              options={genderOptions}
-              placeholder={"성별 선택해주세요."}
-              value={selectedGroup}
-              onValueChange={(value) => setSelectedGroup(value)}
+              options={groupSelectOption}
+              placeholder={"그룹을 선택해주세요."}
+              value={selectedGroup?.id.toString() || ""}
+              onValueChange={handleGroupChange}
             />
           </div>
           <div>

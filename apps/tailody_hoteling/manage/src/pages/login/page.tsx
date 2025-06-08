@@ -81,7 +81,7 @@ const LoginPage = () => {
           />
 
           {/* 폼 섹션 */}
-          <section className="w-2/3 mt-6 flex flex-col gap-4 self-stretch text-start">
+          <section className="w-1/2 mt-6 flex flex-col gap-4 self-stretch text-start">
             <div className="flex-1 flex flex-col gap-2 self-stretch">
               <Text variant={"label"}>이메일(아이디)</Text>
               <Input

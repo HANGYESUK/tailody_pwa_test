@@ -26,6 +26,7 @@ import {
 import { METRIC_ENUM } from "@repo/api/@types/metric";
 import { NOTICE_ENUM } from "@repo/api/@types/notification.ts";
 import formatDateTime from "@/utils/formatDateTime.ts";
+import { useGroups } from "@/hook/useGroups.ts";
 
 // 차트 데이터와 색상 설정
 enum CHART_COLORS_ENUM {
@@ -354,25 +355,50 @@ const DashboardPage = () => {
     STATUS_CHART_TYPE[]
   >([]);
 
+  const { selectedGroup } = useGroups();
+
   const observerRef = useRef<HTMLDivElement>(null);
   const notificationsContainerRef = useRef<HTMLDivElement>(null);
 
+  // selectedGroup과 groupId가 있는 경우만 쿼리 실행
   const { data: houseAssignment, isLoading: isHouseAssignmentLoading } =
     useQuery({
-      queryKey: ["getHouseAssignment"],
-      queryFn: getHouseAssignment,
+      queryKey: ["getHouseAssignment", selectedGroup?.id],
+      enabled: !!selectedGroup?.id,
+      queryFn: () => {
+        // selectedGroup?.id가 undefined가 아님을 TypeScript에게 보장
+        if (selectedGroup?.id) {
+          return getHouseAssignment({
+            queryParams: { groupId: selectedGroup.id },
+          });
+        }
+      },
     });
 
   const { data: nodesStatusSummary, isLoading: isNodesStatusSummaryLoading } =
     useQuery({
-      queryKey: ["getNodesStatusSummary"],
-      queryFn: getNodesStatusSummary,
+      queryKey: ["getNodesStatusSummary", selectedGroup?.id],
+      enabled: !!selectedGroup?.id,
+      queryFn: () => {
+        if (selectedGroup?.id) {
+          return getNodesStatusSummary({
+            queryParams: { groupId: selectedGroup.id },
+          });
+        }
+      },
     });
 
   const { data: nodesMetricsStatus, isLoading: isNodesMetricsStatusLoading } =
     useQuery({
-      queryKey: ["getNodesMetricsStatus"],
-      queryFn: getNodesMetricsStatus,
+      queryKey: ["getNodesMetricsStatus", selectedGroup?.id],
+      enabled: !!selectedGroup?.id,
+      queryFn: () => {
+        if (selectedGroup?.id) {
+          return getNodesMetricsStatus({
+            queryParams: { groupId: selectedGroup.id },
+          });
+        }
+      },
     });
 
   const {
@@ -382,11 +408,17 @@ const DashboardPage = () => {
     isFetchingNextPage,
     isLoading: isRecentNotificationsLoading,
   } = useInfiniteQuery({
-    queryKey: ["infiniteNotifications"],
+    queryKey: ["infiniteNotifications", selectedGroup?.id],
+    enabled: !!selectedGroup?.id,
     queryFn: async ({ pageParam = 0 }) => {
+      if (!selectedGroup?.id) {
+        throw new Error("Group ID is required");
+      }
       const response = await getNotifications({
         page: pageParam,
         size: 10,
+        // groupId가 필요한 경우 추가
+        // groupId: selectedGroup.id,
       });
       return response.data;
     },
@@ -446,6 +478,20 @@ const DashboardPage = () => {
     if (!recentNotifications) return [];
     return recentNotifications.pages.flatMap((page) => page?.content || []);
   }, [recentNotifications]);
+
+  // selectedGroup이 없는 경우 로딩 또는 선택 안내 표시
+  if (!selectedGroup) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <Text className="text-gray-500 text-lg">그룹을 선택해주세요</Text>
+          <Text className="text-gray-400 text-sm mt-2">
+            상단에서 그룹을 선택하면 대시보드 데이터를 확인할 수 있습니다.
+          </Text>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen">

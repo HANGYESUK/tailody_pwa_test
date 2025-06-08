@@ -3,7 +3,7 @@ import { CONDITION_OPTION_TYPE, METRIC_ENUM } from "../@types/metric";
 
 export interface GetConditionsParams {
   pathParams: {
-    nodeId: string;
+    nodeId: number;
   };
 }
 

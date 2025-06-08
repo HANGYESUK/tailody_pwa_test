@@ -1,5 +1,11 @@
 import { apiClient } from "../httpsClient";
 
+export type GetHouseAssignmentParams = {
+  queryParams: {
+    groupId: number;
+  };
+};
+
 export type GetHouseAssignmentResponse = {
   productSpec: {
     id: number;
@@ -14,8 +20,11 @@ export type GetHouseAssignmentResponse = {
   };
 }[];
 
-export default async function getHouseAssignment() {
+export default async function getHouseAssignment({
+  queryParams,
+}: GetHouseAssignmentParams) {
   return apiClient.get<GetHouseAssignmentResponse>(
     `/api/v1/houses/stats/assignment`,
+    { params: queryParams },
   );
 }

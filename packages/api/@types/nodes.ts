@@ -7,3 +7,21 @@ export enum CONTROL_ENUM {
   AIR_REFRESHER = "AIR_REFRESHER",
   DOOR_LOCK = "DOOR_LOCK",
 }
+
+export enum HOUSE_STATUS_ENUM {
+  NORMAL = "NORMAL",
+  WARNING = "WARNING",
+  ERROR = "ERROR",
+}
+
+export enum HOUSE_SIZE_ENUM {
+  SM = "SM",
+  MD = "MD",
+  LG = "LG",
+  CUSTOM = "CUSTOM",
+}
+
+export enum PRODUCT_TYPE_ENUM {
+  PREMIUM = "PREMIUM",
+  SQUARE = "SQUARE",
+}
