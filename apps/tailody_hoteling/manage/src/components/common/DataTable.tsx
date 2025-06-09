@@ -110,7 +110,7 @@ function DataTable<T>({
   const bodyRef = useRef<HTMLTableElement>(null);
 
   // 페이지네이션 사용 여부 결정
-  const hasPagination = showPagination && pageList.length > 1;
+  const hasPagination = showPagination && pageList.length > 0;
 
   // 스크롤 적용 여부 결정
   const shouldScroll = data.length > scrollThreshold;
