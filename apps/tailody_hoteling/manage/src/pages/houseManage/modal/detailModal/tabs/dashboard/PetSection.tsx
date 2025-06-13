@@ -178,14 +178,10 @@ const PetSection = ({
               <div className="text-center">
                 <div className="relative mx-auto pb-4 flex items-center justify-start gap-2 border-b border-gray-100">
                   <div className="bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center border-4 border-white shadow-lg flex-shrink-0">
-                    {profileImageUrl ? (
-                      <ImageCard
-                        imageClassName="w-[115px] h-[115px]"
-                        image={profileImageUrl}
-                      />
-                    ) : (
-                      <span className="text-2xl">🐕</span>
-                    )}
+                    <ImageCard
+                      imageClassName="w-[115px] h-[115px]"
+                      image={profileImageUrl}
+                    />
                   </div>
                   <div className="flex-col gap-1 items-center justify-start">
                     <div>

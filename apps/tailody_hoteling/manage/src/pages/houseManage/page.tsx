@@ -508,10 +508,10 @@ const HouseManage = () => {
               if (isUseabled) {
                 setIsCheckinModal(true);
                 setSelectHouseSerialNum(data.serialNumber);
-                setSelectNodeId(data.house.id);
+                setSelectNodeId(data.id);
               } else if (data.usageInfo) {
                 prepareCheckout(data.serialNumber, data.usageInfo);
-                setSelectNodeId(data.house.id);
+                setSelectNodeId(data.id);
               }
             }}
           >
@@ -689,55 +689,59 @@ const HouseManage = () => {
 
       {selectHouseSerialNum && (
         <>
-          <HouseCheckInOutModal
-            title={"입실 처리"}
-            onClose={() => setIsCheckinModal(false)}
-            open={isCheckinModal}
-            productSerialNum={selectHouseSerialNum}
-            onConfirm={handleCheckInOut}
-            isLoading={isPostHouseCheckinPending}
-          />
+          {isCheckinModal && (
+            <HouseCheckInOutModal
+              title={"입실 처리"}
+              onClose={() => setIsCheckinModal(false)}
+              open={isCheckinModal}
+              productSerialNum={selectHouseSerialNum}
+              onConfirm={handleCheckInOut}
+              isLoading={isPostHouseCheckinPending}
+            />
+          )}
 
-          <HouseCheckInOutModal
-            title={"퇴실 처리"}
-            onClose={() => setIsCheckoutModal(false)}
-            open={isCheckoutModal}
-            userData={
-              selectCheckedData
-                ? {
-                    id: selectCheckedData.id,
-                    petIds: [selectCheckedData.pet.id],
-                    name: selectCheckedData.userInfo.name,
-                    userId: selectCheckedData.userInfo.id,
-                    phoneNumber: selectCheckedData.userInfo.phoneNumber,
-                    note: "",
-                  }
-                : undefined
-            }
-            onConfirm={handleCheckInOut}
-            productSerialNum={selectHouseSerialNum}
-            isLoading={isPostHouseCheckoutPending}
-          >
-            <div>
-              <Text variant="label" className="text-md mb-2">
-                사용 내역
-              </Text>
-              <div className="w-full border-t border-neutral-200 pt-2">
-                <div className="flex justify-between py-2">
-                  <Text className="text-neutral-400">입실시</Text>
-                  <Text>
-                    {formatDateTime(selectCheckedData?.checkInTime || "")}
-                  </Text>
-                </div>
-                <div className="flex justify-between py-2">
-                  <Text className="text-neutral-400">사용시간</Text>
-                  <Text>
-                    {calculateDuration(selectCheckedData?.checkInTime || "")}
-                  </Text>
+          {isCheckoutModal && (
+            <HouseCheckInOutModal
+              title={"퇴실 처리"}
+              onClose={() => setIsCheckoutModal(false)}
+              open={isCheckoutModal}
+              userData={
+                selectCheckedData
+                  ? {
+                      id: selectCheckedData.id,
+                      petIds: [selectCheckedData.pet.id],
+                      name: selectCheckedData.userInfo.name,
+                      userId: selectCheckedData.userInfo.id,
+                      phoneNumber: selectCheckedData.userInfo.phoneNumber,
+                      note: "",
+                    }
+                  : undefined
+              }
+              onConfirm={handleCheckInOut}
+              productSerialNum={selectHouseSerialNum}
+              isLoading={isPostHouseCheckoutPending}
+            >
+              <div>
+                <Text variant="label" className="text-md mb-2">
+                  사용 내역
+                </Text>
+                <div className="w-full border-t border-neutral-200 pt-2">
+                  <div className="flex justify-between py-2">
+                    <Text className="text-neutral-400">입실시</Text>
+                    <Text>
+                      {formatDateTime(selectCheckedData?.checkInTime || "")}
+                    </Text>
+                  </div>
+                  <div className="flex justify-between py-2">
+                    <Text className="text-neutral-400">사용시간</Text>
+                    <Text>
+                      {calculateDuration(selectCheckedData?.checkInTime || "")}
+                    </Text>
+                  </div>
                 </div>
               </div>
-            </div>
-          </HouseCheckInOutModal>
+            </HouseCheckInOutModal>
+          )}
         </>
       )}
 
