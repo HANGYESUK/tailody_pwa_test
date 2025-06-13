@@ -13,10 +13,10 @@ interface TabItem {
 const tabsListVariants = cva("flex items-center justify-start gap-1", {
   variants: {
     variant: {
-      default: "bg-neutral-50 rounded-xl p-1",
-      outline: "border border-neutral-200 rounded-xl p-1",
+      default: "bg-muted rounded-xl p-1",
+      outline: "border border-border rounded-xl p-1",
       ghost: "bg-transparent",
-      underline: "bg-transparent border-b border-neutral-200",
+      underline: "bg-transparent border-b border-border",
       pills: "bg-transparent gap-2",
     },
     size: {
@@ -38,24 +38,24 @@ const tabsTriggerVariants = cva(
     variants: {
       variant: {
         default: [
-          "flex-1 text-neutral-200",
-          "data-[state=active]:bg-brand-500 data-[state=active]:text-white data-[state=active]:font-semibold data-[state=active]:rounded-lg",
+          "flex-1 text-muted-foreground font-bold",
+          "data-[state=active]:bg-blue-50 data-[state=active]:text-primary data-[state=active]:rounded-lg",
         ],
         outline: [
-          "flex-1 text-neutral-400 border border-transparent",
-          "data-[state=active]:border-brand-500 data-[state=active]:text-brand-500 data-[state=active]:bg-brand-50 data-[state=active]:rounded-lg",
+          "flex-1 text-muted-foreground border border-transparent",
+          "data-[state=active]:border-blue-50 data-[state=active]:text-primary data-[state=active]:bg-blue-50 data-[state=active]:rounded-lg",
         ],
         ghost: [
-          "flex-1 text-neutral-400 hover:text-neutral-600 hover:bg-neutral-50 rounded-lg",
-          "data-[state=active]:bg-brand-500 data-[state=active]:text-white data-[state=active]:font-semibold data-[state=active]:rounded-lg",
+          "flex-1 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg",
+          "data-[state=active]:bg-blue-50 data-[state=active]:text-primary data-[state=active]:font-semibold data-[state=active]:rounded-lg",
         ],
         underline: [
-          "flex-1 text-neutral-400 border-b-2 border-transparent rounded-none",
-          "data-[state=active]:text-brand-500 data-[state=active]:border-brand-500",
+          "flex-1 text-muted-foreground border-b-2 border-transparent rounded-none",
+          "data-[state=active]:text-primary data-[state=active]:border-blue-50",
         ],
         pills: [
-          "px-4 text-neutral-400 bg-neutral-100 rounded-full hover:bg-neutral-200",
-          "data-[state=active]:text-white data-[state=active]:bg-brand-500",
+          "px-4 text-muted-foreground bg-muted rounded-full hover:bg-muted/80",
+          "data-[state=active]:text-primary data-[state=active]:bg-blue-50",
         ],
       },
       size: {
@@ -117,6 +117,7 @@ interface TabsProps extends VariantProps<typeof tabsListVariants> {
   showContent?: boolean;
   triggerClassName?: string;
   contentClassName?: string;
+  backgroundColor?: string; // 배경색 지정 prop 추가
 }
 
 const CustomTabs = ({
@@ -129,6 +130,7 @@ const CustomTabs = ({
   size = "md",
   triggerClassName,
   contentClassName,
+  backgroundColor, // 새로운 prop 추가
 }: TabsProps) => {
   const handleTabChange = (value: string) => {
     onChange?.(value);
@@ -140,7 +142,12 @@ const CustomTabs = ({
       onValueChange={handleTabChange}
       className={className}
     >
-      <TabsList variant={variant} size={size} className="w-full">
+      <TabsList
+        variant={variant}
+        size={size}
+        className={cn("w-full", backgroundColor && `bg-[${backgroundColor}]`)}
+        style={backgroundColor ? { backgroundColor } : undefined}
+      >
         {items.map((item) => (
           <TabsTrigger
             key={item.value}

@@ -11,16 +11,18 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow hover:bg-brand-700 disabled:bg-neutral-50 disabled:text-neutral-200 disabled:cursor-default",
+          "bg-primary text-primary-foreground shadow hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-default",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 disabled:bg-neutral-50 disabled:text-neutral-200 disabled:cursor-default",
+          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-default",
         outline:
-          "border border-input text-primary bg-background shadow-sm disabled:bg-neutral-50 disabled:text-neutral-200 disabled:border-none disabled:cursor-default",
+          "border border-primary text-primary bg-background shadow-sm hover:bg-accent disabled:bg-muted disabled:text-muted-foreground disabled:border-muted disabled:cursor-default",
         ghost:
-          "text-accent-foreground/70 hover:text-neutral-400 disabled:text-neutral-200 disabled:cursor-default",
-        link: "text-primary underline-offset-4 hover:underline disabled:text-neutral-200 disabled:cursor-default",
+          "text-foreground hover:bg-accent hover:text-accent-foreground disabled:text-muted-foreground disabled:cursor-default",
+        link: "text-primary underline underline-offset-4 hover:underline disabled:text-muted-foreground disabled:cursor-default",
         secondary:
-          "bg-neutral-50 text-neutral-400 disabled:bg-neutral-50 disabled:text-neutral-200 disabled:cursor-default",
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-default",
+        light:
+          "bg-blue-50 text-primary font-bold hover:bg-blue-100 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-default",
       },
       size: {
         xl: "h-16 px-8 text-lg",

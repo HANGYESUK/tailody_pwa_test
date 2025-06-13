@@ -7,7 +7,7 @@ export type GetBreedListResponse = {
   deleted: boolean;
   deletedAt: string | null;
   id: number;
-  type: "DOG";
+  type: BREED_ENUM;
   code: string;
   name: string;
   description: string;

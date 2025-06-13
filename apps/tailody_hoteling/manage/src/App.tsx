@@ -17,6 +17,7 @@ import MainContainer from "@/components/layout/MainLayout.tsx";
 import DashboardPage from "@/pages/dashboard/page.tsx";
 import HouseManage from "@/pages/houseManage/page.tsx";
 import { DefaultLayout } from "@repo/ui";
+import UserManage from "@/pages/userManage/page.tsx";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -70,9 +71,14 @@ function App() {
                         path="/house-manage/detail/:tab"
                         element={<HouseManage />}
                       />
+                      <Route path="/user-manage" element={<UserManage />} />
                       <Route
-                        path="/user-manage"
-                        element={<div>사용자 관리 페이지</div>}
+                        path="/user-manage/detail"
+                        element={<UserManage />}
+                      />
+                      <Route
+                        path="/user-manage/detail/:tab"
+                        element={<UserManage />}
                       />
                       <Route
                         path="/notification-manage"

@@ -1,5 +1,9 @@
 import { apiClient } from "../httpsClient";
-import { GENDER_ENUM, PET_OWNERSHIP_STATUS_ENUM } from "../@types/pet";
+import {
+  BREED_ENUM,
+  GENDER_ENUM,
+  PET_OWNERSHIP_STATUS_ENUM,
+} from "../@types/pet";
 
 export interface GetPetListParams {
   queryParams?: {
@@ -16,7 +20,7 @@ export interface PetList {
   breed: {
     id: number;
     code: string;
-    type: string;
+    type: BREED_ENUM;
     name: string;
     description: string;
   };

@@ -25,3 +25,8 @@ export enum PRODUCT_TYPE_ENUM {
   PREMIUM = "PREMIUM",
   SQUARE = "SQUARE",
 }
+
+export enum RESIDENCE_STATUS_ENUM {
+  ACTIVE = "ACTIVE",
+  INACTIVE = "INACTIVE",
+}

@@ -22,7 +22,7 @@ const Header = ({
   className = "",
   logoSrc = "/images/logo.png",
 }: HeaderProps) => {
-  const combinedClassName = `fixed top-0 left-0 right-0 z-50 h-[48px] flex justify-center ${className}`;
+  const combinedClassName = `fixed top-0 left-0 right-0 z-50 h-[52px] flex justify-center ${className}`;
 
   const handleBackClick = () => {
     if (handleBack) {
@@ -34,7 +34,7 @@ const Header = ({
 
   return (
     <header className={combinedClassName}>
-      <div className="relative w-full max-w-[500px] bg-white shadow-sm">
+      <div className="relative w-full max-w-[500px] bg-white">
         <div
           className={`flex h-12 w-full items-center px-4 py-1 
           ${subTitle || rightButton ? "justify-between" : "justify-start"}`}

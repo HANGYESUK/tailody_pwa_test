@@ -4,7 +4,7 @@ import { cn } from "../../lib/utils";
 import { Skeleton } from "./skeleton";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center rounded-full border font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
   {
     variants: {
       variant: {
@@ -16,9 +16,16 @@ const badgeVariants = cva(
           "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
         outline: "text-primary",
       },
+      size: {
+        sm: "px-2 py-0.5 text-xs",
+        md: "px-2.5 py-0.5 text-xs",
+        lg: "px-3 py-1 text-sm",
+        xl: "px-4 py-1.5 text-sm",
+      },
     },
     defaultVariants: {
       variant: "default",
+      size: "md",
     },
   },
 );
@@ -36,6 +43,7 @@ export interface BadgeProps
 function Badge({
   className,
   variant,
+  size,
   status,
   isLoading = false,
   skeletonProps,
@@ -44,10 +52,18 @@ function Badge({
 }: BadgeProps) {
   // 스켈레톤 UI 렌더링
   if (isLoading) {
+    const skeletonSizeClasses = {
+      sm: "px-1 py-1 min-w-12",
+      md: "px-1 py-2 min-w-20",
+      lg: "px-2 py-2 min-w-24",
+      xl: "px-2 py-3 min-w-28",
+    };
+
     return (
       <Skeleton
         className={cn(
-          "px-1 py-2 rounded-full min-w-20", // w-full로 부모의 너비를 채움
+          "rounded-full",
+          skeletonSizeClasses[size || "md"],
           skeletonProps?.className,
         )}
         {...skeletonProps}
@@ -59,7 +75,7 @@ function Badge({
   return (
     <div
       className={cn(
-        badgeVariants({ variant }),
+        badgeVariants({ variant, size }),
         {
           "bg-danger-500": status === "error",
           "bg-success-500": status === "success",

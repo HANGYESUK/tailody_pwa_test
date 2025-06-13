@@ -1,5 +1,6 @@
 export { default as AirQuality } from "./AirQuality";
 export { default as Check } from "./Check";
+export { default as DogAction } from "./DogAction";
 export { default as Down } from "./Down";
 export { default as Edit } from "./Edit";
 export { default as EnvChart } from "./EnvChart";
