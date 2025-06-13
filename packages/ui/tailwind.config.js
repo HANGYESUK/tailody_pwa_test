@@ -26,6 +26,17 @@ export default {
     "border-primary",
     "bg-primary-foreground",
     "text-primary-foreground",
+    "group-data-[state=checked]:bg-primary",
+    "group-data-[state=checked]:text-primary",
+    "group-data-[state=checked]:border-primary",
+    "data-[state=active]:bg-primary",
+    "data-[state=active]:text-primary",
+    "data-[state=active]:bg-blue-50",
+    "data-[state=active]:bg-blue-100",
+    "data-[state=active]:bg-blue-200",
+    "data-[state=active]:bg-blue-300",
+    "data-[state=active]:bg-blue-400",
+    "data-[state=active]:bg-blue-500",
 
     // Secondary 색상
     "bg-secondary",
@@ -85,6 +96,11 @@ export default {
     // Brand 색상
     ...[50, 100, 200, 300, 400, 500, 600, 700]
       .map((n) => [`bg-brand-${n}`, `text-brand-${n}`, `border-brand-${n}`])
+      .flat(),
+
+    // Blue 색상
+    ...[50, 100, 200, 300, 400, 500, 600, 700]
+      .map((n) => [`bg-blue-${n}`, `text-blue-${n}`, `border-blue-${n}`])
       .flat(),
 
     // Success 색상
@@ -220,6 +236,16 @@ export default {
           500: "#818166",
           600: "#676844",
           700: "#5c5d3d",
+        },
+        blue: {
+          50: "#eff6ff",
+          100: "#dbeafe",
+          200: "#bfdbfe",
+          300: "#93c5fd",
+          400: "#60a5fa",
+          500: "#3b82f6",
+          600: "#2563eb",
+          700: "#1d4ed8",
         },
         success: {
           50: "#E9F7E7",

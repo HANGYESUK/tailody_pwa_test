@@ -85,8 +85,8 @@ const Checkbox = React.forwardRef<
           <Icon
             className={cn(
               "h-6 w-6",
-              "text-neutral-200",
-              "transition-all group-data-[state=checked]:text-brand-500",
+              "text-muted-foreground",
+              "transition-all group-data-[state=checked]:text-primary",
               className,
             )}
           />
@@ -95,7 +95,7 @@ const Checkbox = React.forwardRef<
         {label && (
           <label
             htmlFor={checkboxId}
-            className="cursor-pointer text-center text-base font-medium"
+            className="cursor-pointer text-center text-base font-medium text-foreground"
           >
             {label}
           </label>

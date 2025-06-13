@@ -36,7 +36,7 @@ const Toggle = React.forwardRef<
     <TogglePrimitives.Root
       className={cn(
         "relative flex h-10 w-[68px] shrink-0 cursor-pointer items-center rounded-[100px] transition-colors",
-        "data-[state=checked]:bg-brand-500 data-[state=unchecked]:bg-neutral-200", // #653ffe, #bcbcbc
+        "data-[state=checked]:bg-accent data-[state=unchecked]:bg-muted",
         "focus-visible:outline-none",
         "disabled:cursor-default disabled:opacity-50",
         className,
@@ -46,7 +46,7 @@ const Toggle = React.forwardRef<
     >
       <TogglePrimitives.Thumb
         className={cn(
-          "pointer-events-none block h-8 w-8 rounded-[100px] bg-white shadow-sm transition-transform",
+          "pointer-events-none block h-8 w-8 rounded-[100px] bg-background shadow-sm transition-transform",
           "data-[state=checked]:translate-x-[32px] data-[state=unchecked]:translate-x-1",
         )}
       />

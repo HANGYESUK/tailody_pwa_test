@@ -6,26 +6,26 @@ import { useIsMobile } from "../../hooks/useIsMobile";
 import { Toaster } from "react-hot-toast";
 
 interface DefaultLayoutProps {
+  isMobile?: boolean;
   children: React.ReactNode;
   className?: string;
 }
 
-const DefaultLayout = ({ children, className }: DefaultLayoutProps) => {
-  const isMobile = useIsMobile();
+const DefaultLayout = ({
+  isMobile,
+  children,
+  className,
+}: DefaultLayoutProps) => {
+  const isMobileMode = isMobile ? isMobile : useIsMobile();
 
-  if (isMobile === undefined) return null; // 로딩 중일 때는 렌더링하지 않음
+  if (isMobileMode === undefined) return null; // 로딩 중일 때는 렌더링하지 않음
 
   return (
-    <div
-      className={cn(
-        "flex min-h-screen justify-center bg-white",
-        isMobile ? "px-2" : "",
-      )}
-    >
+    <div className={cn("flex min-h-screen justify-center bg-white")}>
       <div
         className={cn(
           "relative w-full",
-          isMobile ? "min-w-[375px] max-w-[500px]" : "w-full",
+          isMobileMode ? "min-w-[375px] max-w-[430px]" : "w-full",
           "bg-white",
           className,
         )}

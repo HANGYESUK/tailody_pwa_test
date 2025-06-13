@@ -40,7 +40,7 @@ const DrawerContent = React.forwardRef<
       ref={ref}
       className={cn(
         "fixed inset-x-0 bottom-0 z-50 mt-24 flex flex-col rounded-t-[10px] bg-background",
-        "rounded-tl-2xl rounded-tr-2xl bg-white px-4 pb-12 pt-3",
+        "rounded-tl-2xl rounded-tr-2xl bg-white px-4 pb-6 pt-3",
         // h-auto 제거: 외부에서 전달된 높이 관련 클래스가 적용될 수 있도록
         className,
       )}
