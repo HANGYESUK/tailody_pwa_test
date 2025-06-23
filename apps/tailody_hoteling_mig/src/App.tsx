@@ -52,7 +52,7 @@ initializeInterceptors();
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router>
+      <Router basename="/">
         <Routes>
           {/* 루트 경로 */}
           <Route path="/" element={<InitPage />} />
