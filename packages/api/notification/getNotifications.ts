@@ -7,6 +7,8 @@ import {
   SOURCE_ENUM,
   STATUS_ENUM,
 } from "../@types/notification";
+import { APIResponse } from "@api/@types";
+import { GetConditionsResponse } from "@api/notification/getConditions";
 
 export interface GetNotificationsQueryParams {
   nodeId?: string;
@@ -45,7 +47,7 @@ export type GetNotificationsResponse = {
 
 export default async function getNotifications(
   queryParams?: GetNotificationsQueryParams,
-) {
+): Promise<APIResponse<GetNotificationsResponse>> {
   return apiClient.get<GetNotificationsResponse>(`/api/v1/notifications`, {
     params: queryParams,
   });

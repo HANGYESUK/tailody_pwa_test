@@ -27,4 +27,4 @@ export type { PostLogoutResponse } from "./postLogout";
 export type { PostLoginParams, PostLoginResponse } from "./postLogin";
 export type { PatchPasswordResetParams } from "./postPasswordReset";
 export type { PostPasswordResetRequestParams } from "./postPasswordResetRequest";
-export type { PostRegisterParams } from "./postRegisterUser";
+export type { PostRegisterBodyParams } from "./postRegisterUser";

@@ -1,7 +1,8 @@
 import { apiClient } from "../../httpsClient";
-import { RequestParamsType } from "@common/types";
+import { APIResponse, RequestParamsType } from "@common/types";
 import { STATUS_ENUM } from "@api/@types/notification";
 import { USER_ROLE_ENUM, USER_STATUS_ENUM } from "@api/@types/admin/user";
+import { GetUserListResponse } from "@api/admin";
 
 export interface PutAdminUserUpdatePathParams {
   userId: string;
@@ -36,7 +37,7 @@ export default async function putAdminUserUpdate({
   PutAdminUserUpdatePathParams,
   PutAdminUserUpdateBodyParams,
   unknown
->) {
+>): Promise<APIResponse<PutAdminUserUpdateResponse>> {
   return apiClient.put<PutAdminUserUpdateResponse>(
     `/admin/api/users/${pathParams?.userId}`,
     {
