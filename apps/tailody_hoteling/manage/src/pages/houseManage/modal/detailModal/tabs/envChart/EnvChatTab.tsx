@@ -1,9 +1,8 @@
 import { Card, Text } from "@repo/ui";
 import React from "react";
 import EnvChart from "./EnvChart.tsx";
-import { METRIC_ENUM } from "@repo/api/@types/metric.ts";
 import { useQuery } from "@tanstack/react-query";
-import { getNodeDetail, getNodeDetailByGroupId } from "@repo/api";
+import { getNodeDetailByGroupId, METRIC_ENUM } from "@repo/api";
 import { useGroups } from "@/hook/useGroups.ts";
 
 interface EnvChatTabProps {

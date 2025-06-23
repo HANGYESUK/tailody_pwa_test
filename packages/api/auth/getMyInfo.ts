@@ -1,11 +1,11 @@
 import { apiClient } from "../httpsClient";
 import { APIResponse } from "@api/@types";
-import { GetFindEmailResponse } from "@api/auth/getFindEmail";
 
 export type GetMyInfoResponse = {
   id: string;
   email: string;
   name: string;
+  phoneNumber: string;
   profileImageUrl: null | string;
   loginType: string;
   locale: string;

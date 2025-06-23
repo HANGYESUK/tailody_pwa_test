@@ -1,5 +1,5 @@
 import { apiClient } from "../httpsClient";
-import { METRIC_ENUM } from "../@types/metric";
+import { APIResponse, METRIC_ENUM } from "@api/@types";
 
 export interface GetNodeDetailParams {
   pathParams: {
@@ -57,7 +57,7 @@ export type GetNodeDetailResponse = {
 
 export default async function getNodeDetail({
   pathParams,
-}: GetNodeDetailParams) {
+}: GetNodeDetailParams): Promise<APIResponse<GetNodeDetailResponse>> {
   return apiClient.get<GetNodeDetailResponse>(
     `/api/v1/nodes/${pathParams.nodeId}`,
   );

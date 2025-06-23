@@ -1,8 +1,6 @@
 import { apiClient } from "../../httpsClient";
 import { APIResponse, RequestParamsType } from "@common/types";
-import { STATUS_ENUM } from "@api/@types/notification";
 import { USER_ROLE_ENUM, USER_STATUS_ENUM } from "@api/@types/admin/user";
-import { GetUserListResponse } from "@api/admin";
 
 export interface PutAdminUserUpdatePathParams {
   userId: string;
@@ -14,7 +12,7 @@ export interface PutAdminUserUpdateBodyParams {
   status: USER_STATUS_ENUM;
   role: USER_ROLE_ENUM;
   emergencyContact: string;
-  note: string;
+  note?: string;
 }
 
 export interface PutAdminUserUpdateResponse {

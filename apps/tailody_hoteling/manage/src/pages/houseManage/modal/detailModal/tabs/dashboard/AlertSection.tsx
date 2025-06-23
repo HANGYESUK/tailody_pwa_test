@@ -1,8 +1,7 @@
 import { Badge, Card, Text } from "@repo/ui";
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getNotifications } from "@repo/api";
-import { NOTICE_ENUM } from "@repo/api/@types/notification.ts";
+import { getNotifications, NOTICE_ENUM } from "@repo/api";
 
 const getMetricLabel = (alertType: NOTICE_ENUM) => {
   switch (alertType) {

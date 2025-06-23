@@ -7,7 +7,7 @@ import {
 } from "@api/@types/nodes";
 import { METRIC_ENUM } from "@api/@types/metric";
 import { UsageInfo } from "@api/@types/admin/user";
-import { RequestParamsType } from "@common/types";
+import { APIResponse, RequestParamsType } from "@common/types";
 
 export type GetNodesByGroupIdPathParams = {
   groupId: number;
@@ -67,7 +67,7 @@ export default async function getNodesByGroupId({
   GetNodesByGroupIdPathParams,
   unknown,
   GetNodesByGroupIdQueryParams
->) {
+>): Promise<APIResponse<GetNodesByGroupIdResponse>> {
   return apiClient.get<GetNodesByGroupIdResponse>(
     `/api/v2/nodes/groups/${pathParams?.groupId}`,
     { params: queryParams },

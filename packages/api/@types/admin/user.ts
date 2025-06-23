@@ -1,4 +1,4 @@
-import { BREED_ENUM, GENDER_ENUM } from "@api/@types/pet";
+import { BREED_ENUM, GENDER_ENUM } from "../pet";
 
 export enum USER_STATUS_ENUM {
   ACTIVE = "ACTIVE",
@@ -13,7 +13,7 @@ export enum USER_ROLE_ENUM {
 }
 
 export type UsageInfo = {
-  id: string;
+  id: number;
   checkInTime: string;
   checkOutTime: string;
   userInfo: UserInfo;

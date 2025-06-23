@@ -1,9 +1,8 @@
-import { apiClient, APIResponse } from "../httpsClient";
-import { RequestParamsType } from "@common/types";
-import { GetFindEmailQueryParamsType } from "@api/auth";
+import { apiClient } from "../httpsClient";
+import { APIResponse, RequestParamsType } from "@common/types";
 
 export interface PostHouseCheckoutPathParams {
-  groupId: string;
+  groupId: number;
 }
 
 export interface PostHouseCheckoutBodyParams {
@@ -17,8 +16,8 @@ export default async function postHouseCheckout({
   PostHouseCheckoutPathParams,
   PostHouseCheckoutBodyParams,
   unknown
->) {
-  return apiClient.post<APIResponse<null>>(
+>): Promise<APIResponse<null>> {
+  return apiClient.post<null>(
     `/api/v1/house-usages/groups/${pathParams?.groupId}/check-out`,
     {
       ...bodyParams,

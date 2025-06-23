@@ -3,6 +3,7 @@ export { default as getMemberDetailsByGroupId } from "./getMemberDetailsByGroupI
 
 export type { GetGroupsResponse } from "./getGroups";
 export type {
+  GetMemberDetailsByGroupIdContent,
   GetMemberDetailsByGroupIdQueryParams,
   GetMemberDetailsByGroupIdPathParams,
   GetMemberDetailsByGroupIdResponse,

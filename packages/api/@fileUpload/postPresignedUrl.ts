@@ -1,4 +1,5 @@
 import { apiClient } from "../httpsClient";
+import { APIResponse } from "@api/@types";
 
 export interface PresignedUrlPayload {
   contentType: string;
@@ -16,7 +17,9 @@ export interface PresignedUrlResponse {
  * @param payload - 파일 정보 (contentType, originalFilename)
  * @returns 발급된 presigned URL 및 파일 정보
  */
-export default async function postPresignedUrl(payload: PresignedUrlPayload) {
+export default async function postPresignedUrl(
+  payload: PresignedUrlPayload,
+): Promise<APIResponse<PresignedUrlResponse>> {
   const response = apiClient.post<PresignedUrlResponse>(
     "/api/v1/files/presigned-url",
     payload,

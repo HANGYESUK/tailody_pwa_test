@@ -1,5 +1,5 @@
 import { apiClient } from "../httpsClient";
-import { RequestParamsType } from "@common/types";
+import { APIResponse, RequestParamsType } from "@common/types";
 import { HOUSE_SIZE_ENUM, PRODUCT_TYPE_ENUM } from "@api/@types/nodes";
 
 export type GetHouseUsagesHistoryPathParams = {
@@ -13,6 +13,7 @@ export type GetHouseUsagesHistoryQueryParams = {
   userName?: string;
   userPhone?: string;
   petName?: string;
+  managerName?: string | null;
   page: number;
   size: number;
 };
@@ -71,7 +72,7 @@ export default async function getHouseUsagesHistory({
   GetHouseUsagesHistoryPathParams,
   unknown,
   GetHouseUsagesHistoryQueryParams
->) {
+>): Promise<APIResponse<GetHouseUsagesHistoryResponse>> {
   return apiClient.get<GetHouseUsagesHistoryResponse>(
     `/api/v1/house-usages/groups/${pathParams?.groupId}`,
     { params: queryParams },

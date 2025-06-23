@@ -1,4 +1,5 @@
 import { apiClient } from "../httpsClient";
+import { APIResponse } from "@api/@types";
 
 export type GetNodesMetricsStatusParams = {
   queryParams: {
@@ -43,7 +44,9 @@ export type GetNodesMetricsStatusResponse = {
 
 export default async function getNodesMetricsStatus({
   queryParams,
-}: GetNodesMetricsStatusParams) {
+}: GetNodesMetricsStatusParams): Promise<
+  APIResponse<GetNodesMetricsStatusResponse>
+> {
   return apiClient.get<GetNodesMetricsStatusResponse>(
     `/api/v1/nodes/metrics/status`,
     { params: queryParams },

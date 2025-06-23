@@ -1,17 +1,15 @@
 import { apiClient } from "../../httpsClient";
-import { RequestParamsType } from "@common/types";
+import { APIResponse, RequestParamsType } from "@common/types";
 import { GENDER_ENUM } from "@api/@types/pet";
 
 export type GetAdminPetListQueryParamsType = {
-  queryParams: {
-    name?: string;
-    ownerId?: string;
-    breedId?: string;
-    gender?: string;
-    desexualized?: boolean;
-    page: number;
-    size: number;
-  };
+  name?: string;
+  ownerId?: string;
+  breedId?: string;
+  gender?: string;
+  desexualized?: boolean;
+  page: number;
+  size: number;
 };
 
 export type GetAdminPetListResponseContent = {
@@ -42,7 +40,11 @@ export type GetAdminPetListResponse = {
 
 export default async function getAdminPetList({
   queryParams,
-}: RequestParamsType<unknown, unknown, GetAdminPetListQueryParamsType>) {
+}: RequestParamsType<
+  unknown,
+  unknown,
+  GetAdminPetListQueryParamsType
+>): Promise<APIResponse<GetAdminPetListResponse>> {
   return apiClient.get<GetAdminPetListResponse>(`/admin/api/pets`, {
     params: queryParams,
   });

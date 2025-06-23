@@ -1,5 +1,5 @@
 import { apiClient } from "../../httpsClient";
-import { RequestParamsType } from "@common/types";
+import { APIResponse, RequestParamsType } from "@common/types";
 import { USER_ROLE_ENUM, USER_STATUS_ENUM } from "@api/@types/admin/user";
 
 export type GetUserListQueryParamsType = {
@@ -37,7 +37,9 @@ export type GetUserListResponse = {
 
 export default async function getAdminUserList({
   queryParams,
-}: RequestParamsType<unknown, unknown, GetUserListQueryParamsType>) {
+}: RequestParamsType<unknown, unknown, GetUserListQueryParamsType>): Promise<
+  APIResponse<GetUserListResponse>
+> {
   return apiClient.get<GetUserListResponse>(`/admin/api/users`, {
     params: queryParams,
   });

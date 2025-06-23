@@ -19,10 +19,10 @@
     "baseUrl": "./",
     "paths": {
       "@/*": ["src/*"],
-      "@repo/ui": ["../../../packages/ui/src/index"],
-      "@repo/ui/*": ["../../../packages/ui/*"],
-      "@repo/api": ["../../../packages/api/index"],
-      "@repo/api/*": ["../../../packages/api/*"],
+//      "@repo/ui": ["../../../packages/ui/src/index"],
+//      "@repo/ui/*": ["../../../packages/ui/*"],
+//      "@repo/api": ["../../../packages/api/index"],
+//      "@repo/api/*": ["../../../packages/api/*"],
     }
   },
   "include": ["src", "packages/ui/src"],

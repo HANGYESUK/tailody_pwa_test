@@ -1,5 +1,6 @@
 import { apiClient } from "../httpsClient";
 import { BREED_ENUM, GENDER_ENUM, RESIDENCE_ENUM } from "../@types/pet";
+import { APIResponse } from "@api/@types";
 
 export interface GetPetDetailParams {
   pathParams: {
@@ -35,7 +36,9 @@ export interface GetPetDetailResponse {
   desexualized: null;
 }
 
-export default async function getPetDetail({ pathParams }: GetPetDetailParams) {
+export default async function getPetDetail({
+  pathParams,
+}: GetPetDetailParams): Promise<APIResponse<GetPetDetailResponse>> {
   return apiClient.get<GetPetDetailResponse>(
     `/api/v1/pets/${pathParams.petId}`,
   );

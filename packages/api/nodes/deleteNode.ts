@@ -1,17 +1,21 @@
 import { apiClient } from "../httpsClient";
-import { RequestParamsType } from "@common/types";
+import { APIResponse, RequestParamsType } from "@common/types";
 
 export interface DeleteNodePathParams {
-  nodeId: string;
+  nodeId: number;
 }
 export interface DeleteNodeQueryParams {
-  groupId: string;
+  groupId: number;
 }
 
 export default async function deleteNode({
   pathParams,
   queryParams,
-}: RequestParamsType<DeleteNodePathParams, unknown, DeleteNodeQueryParams>) {
+}: RequestParamsType<
+  DeleteNodePathParams,
+  unknown,
+  DeleteNodeQueryParams
+>): Promise<APIResponse<unknown>> {
   return apiClient.delete(`/api/v1/nodes/${pathParams?.nodeId}`, {
     params: queryParams,
   });

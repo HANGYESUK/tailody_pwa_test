@@ -1,4 +1,5 @@
 import { apiClient } from "../httpsClient";
+import { APIResponse } from "@api/@types";
 
 export type PatchMyInfoParams = {
   bodyParams: {
@@ -16,6 +17,10 @@ export type PatchMyInfoResponse = {
   locale: string;
 };
 
-export default async function patchMyInfo({ bodyParams }: PatchMyInfoParams) {
-  return apiClient.patch<PatchMyInfoResponse>(`/api/v1/me`, { ...bodyParams });
+export default async function patchMyInfo({
+  bodyParams,
+}: PatchMyInfoParams): Promise<APIResponse<PatchMyInfoResponse>> {
+  return apiClient.patch<PatchMyInfoResponse>(`/api/v1/me`, {
+    ...bodyParams,
+  });
 }

@@ -1,6 +1,5 @@
 import { apiClient } from "../httpsClient";
-import { COMMAND_ENUM } from "../@types/nodes";
-import { RequestParamsType } from "@common/types";
+import { APIResponse, RequestParamsType } from "@common/types";
 
 export interface PostRegNodeBodyParams {
   serialNumber: string;
@@ -41,6 +40,8 @@ export type PostRegNodeResponse = {
 
 export default async function postRegNode({
   bodyParams,
-}: RequestParamsType<unknown, PostRegNodeBodyParams, unknown>) {
+}: RequestParamsType<unknown, PostRegNodeBodyParams, unknown>): Promise<
+  APIResponse<PostRegNodeResponse>
+> {
   return apiClient.post<PostRegNodeResponse>(`/api/v1/nodes`, bodyParams);
 }

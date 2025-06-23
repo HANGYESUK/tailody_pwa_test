@@ -4,6 +4,7 @@ import {
   GENDER_ENUM,
   PET_OWNERSHIP_STATUS_ENUM,
 } from "../@types/pet";
+import { APIResponse } from "@api/@types";
 
 export interface GetPetListParams {
   queryParams?: {
@@ -54,7 +55,9 @@ export interface PetList {
 
 export type GetPetListResponse = PetList[];
 
-export default async function getPetList({ queryParams }: GetPetListParams) {
+export default async function getPetList({
+  queryParams,
+}: GetPetListParams): Promise<APIResponse<GetPetListResponse>> {
   return apiClient.get<GetPetListResponse>("/api/v1/pets", {
     params: { ...queryParams },
   });

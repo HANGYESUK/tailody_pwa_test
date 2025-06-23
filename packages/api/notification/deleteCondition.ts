@@ -1,4 +1,5 @@
 import { apiClient } from "../httpsClient";
+import { APIResponse } from "@api/@types";
 
 export interface DeleteNotificationParams {
   pathParams: {
@@ -8,7 +9,7 @@ export interface DeleteNotificationParams {
 
 export default async function deleteCondition({
   pathParams,
-}: DeleteNotificationParams) {
+}: DeleteNotificationParams): Promise<APIResponse<unknown>> {
   return apiClient.delete(
     `/api/v1/anomalies/conditions/${pathParams.conditionId}`,
   );

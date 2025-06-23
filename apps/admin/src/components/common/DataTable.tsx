@@ -115,6 +115,8 @@ function DataTable<T>({
     );
   }
 
+  console.log("data", data);
+
   return (
     <div className="w-full">
       <div className="rounded-md border">
@@ -145,7 +147,6 @@ function DataTable<T>({
                 ))}
               </TableRow>
             </TableHeader>
-
             <TableBody>
               {data.length === 0 ? (
                 <TableRow>

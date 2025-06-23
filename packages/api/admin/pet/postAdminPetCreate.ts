@@ -1,5 +1,5 @@
 import { apiClient } from "../../httpsClient";
-import { RequestParamsType } from "@common/types";
+import { APIResponse, RequestParamsType } from "@common/types";
 import { GENDER_ENUM } from "@api/@types/pet";
 
 export type PostAdminPetCreateBodyParams = {
@@ -65,7 +65,9 @@ export type PostAdminPetCreateResponse = {
 
 export default async function postAdminPetCreate({
   bodyParams,
-}: RequestParamsType<unknown, PostAdminPetCreateBodyParams, unknown>) {
+}: RequestParamsType<unknown, PostAdminPetCreateBodyParams, unknown>): Promise<
+  APIResponse<PostAdminPetCreateResponse>
+> {
   return apiClient.post<PostAdminPetCreateResponse>(`/admin/api/pets`, {
     ...bodyParams,
   });

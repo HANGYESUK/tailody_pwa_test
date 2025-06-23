@@ -1,6 +1,6 @@
 import { apiClient } from "../httpsClient";
 import { MEMBER_ROLE_ENUM } from "@api/@types/group";
-import { RequestParamsType } from "@common/types";
+import { APIResponse, RequestParamsType } from "@common/types";
 import { RESIDENCE_STATUS_ENUM } from "@api/@types/nodes";
 
 export type GetMemberDetailsByGroupIdPathParams = {
@@ -9,9 +9,9 @@ export type GetMemberDetailsByGroupIdPathParams = {
 
 export type GetMemberDetailsByGroupIdQueryParams = {
   role: MEMBER_ROLE_ENUM;
-  name?: string;
-  phone?: string;
-  page?: number;
+  name?: string | null;
+  phone?: string | null;
+  page: number;
   size: number;
 };
 
@@ -24,7 +24,7 @@ export type GetMemberDetailsByGroupIdContent = {
   serviceUsageCount: number | null;
   petCount: number | null;
   joinedAt: string | null;
-  currentHouseUsageId: string | null;
+  currentHouseUsageId: number | null;
 };
 export type GetMemberDetailsByGroupIdResponse = {
   content: GetMemberDetailsByGroupIdContent[];
@@ -43,7 +43,7 @@ export default async function getMemberDetailsByGroupId({
   GetMemberDetailsByGroupIdPathParams,
   unknown,
   GetMemberDetailsByGroupIdQueryParams
->) {
+>): Promise<APIResponse<GetMemberDetailsByGroupIdResponse>> {
   return apiClient.get<GetMemberDetailsByGroupIdResponse>(
     `/api/v1/groups/${pathParams?.groupId}/members/details`,
     { params: queryParams },

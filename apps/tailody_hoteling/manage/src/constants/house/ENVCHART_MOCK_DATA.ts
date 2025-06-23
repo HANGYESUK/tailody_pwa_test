@@ -1,4 +1,4 @@
-import { CONDITION_OPTION_TYPE, METRIC_ENUM } from "@repo/api/@types/metric.ts";
+import { CONDITION_OPTION_TYPE, METRIC_ENUM } from "@repo/api";
 
 export const CONDITION_MOCK_DATA = [
   {

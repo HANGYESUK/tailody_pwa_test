@@ -1,5 +1,5 @@
 import { apiClient } from "../../httpsClient";
-import { RequestParamsType } from "@common/types";
+import { APIResponse, RequestParamsType } from "@common/types";
 import { USER_STATUS_ENUM } from "@api/@types/admin/user";
 
 export type GetAdminUserDetailPathParams = {
@@ -20,7 +20,9 @@ export type GetAdminUserDetailResponse = {
 
 export default async function getAdminUserDetail({
   pathParams,
-}: RequestParamsType<GetAdminUserDetailPathParams, unknown, unknown>) {
+}: RequestParamsType<GetAdminUserDetailPathParams, unknown, unknown>): Promise<
+  APIResponse<GetAdminUserDetailResponse>
+> {
   return apiClient.get<GetAdminUserDetailResponse>(
     `/admin/api/users/${pathParams?.userId}`,
   );

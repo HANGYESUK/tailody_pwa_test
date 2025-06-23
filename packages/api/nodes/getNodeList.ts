@@ -1,4 +1,5 @@
 import { apiClient } from "../httpsClient";
+import { APIResponse } from "@api/@types";
 
 export type GetNodeListResponse = {
   id: number;
@@ -31,6 +32,8 @@ export type GetNodeListResponse = {
   createdAt: string;
 }[];
 
-export default async function getNodeList() {
+export default async function getNodeList(): Promise<
+  APIResponse<GetNodeListResponse>
+> {
   return apiClient.get<GetNodeListResponse>(`/api/v1/nodes`);
 }

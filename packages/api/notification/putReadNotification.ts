@@ -1,4 +1,5 @@
 import { apiClient } from "../httpsClient";
+import { APIResponse } from "@api/@types";
 
 export interface PutReadNotificationParams {
   pathParams: {
@@ -8,7 +9,7 @@ export interface PutReadNotificationParams {
 
 export default async function putReadNotification({
   pathParams,
-}: PutReadNotificationParams) {
+}: PutReadNotificationParams): Promise<APIResponse<unknown>> {
   return apiClient.put(
     `/api/v1/notifications/${pathParams.notificationId}/read`,
   );

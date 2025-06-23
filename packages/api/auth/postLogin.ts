@@ -1,6 +1,5 @@
 import { apiClient } from "../httpsClient";
 import { APIResponse } from "@api/@types";
-import { GetMyInfoResponse } from "@api/auth/getMyInfo";
 
 export interface PostLoginParams {
   bodyParams: {

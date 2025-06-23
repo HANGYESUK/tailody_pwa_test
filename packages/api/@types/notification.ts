@@ -12,13 +12,13 @@ export enum NOTICE_ENUM {
   CRITICAL = "CRITICAL",
 }
 
-export enum CHANNEL_ENUM {
+export enum NOTIFICATION_CHANNEL_ENUM {
   EMAIL = "EMAIL",
   PUSH = "PUSH",
   ALL = "ALL",
 }
 
-export enum STATUS_ENUM {
+export enum NOTIFICATION_STATUS_ENUM {
   PENDING = "PENDING",
   SENT = "SENT",
   RESOLVED = "RESOLVED",

@@ -8,12 +8,13 @@ import {
   toastMessage,
   Toggle,
 } from "@repo/ui";
-import { CONDITION_OPTION_TYPE, METRIC_ENUM } from "@repo/api/@types/metric.ts";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   Condition,
+  CONDITION_OPTION_TYPE,
   deleteCondition,
   getConditions,
+  METRIC_ENUM,
   patchModifiedCondition,
   patchToggleCondition,
   postRegCondition,

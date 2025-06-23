@@ -1,4 +1,5 @@
 import { apiClient } from "../httpsClient";
+import { APIResponse } from "@api/@types";
 
 export type PostPetResidentsParams = {
   pathParams: {
@@ -33,7 +34,7 @@ export type PostPetResidentsResponse = {
 export default async function postPetResidents({
   pathParams,
   bodyParams,
-}: PostPetResidentsParams) {
+}: PostPetResidentsParams): Promise<APIResponse<PostPetResidentsResponse>> {
   return apiClient.post<PostPetResidentsResponse>(
     `/api/v1/pets/houses/${pathParams.houseId}/check-in`,
     bodyParams,

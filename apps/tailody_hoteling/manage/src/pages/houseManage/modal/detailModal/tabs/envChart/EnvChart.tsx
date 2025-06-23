@@ -17,9 +17,8 @@ import {
   YAxis,
 } from "recharts";
 import React, { useEffect, useState } from "react";
-import { METRIC_ENUM } from "@repo/api/@types/metric.ts";
 import { useQuery } from "@tanstack/react-query";
-import { getConditions, getMetricsQuery } from "@repo/api";
+import { getConditions, getMetricsQuery, METRIC_ENUM } from "@repo/api";
 import { convertToUTCString } from "@/utils/convertToUTCString.ts";
 
 export interface EnvChartProps {

@@ -10,12 +10,15 @@ import {
   toastMessage,
 } from "@repo/ui";
 import { SENSOR_MOCK_DATA } from "@/constants/house/SENSOR_MOCK_DATA.ts";
-import { METRIC_ENUM } from "@repo/api/@types/metric.ts";
 import * as React from "react";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getNodeSpecificData, postRecentMetricData } from "@repo/api";
-import { COMMAND_ENUM } from "@repo/api/@types/nodes.ts";
+import {
+  COMMAND_ENUM,
+  getNodeSpecificData,
+  METRIC_ENUM,
+  postRecentMetricData,
+} from "@repo/api";
 import { RefreshCw } from "lucide-react";
 
 interface EnvSectionProps {

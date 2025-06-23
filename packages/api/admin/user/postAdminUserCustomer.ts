@@ -1,5 +1,5 @@
 import { apiClient } from "../../httpsClient";
-import { RequestParamsType } from "@common/types";
+import { APIResponse, RequestParamsType } from "@common/types";
 import { MEMBER_ROLE_ENUM } from "@api/@types/group";
 
 export interface PostAdminUserCustomerBodyParams {
@@ -9,6 +9,7 @@ export interface PostAdminUserCustomerBodyParams {
   groupId: number;
   groupRole: MEMBER_ROLE_ENUM;
   email: string;
+  emergencyContact?: string;
 }
 
 export interface PostAdminUserCustomerResponse {
@@ -22,7 +23,11 @@ export interface PostAdminUserCustomerResponse {
 
 export default async function postAdminUserCustomer({
   bodyParams,
-}: RequestParamsType<unknown, PostAdminUserCustomerBodyParams, unknown>) {
+}: RequestParamsType<
+  unknown,
+  PostAdminUserCustomerBodyParams,
+  unknown
+>): Promise<APIResponse<PostAdminUserCustomerResponse>> {
   return apiClient.post<PostAdminUserCustomerResponse>(
     `/admin/api/users/customers`,
     {

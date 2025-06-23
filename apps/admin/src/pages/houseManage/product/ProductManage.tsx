@@ -1,13 +1,20 @@
 import React, { FormEvent, useState } from "react";
 import SearchLayout from "@/components/layout/SearchLayout.tsx";
 import FunctionLayout from "@/components/layout/FunctionLayout.tsx";
-import { Badge, Button, Option, Text } from "../../../../../../packages/ui/src";
+import {
+  Badge,
+  Button,
+  Option,
+  TableHeader,
+  Text,
+} from "../../../../../../packages/ui/src";
 import DataTable, { Column } from "@/components/common/DataTable.tsx";
 import useDataTableState from "@/hook/useDataTableState.ts";
 import products, {
   ProductManageDataType,
 } from "@/constants/PRODUCT_MANAGE_MOCK.ts";
 import ImageCard from "@/components/common/ImageCard.tsx";
+import { Table } from "lucide-react";
 
 const ProductManage = () => {
   // 검색 상태 관리

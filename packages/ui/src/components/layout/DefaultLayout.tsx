@@ -25,7 +25,7 @@ const DefaultLayout = ({
       <div
         className={cn(
           "relative w-full",
-          isMobileMode ? "min-w-[375px] max-w-[430px]" : "w-full",
+          isMobileMode ? "max-w-[375px]" : "w-full",
           "bg-white",
           className,
         )}

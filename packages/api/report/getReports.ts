@@ -1,4 +1,5 @@
 import { apiClient } from "../httpsClient";
+import { APIResponse } from "@common/types";
 
 export interface GetReportsParams {
   queryParams?: {
@@ -32,7 +33,9 @@ export interface GetReportsResponse {
   last: boolean;
 }
 
-export default async function getReports({ queryParams }: GetReportsParams) {
+export default async function getReports({
+  queryParams,
+}: GetReportsParams): Promise<APIResponse<GetReportsResponse>> {
   return apiClient.get<GetReportsResponse>("/api/v1/reports", {
     params: { ...queryParams },
   });
