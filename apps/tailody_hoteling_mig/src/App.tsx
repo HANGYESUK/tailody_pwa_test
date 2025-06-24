@@ -49,6 +49,8 @@ const initializeInterceptors = () => {
 // 앱 시작 전에 인터셉터 초기화
 initializeInterceptors();
 
+console.log("빌드 테스트2");
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
