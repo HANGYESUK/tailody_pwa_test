@@ -22,10 +22,12 @@ import {
   GetNodesStatusSummaryResponse,
   getNotifications,
   GetNotificationsContent,
+  METRIC_ENUM,
+  NOTICE_ENUM,
 } from "@repo/api";
-import { METRIC_ENUM, NOTICE_ENUM } from "@repo/api";
 import { useGroups } from "@/hook/useGroups.ts";
 import formatDateTime from "@/utils/formatDateTime.ts";
+import { useNavigate } from "react-router";
 
 // 차트 데이터와 색상 설정
 enum CHART_COLORS_ENUM {
@@ -101,7 +103,7 @@ const StatusChart = ({
 
   return (
     <Card className="bg-white border-0 shadow-sm" isLoading={isLoading}>
-      <CardContent className="p-6">
+      <CardContent className="p-3 sm:p-6">
         <div className="flex items-center justify-between">
           <Text variant={"label"} className="text-gray-700 text-center">
             {title}
@@ -109,7 +111,7 @@ const StatusChart = ({
           {Icon}
         </div>
 
-        <div className="relative h-48">
+        <div className="relative h-40 sm:h-48">
           {chartData && chartData.length > 0 ? (
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -117,8 +119,8 @@ const StatusChart = ({
                   data={chartData}
                   cx="40%"
                   cy="50%"
-                  innerRadius={50}
-                  outerRadius={80}
+                  innerRadius={30}
+                  outerRadius={55}
                   startAngle={90}
                   endAngle={450}
                   dataKey="value"
@@ -132,14 +134,13 @@ const StatusChart = ({
                   align="right"
                   layout="vertical"
                   iconType="circle"
-                  iconSize={8}
+                  iconSize={6}
                   formatter={(value, entry) => (
                     <span className="text-xs text-gray-600">
                       {value} : {entry?.payload?.value}
                     </span>
                   )}
                   wrapperStyle={{
-                    paddingLeft: "20px",
                     right: "0px",
                   }}
                 />
@@ -354,6 +355,8 @@ const ManagerDashboardPage = () => {
     STATUS_CHART_TYPE[]
   >([]);
 
+  const navigate = useNavigate();
+
   const { selectedGroup } = useGroups();
 
   const observerRef = useRef<HTMLDivElement>(null);
@@ -520,7 +523,10 @@ const ManagerDashboardPage = () => {
         </div>
 
         <div className="flex items-center justify-between gap-6 mt-4">
-          <div className="flex flex-1 items-center justify-start mb-4 cursor-pointer">
+          <div
+            className="flex flex-1 items-center justify-start mb-4 cursor-pointer"
+            onClick={() => navigate("/manager/house-manage")}
+          >
             <Text variant={"label"} className="text-gray-700 text-center">
               하우스 관리
             </Text>
@@ -558,7 +564,7 @@ const ManagerDashboardPage = () => {
                       <Home className="w-5 h-5" />
                     </div>
                   </div>
-                  <div className="relative h-48">
+                  <div className="relative h-40">
                     {statusSummaryChartData.length > 0 ? (
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
@@ -566,8 +572,8 @@ const ManagerDashboardPage = () => {
                             data={statusSummaryChartData}
                             cx="40%"
                             cy="50%"
-                            innerRadius={50}
-                            outerRadius={80}
+                            innerRadius={30}
+                            outerRadius={55}
                             startAngle={90}
                             endAngle={450}
                             dataKey="value"
@@ -588,7 +594,6 @@ const ManagerDashboardPage = () => {
                               </span>
                             )}
                             wrapperStyle={{
-                              paddingLeft: "20px",
                               right: "0px",
                             }}
                           />

@@ -286,13 +286,11 @@ const EnvChart = ({ envType, nodeId }: EnvChartProps) => {
 
   if (!filteredData || filteredData.length === 0) {
     return (
-      <Card className="bg-white border border-gray-200 rounded-xl shadow-sm w-full">
-        <CardContent className="p-4">
-          <div className="flex items-center justify-center h-64">
-            <div className="text-gray-500">데이터가 없습니다.</div>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="flex items-center justify-center h-full w-full min-h-64">
+        <Text className="text-gray-500" bold>
+          데이터가 없습니다.
+        </Text>
+      </div>
     );
   }
 

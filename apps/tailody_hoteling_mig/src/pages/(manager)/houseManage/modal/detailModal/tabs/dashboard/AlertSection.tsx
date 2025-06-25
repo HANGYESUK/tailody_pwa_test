@@ -61,14 +61,10 @@ const AlertSection = () => {
               </div>
             ))
           ) : (
-            <div
-              className={"flex-col  justify-center items-center h-full w-full"}
-            >
-              <div className={"flex-1 h-full w-full text-center"}>
-                <Text className="text-gray-500" bold>
-                  데이터가 없습니다.
-                </Text>
-              </div>
+            <div className={"flex justify-center items-center h-full w-full"}>
+              <Text className="text-gray-500" bold>
+                데이터가 없습니다.
+              </Text>
             </div>
           )}
         </div>

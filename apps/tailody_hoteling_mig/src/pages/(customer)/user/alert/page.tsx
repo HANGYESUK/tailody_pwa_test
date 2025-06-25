@@ -219,7 +219,7 @@ const CustomerAlertListPage = () => {
 
   // const allNotifications = useMemo(() => {
   //   if (!notificationsData) return [];
-  //   return notificationsData.pages.flatMap((page) => page?.content || []);
+  //   return notificationsData.pages.flatMap((page.tsx) => page.tsx?.content || []);
   // }, [notificationsData]);
 
   // Loading state

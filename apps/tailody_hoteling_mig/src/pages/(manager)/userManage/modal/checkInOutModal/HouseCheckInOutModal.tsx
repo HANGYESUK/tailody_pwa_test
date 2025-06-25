@@ -23,7 +23,7 @@ export type CHECKINOUT_FORM_TYPE = {
   userId?: string;
   phoneNumber?: string | null;
   note?: string;
-  houseId?: string;
+  houseId?: number;
   usageId?: number;
 };
 
@@ -67,7 +67,7 @@ const HouseCheckInOutModal = ({
       userId: "",
       phoneNumber: "",
       note: "",
-      houseId: "",
+      houseId: -1,
       usageId: -1,
     },
   });
@@ -167,23 +167,29 @@ const HouseCheckInOutModal = ({
         userId: userData.userId || "",
         phoneNumber: userData.phoneNumber || "",
         note: userData.note || "",
-        houseId: userData.houseId || "",
+        houseId: userData.houseId || -1,
         usageId: userData.usageId || -1,
       });
     }
   }, [userData, reset]);
 
+  useEffect(() => {
+    if (usageDetail && usageDetail.data && usageDetail.data.house) {
+      setValue("houseId", usageDetail?.data?.house?.id);
+    }
+  }, [usageDetail]);
+
   // 그룹 변경 시 하우스 선택 초기화 (입실 모드에서만)
   useEffect(() => {
     if (selectedGroup?.id && isCheckinMode) {
-      setValue("houseId", "");
+      setValue("houseId", -1);
     }
   }, [selectedGroup?.id, setValue, isCheckinMode]);
 
   // 퇴실 모드에서 사용 내역 정보 설정
   useEffect(() => {
     if (usageDetail?.data && isCheckoutMode) {
-      setValue("houseId", usageDetail.data.house?.id.toString() || "");
+      setValue("houseId", usageDetail.data.house?.id || -1);
       setValue("name", usageDetail.data.user.name);
       setValue("id", usageDetail.data.id.toString());
       setValue("phoneNumber", usageDetail.data.user.phoneNumber);
@@ -196,7 +202,7 @@ const HouseCheckInOutModal = ({
   // 하우스 선택 처리 (입실 모드에서만)
   const handleNodeChange = (houseIdString: string) => {
     if (isCheckinMode) {
-      setValue("houseId", houseIdString);
+      setValue("houseId", parseInt(houseIdString));
       console.log("Selected nodeId:", houseIdString);
     }
   };
@@ -228,12 +234,18 @@ const HouseCheckInOutModal = ({
     (isCheckinMode && isHouseListLoading) ||
     (isCheckoutMode && isUsageDetailLoading);
 
+  console.log('watch("houseId")', watch("houseId"));
+  console.log("houseSelectOption", houseSelectOption);
+
   return (
     <Modal
       open={open}
       onOpenChange={onClose}
       title={title}
       showCloseIcon={false}
+      customSize={true}
+      width={"60vh"}
+      height={"80vh"}
       primaryButton={
         <Button
           className="w-full"
@@ -274,7 +286,7 @@ const HouseCheckInOutModal = ({
             render={() => (
               <Select
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                value={watch("houseId")}
+                value={watch("houseId")?.toString()}
                 placeholder={
                   houseSelectOption.length > 0
                     ? "하우스를 선택해주세요."

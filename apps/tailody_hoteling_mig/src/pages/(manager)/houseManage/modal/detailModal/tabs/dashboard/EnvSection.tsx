@@ -326,8 +326,13 @@ const EnvSection = ({ nodeId, onClickBottomBtn }: EnvSectionProps) => {
           ))}
         </div>
 
-        <div className="flex justify-end flex-shrink-0">
-          <Button size="sm" className="min-w-fit" onClick={onClickBottomBtn}>
+        <div className="flex justify-start flex-shrink-0">
+          <Button
+            variant={"light"}
+            size="sm"
+            className="w-1/4"
+            onClick={onClickBottomBtn}
+          >
             지표 상세 보기
           </Button>
         </div>

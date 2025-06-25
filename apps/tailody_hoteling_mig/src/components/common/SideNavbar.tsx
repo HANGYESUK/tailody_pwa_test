@@ -12,7 +12,15 @@ import {
   Text,
   useSidebar,
 } from "@repo/ui";
-import { Calendar, Inbox, Settings, User } from "lucide-react";
+import {
+  Bell,
+  Calendar,
+  House,
+  HouseIcon,
+  Inbox,
+  Settings,
+  User,
+} from "lucide-react";
 import { useLocation } from "react-router";
 
 // 사이드바 헤더 컴포넌트
@@ -53,14 +61,20 @@ const SideNavbar = () => {
     {
       title: "하우스 관리",
       url: "/manager/house-manage",
-      icon: Calendar,
+      icon: HouseIcon,
       active: location.pathname.includes("house-manage"),
     },
     {
-      title: "알림 관리",
-      url: "/manager/notification-manage",
-      icon: Settings,
-      active: location.pathname.includes("notification-manage"),
+      title: "요청 관리",
+      url: "/manager/request-manage",
+      icon: Bell,
+      active: location.pathname.includes("request-manage"),
+    },
+    {
+      title: "지점정보 관리",
+      url: "/manager/branch-manage",
+      icon: House,
+      active: location.pathname.includes("branch-manage"),
     },
   ];
 

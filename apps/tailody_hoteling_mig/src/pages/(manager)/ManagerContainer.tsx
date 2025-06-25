@@ -4,6 +4,7 @@ import SideNavbar from "@/components/common/SideNavbar.tsx";
 import { useLocation } from "react-router";
 import { useGroups } from "@/hook/useGroups.ts";
 import getPageTitle from "@/utils/getPageTitle.ts";
+import { useUser } from "@/hook/useUser.ts";
 
 export default function ManagerContainer({
   children,
@@ -13,6 +14,10 @@ export default function ManagerContainer({
   const location = useLocation();
 
   const { groups, selectedGroup, setSelectedGroup, getGroupById } = useGroups();
+
+  const { user } = useUser();
+
+  console.log("user", user);
 
   useEffect(() => {
     if (groups.length > 0 && !selectedGroup) {
@@ -46,7 +51,7 @@ export default function ManagerContainer({
     <DefaultLayout>
       <SidebarProvider>
         <SideNavbar />
-        <div className="flex flex-col w-full h-full">
+        <div className="flex flex-col w-full h-screen">
           <Header
             variant={"desktop"}
             title={headerTitle}
@@ -62,13 +67,13 @@ export default function ManagerContainer({
                 </div>
                 <div>
                   <Text variant={"label"} className={"text-sm"}>
-                    관리자 이름
+                    {user?.name}
                   </Text>
                 </div>
               </div>
             }
           />
-          <main className="flex-1 overflow-auto px-4 manager-content">
+          <main className="flex-1 overflow-auto manager-content px-8">
             {children}
           </main>
         </div>

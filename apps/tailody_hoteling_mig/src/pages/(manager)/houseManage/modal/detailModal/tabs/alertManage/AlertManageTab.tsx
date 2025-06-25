@@ -385,10 +385,12 @@ const AlertManageTab = ({ nodeId }: AlertManageTabProps) => {
                 </div>
               ))
             ) : (
-              <div className="flex justify-center items-center h-[260px] w-full">
-                <div className="text-center text-gray-500">
-                  <Text>설정된 알림이 없습니다.</Text>
-                  <Text size="sm" className="mt-2">
+              <div className="flex flex-col justify-center items-center h-full w-full">
+                <div>
+                  <Text variant={"secondary"}>설정된 알림이 없습니다.</Text>
+                </div>
+                <div>
+                  <Text variant={"secondary"} size="sm" className="mt-2">
                     추가 버튼을 눌러 새로운 알림을 설정해보세요.
                   </Text>
                 </div>

@@ -75,7 +75,9 @@ const HouseDetailModal = ({
     const urlSegment = tabToUrlMapping[tabValue] || "dashboard";
     const urlParams = new URLSearchParams(location.search);
 
-    navigate(`/house-manage/detail/${urlSegment}?${urlParams.toString()}`);
+    navigate(
+      `/manager/house-manage/detail/${urlSegment}?${urlParams.toString()}`,
+    );
   };
 
   const tabItems: TabItem[] = [

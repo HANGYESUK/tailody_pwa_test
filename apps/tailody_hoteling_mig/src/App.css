@@ -6,8 +6,18 @@
 
 .manager-content {
   background-color: #f3f4f6;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+}
+/* 전체 컨테이너의 overflow 설정 오버라이드 */
+.group\/sidebar-wrapper {
+  overflow: visible !important;
 }
 
+/* 사이드바 래퍼 스타일 오버라이드 */
+[style*="overflow: hidden"] .group\/sidebar-wrapper {
+  overflow: visible !important;
+}
 
 .logo {
   height: 6em;

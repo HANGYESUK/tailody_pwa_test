@@ -24,8 +24,10 @@ const getTitleToManager = (pathName: string) => {
       return "사용자 관리";
     case "house-manage":
       return "하우스 관리";
-    case "notification-manage":
-      return "알림 관리";
+    case "request-manage":
+      return "요청 관리";
+    case "branchInfo-manage":
+      return "지점정보 관리";
   }
 };
 

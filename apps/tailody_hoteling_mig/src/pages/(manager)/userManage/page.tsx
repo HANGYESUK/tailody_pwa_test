@@ -163,7 +163,7 @@ const ManagerUserManagePage = () => {
           groupId: selectedGroup?.id || -1,
         },
         bodyParams: {
-          houseId: parseInt(userData.houseId || "0"),
+          houseId: userData.houseId || -1,
           petIds: userData.petIds || [],
           userId: userData.userId || "",
           note: userData.note || "",
@@ -376,7 +376,7 @@ const ManagerUserManagePage = () => {
 
   // 상세 모달 닫기 함수
   const handleDetailModalClose = () => {
-    navigate("/user-manage");
+    navigate("/manager/user-manage");
   };
 
   const columns: Column<GetMemberDetailsByGroupIdContent>[] = [
@@ -475,7 +475,7 @@ const ManagerUserManagePage = () => {
           variant={"ghost"}
           className={"text-blue-500 font-bold"}
           onClick={() => {
-            navigate(`/user-manage/detail?userId=${data.userId}`);
+            navigate(`/manager/user-manage/detail?userId=${data.userId}`);
           }}
         >
           상세보기

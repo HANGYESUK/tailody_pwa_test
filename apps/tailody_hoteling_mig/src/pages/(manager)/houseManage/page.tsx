@@ -35,7 +35,9 @@ const ManagerHouseManagePage = () => {
   const { tab } = useParams<{ tab?: string }>();
 
   // URL 상태 관리
-  const isDetailRoute = location.pathname.includes("/house-manage/detail");
+  const isDetailRoute = location.pathname.includes(
+    "/manager/house-manage/detail",
+  );
 
   // URL에서 nodeId와 houseId 파라미터 추출
   const urlParams = new URLSearchParams(location.search);
@@ -51,6 +53,7 @@ const ManagerHouseManagePage = () => {
     handleSubmit,
     register,
     setValue,
+    watch,
     reset,
     formState: { errors, isDirty },
   } = useForm<GetNodesByGroupIdQueryParams>({
@@ -431,7 +434,7 @@ const ManagerHouseManagePage = () => {
 
   // 상세 모달 닫기 함수
   const handleDetailModalClose = () => {
-    navigate("/house-manage");
+    navigate("/manager/house-manage");
   };
 
   // 컬럼 정의
@@ -528,7 +531,7 @@ const ManagerHouseManagePage = () => {
           className={"text-blue-500 font-bold"}
           onClick={() => {
             navigate(
-              `${node.house?.id ? `/house-manage/detail?nodeId=${node.id}&houseId=${node.house.id}` : `/house-manage/detail?nodeId=${node.id}`}`,
+              `${node.house?.id ? `/manager/house-manage/detail?nodeId=${node.id}&houseId=${node.house.id}` : `/house-manage/detail?nodeId=${node.id}`}`,
             );
           }}
         >
@@ -568,11 +571,7 @@ const ManagerHouseManagePage = () => {
 
   // 검색 초기화 핸들러
   const handleReset = () => {
-    reset({
-      userPhone: null,
-      occupied: null,
-      status: null,
-    });
+    reset();
     setSearchQuery({
       userPhone: null,
       occupied: null,
@@ -636,6 +635,7 @@ const ManagerHouseManagePage = () => {
               label: "활성화 상태",
               type: "select",
               config: {
+                value: watch("status") || "",
                 ...register("status"),
                 onValueChange: (option: string) =>
                   // TODO never타입 수정 25.06.02
@@ -647,6 +647,7 @@ const ManagerHouseManagePage = () => {
               label: "입실 상태",
               type: "select",
               config: {
+                value: `${watch("occupied") ? watch("occupied") : ""}`,
                 ...register("occupied"),
                 onValueChange: (option: string) =>
                   // TODO never타입 수정 25.06.02

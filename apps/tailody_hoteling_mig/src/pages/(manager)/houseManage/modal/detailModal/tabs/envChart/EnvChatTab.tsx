@@ -24,10 +24,10 @@ const EnvChatTab = ({ nodeId }: EnvChatTabProps) => {
   });
 
   return (
-    <div className="grid grid-cols-2 gap-6 min-h-full">
+    <div className="grid grid-cols-2 gap-4 h-full min-h-0">
       {/* 온도 상태 */}
       <Card className="p-4 h-fit">
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex justify-between items-center">
           <div className="flex-col items-center gap-2 w-full">
             <div>
               <Text variant="label" size="lg">
@@ -37,14 +37,14 @@ const EnvChatTab = ({ nodeId }: EnvChatTabProps) => {
           </div>
         </div>
 
-        <div>
+        <div className={"h-full"}>
           <EnvChart envType={METRIC_ENUM.TEMPERATURE} nodeId={nodeId} />
         </div>
       </Card>
 
       {/* 습도 상태 */}
       <Card className="p-4 h-fit">
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex justify-between items-center">
           <div className="flex-col items-center gap-2 w-full">
             <div>
               <Text variant="label" size="lg">
@@ -54,14 +54,14 @@ const EnvChatTab = ({ nodeId }: EnvChatTabProps) => {
           </div>
         </div>
 
-        <div className="mb-4">
+        <div className={"h-full"}>
           <EnvChart envType={METRIC_ENUM.HUMIDITY} nodeId={nodeId} />
         </div>
       </Card>
 
       {/* 공기질 상태 */}
       <Card className="p-4 h-fit">
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex justify-between items-center">
           <div className="flex-col items-center gap-2 w-full">
             <div>
               <Text variant="label" size="lg">
@@ -71,14 +71,14 @@ const EnvChatTab = ({ nodeId }: EnvChatTabProps) => {
           </div>
         </div>
 
-        <div className="mb-4">
+        <div className={"h-full"}>
           <EnvChart envType={METRIC_ENUM.DUST} nodeId={nodeId} />
         </div>
       </Card>
 
       {/* 소음 상태 */}
       <Card className="p-4 h-fit">
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex justify-between items-center">
           <div className="flex-col items-center gap-2 w-full">
             <div>
               <Text variant="label" size="lg">
@@ -88,7 +88,7 @@ const EnvChatTab = ({ nodeId }: EnvChatTabProps) => {
           </div>
         </div>
 
-        <div className="mb-4">
+        <div className={"h-full"}>
           <EnvChart envType={METRIC_ENUM.NOISE} nodeId={nodeId} />
         </div>
       </Card>

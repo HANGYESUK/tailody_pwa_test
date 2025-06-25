@@ -257,18 +257,6 @@ const ManagerDetailUsageHistoryTab = ({ userId }: UsageHistoryTabProps) => {
             >
               검색필터
             </Button>
-
-            {/* 검색 조건이 있을 때 초기화 버튼 표시 */}
-            {isDirty && (
-              <Button
-                variant="ghost"
-                className="px-4 py-2 rounded-md"
-                size="sm"
-                onClick={handleReset}
-              >
-                검색 초기화
-              </Button>
-            )}
           </div>
         </FunctionLayout>
       </div>

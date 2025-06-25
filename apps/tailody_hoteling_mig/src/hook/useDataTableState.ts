@@ -127,7 +127,7 @@ function useDataTableState<T extends { id: string | number }>({
     const pageNumbers: number[] = [];
 
     // 현재 페이지 기준으로 -2, +2 범위의 페이지 번호 계산 (0-based를 1-based로 변환)
-    let startPage = Math.max(1, page - 1); // page + 1 - 2
+    let startPage = Math.max(1, page - 1); // page.tsx + 1 - 2
     const endPage = Math.min(actualTotalPages, startPage + 4);
 
     // 5개 페이지가 노출되도록 조정

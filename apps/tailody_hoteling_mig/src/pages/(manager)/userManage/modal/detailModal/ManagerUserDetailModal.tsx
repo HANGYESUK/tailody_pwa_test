@@ -77,7 +77,9 @@ const ManagerUserDetailModal = ({
     const urlSegment = tabToUrlMapping[tabValue] || "user-manage";
     const urlParams = new URLSearchParams(location.search);
 
-    navigate(`/user-manage/detail/${urlSegment}?${urlParams.toString()}`);
+    navigate(
+      `/manager/user-manage/detail/${urlSegment}?${urlParams.toString()}`,
+    );
   };
 
   const tabItems: TabItem[] = [

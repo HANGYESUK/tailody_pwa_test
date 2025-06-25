@@ -20,6 +20,7 @@ import ManagerDashboardPage from "@/pages/(manager)/dashboard/page.tsx";
 import ManagerUserManagePage from "@/pages/(manager)/userManage/page.tsx";
 import ManagerContainer from "@/pages/(manager)/ManagerContainer.tsx";
 import CustomerContainer from "@/pages/(customer)/CustomerContainer.tsx";
+import ManagerRequestManagePage from "@/pages/(manager)/requestManage/page.tsx";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -48,8 +49,6 @@ const initializeInterceptors = () => {
 
 // 앱 시작 전에 인터셉터 초기화
 initializeInterceptors();
-
-console.log("빌드 테스트2");
 
 function App() {
   return (
@@ -99,7 +98,31 @@ function App() {
                     element={<ManagerHouseManagePage />}
                   />
                   <Route
+                    path="house-manage/detail"
+                    element={<ManagerHouseManagePage />}
+                  />
+                  <Route
+                    path="house-manage/detail/:tab"
+                    element={<ManagerHouseManagePage />}
+                  />
+                  <Route
                     path="user-manage"
+                    element={<ManagerUserManagePage />}
+                  />
+                  <Route
+                    path="/user-manage/detail"
+                    element={<ManagerUserManagePage />}
+                  />
+                  <Route
+                    path="/user-manage/detail/:tab"
+                    element={<ManagerUserManagePage />}
+                  />
+                  <Route
+                    path="request-manage"
+                    element={<ManagerRequestManagePage />}
+                  />
+                  <Route
+                    path="branch_info-manage"
                     element={<ManagerUserManagePage />}
                   />
                   {/* 추가 관리자 라우트들은 여기에 추가 */}

@@ -8,7 +8,7 @@ interface StreamingSectionProps {
 const StreamingSection = ({ isLoading }: StreamingSectionProps) => {
   return (
     <Card className="flex flex-col gap-2 h-full" isLoading={isLoading}>
-      <div className="p-4 pb-2 flex-shrink-0">
+      <div className="p-4 pb-2 flex-shrink-0 h-full flex flex-col gap-2">
         <div className="flex justify-between items-center mb-4">
           <Text variant="label" size="lg">
             실시간 영상
@@ -74,7 +74,7 @@ const StreamingSection = ({ isLoading }: StreamingSectionProps) => {
           </div>
         </div>
         <div className="flex justify-start flex-shrink-0">
-          <Button variant="default" size="sm" className="w-1/5 min-w-fit">
+          <Button variant="light" size="sm" className="w-1/5 min-w-fit">
             상세 보기
           </Button>
         </div>
