@@ -81,7 +81,7 @@ const refreshTokenAsync = async (): Promise<string | null> => {
 const handleLogout = (): void => {
   localStorage.removeItem("token");
   localStorage.removeItem("refreshToken");
-  window.location.href = "/login";
+  window.location.href = "/";
 };
 
 export const setupWebManageInterceptors = (): InterceptorManager => {

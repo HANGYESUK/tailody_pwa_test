@@ -72,9 +72,9 @@ const SideNavbar = () => {
     },
     {
       title: "지점정보 관리",
-      url: "/manager/branch-manage",
+      url: "/manager/branchInfo-manage",
       icon: House,
-      active: location.pathname.includes("branch-manage"),
+      active: location.pathname.includes("branchInfo-manage"),
     },
   ];
 

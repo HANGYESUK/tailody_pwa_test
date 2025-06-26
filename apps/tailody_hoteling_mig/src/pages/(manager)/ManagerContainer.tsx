@@ -17,8 +17,6 @@ export default function ManagerContainer({
 
   const { user } = useUser();
 
-  console.log("user", user);
-
   useEffect(() => {
     if (groups.length > 0 && !selectedGroup) {
       setSelectedGroup(groups[0]);
