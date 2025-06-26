@@ -23,12 +23,12 @@ import PetCard from "@/components/common/PetCard.tsx";
 import {
   BREED_ENUM,
   GENDER_ENUM,
+  getMyInfo,
   HOUSE_STATUS_ENUM,
   METRIC_ENUM,
 } from "@repo/api";
 import { useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { getMyInfo } from "@repo/api";
 import CustomerMetricDrawer from "@/pages/(customer)/user/home/components/CustomerMetricDrawer.tsx";
 
 interface MetricCardProps {
@@ -76,66 +76,74 @@ interface DeviceViewProps {
   onClickDevice: (selectMetricType: METRIC_ENUM) => void;
 }
 
-const DeviceView = ({ data, onClickDevice }: DeviceViewProps) => (
-  <div className="space-y-6">
-    {data ? (
-      <Card className="p-4">
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-lg font-semibold text-foreground">
-            프리미엄 하우스 3호(HGS_0905)
-          </h3>
-        </div>
+const DeviceView = ({ data, onClickDevice }: DeviceViewProps) => {
+  const navigate = useNavigate();
 
-        {/* 이미지 */}
-        <div className="w-full h-48 bg-muted rounded-lg mb-4 overflow-hidden">
-          <img
-            src="/api/placeholder/300/200"
-            alt="반려동물"
-            className="w-full h-full object-cover"
-          />
-        </div>
+  return (
+    <div className="space-y-6">
+      {data ? (
+        <Card className="p-4">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-lg font-semibold text-foreground">
+              프리미엄 하우스 3호(HGS_0905)
+            </h3>
+          </div>
 
-        {/* 센서 데이터 */}
-        <div className="grid grid-cols-2 gap-4">
-          <MetricCard
-            title={"24°C"}
-            Icon={<Thermometer className="w-4 h-4 text-muted-foreground" />}
-            onClickCard={() => onClickDevice(METRIC_ENUM.TEMPERATURE)}
-          />
+          {/* 이미지 */}
+          <div className="w-full h-48 bg-muted rounded-lg mb-4 overflow-hidden">
+            <img
+              src="/api/placeholder/300/200"
+              alt="반려동물"
+              className="w-full h-full object-cover"
+            />
+          </div>
 
-          <MetricCard
-            title={"55%"}
-            Icon={<Droplets className="w-4 h-4 text-muted-foreground" />}
-            onClickCard={() => onClickDevice(METRIC_ENUM.HUMIDITY)}
-          />
+          {/* 센서 데이터 */}
+          <div className="grid grid-cols-2 gap-4">
+            <MetricCard
+              title={"24°C"}
+              Icon={<Thermometer className="w-4 h-4 text-muted-foreground" />}
+              onClickCard={() => onClickDevice(METRIC_ENUM.TEMPERATURE)}
+            />
 
-          <MetricCard
-            title={"140dB"}
-            Icon={<VolumeX className="w-4 h-4 text-muted-foreground" />}
-            onClickCard={() => onClickDevice(METRIC_ENUM.NOISE)}
-          />
+            <MetricCard
+              title={"55%"}
+              Icon={<Droplets className="w-4 h-4 text-muted-foreground" />}
+              onClickCard={() => onClickDevice(METRIC_ENUM.HUMIDITY)}
+            />
 
-          <MetricCard
-            title={"70um"}
-            Icon={<Wind className="w-4 h-4 text-muted-foreground" />}
-            onClickCard={() => onClickDevice(METRIC_ENUM.DUST)}
-          />
-        </div>
-      </Card>
-    ) : (
-      <Card className="p-6">
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <p className="text-foreground text-base mb-8">
-            매장에서 이용 절차를 진행해주세요.
-          </p>
-          <Button variant="outline" size={"sm"}>
-            매장 위치 보기
-          </Button>
-        </div>
-      </Card>
-    )}
-  </div>
-);
+            <MetricCard
+              title={"140dB"}
+              Icon={<VolumeX className="w-4 h-4 text-muted-foreground" />}
+              onClickCard={() => onClickDevice(METRIC_ENUM.NOISE)}
+            />
+
+            <MetricCard
+              title={"70um"}
+              Icon={<Wind className="w-4 h-4 text-muted-foreground" />}
+              onClickCard={() => onClickDevice(METRIC_ENUM.DUST)}
+            />
+          </div>
+        </Card>
+      ) : (
+        <Card className="p-6">
+          <div className="flex flex-col items-center justify-center py-20 text-center">
+            <p className="text-foreground text-base mb-8">
+              매장에서 이용 절차를 진행해주세요.
+            </p>
+            <Button
+              variant="outline"
+              size={"sm"}
+              onClick={() => navigate("/customer/for-use")}
+            >
+              이용 신청하기
+            </Button>
+          </div>
+        </Card>
+      )}
+    </div>
+  );
+};
 
 const PetsView = () => {
   const [data, setData] = useState(false);
@@ -323,7 +331,7 @@ const CustomerHomePage = () => {
       {/* 메인 컨텐츠 */}
       <div className="space-y-6">
         <DeviceView
-          data={true}
+          data={false}
           onClickDevice={(selctMetricType: METRIC_ENUM) => {
             setIsMetricDrawerOpen(true);
             setSelectMetric(selctMetricType);

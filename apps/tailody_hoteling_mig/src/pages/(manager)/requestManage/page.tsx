@@ -1,36 +1,24 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
 import SearchLayout from "@/components/layout/SearchLayout.tsx";
 import FunctionLayout from "@/components/layout/FunctionLayout.tsx";
-import { Badge, Button, Text, toastMessage } from "@repo/ui";
+import { Button, Text, toastMessage } from "@repo/ui";
 import DataTable, { Column } from "@/components/common/DataTable.tsx";
 import useDataTableState from "@/hook/useDataTableState.ts";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
-  deleteNode,
   getMemberDetailsByGroupId,
-  postAdminUserCustomer,
+  GetMemberDetailsByGroupIdContent,
+  MEMBER_ROLE_ENUM,
   postHouseCheckin,
   postHouseCheckout,
-  putUpdateNode,
 } from "@repo/api";
 import { useGroups } from "@/hook/useGroups.ts";
 import { useForm } from "react-hook-form";
-import {
-  RESIDENCE_STATUS_ENUM,
-  MEMBER_ROLE_ENUM,
-  GetMemberDetailsByGroupIdContent,
-} from "@repo/api";
 import formatDateTime from "@/utils/formatDateTime.ts";
-import { HOUSE_FORM_TYPE } from "@/pages/(manager)/houseManage/modal/HouseProductModal.tsx";
-import HouseCheckInOutModal, {
-  CHECKINOUT_FORM_TYPE,
-} from "@/pages/(manager)/userManage/modal/checkInOutModal/HouseCheckInOutModal.tsx";
-import ManagerUserRegModal, {
-  UserFormType,
-} from "@/pages/(manager)/userManage/modal/userRegModal/UserRegModal.tsx";
-import ManagerUserDetailModal from "@/pages/(manager)/userManage/modal/detailModal/ManagerUserDetailModal.tsx";
-import RequestConfirmModal from "@/pages/(manager)/requestManage/modal/RequestConfirmModal.tsx";
+import { CHECKINOUT_FORM_TYPE } from "@/pages/(manager)/userManage/modal/checkInOutModal/HouseCheckInOutModal.tsx";
+import RequestConfirmModal, {
+  REQUEST_FORM_TYPE,
+} from "@/pages/(manager)/requestManage/modal/RequestConfirmModal.tsx";
 
 type UserManageSearchQuery = {
   name?: string | null;
@@ -39,18 +27,8 @@ type UserManageSearchQuery = {
 
 const ManagerRequestManagePage = () => {
   const { selectedGroup } = useGroups();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const { tab } = useParams<{ tab?: string }>();
   const [page, setPage] = useState(0);
   const [size] = useState(10); // 페이지 크기 설정
-
-  // URL 상태 관리
-  const isDetailRoute = location.pathname.includes("/user-manage/detail");
-
-  // URL에서 nodeId와 houseId 파라미터 추출
-  const urlParams = new URLSearchParams(location.search);
-  const userIdFromUrl = urlParams.get("userId");
 
   // 검색 상태 관리
   const [searchQuery, setSearchQuery] = useState<UserManageSearchQuery>();
@@ -63,16 +41,10 @@ const ManagerRequestManagePage = () => {
   // 검색 바
   const [isSearchQueryOpen, setIsSearchQueryOpen] = useState(false);
 
-  // 하우스 등록/수정 모달
-  const [isAddHouseModalOpen, setIsAddHouseModalOpen] = useState(false);
-  const [isEditHouseModalOpen, setIsEditHouseModalOpen] = useState(false);
-  const [editHouseData, setEditHouseData] = useState<HOUSE_FORM_TYPE>();
-
   // 입/퇴실 모달
-  const [isCheckinModal, setIsCheckinModal] = useState(false);
-  const [isCheckoutModal, setIsCheckoutModal] = useState(false);
-  const [selectUser, setSelectUser] = useState<CHECKINOUT_FORM_TYPE>();
-  const [selectUserId, setSelectUserId] = useState<number>(-1);
+  const [isApproveModal, setIsApproveModal] = useState(false);
+  const [isRejectModal, setIsRejectModal] = useState(false);
+  const [selectUser, setSelectUser] = useState<REQUEST_FORM_TYPE>();
 
   const {
     data: userList,
@@ -154,6 +126,7 @@ const ManagerRequestManagePage = () => {
     setPage(newPage);
   };
 
+  // TODO 고객 등록 API로 대체
   const {
     mutateAsync: postHouseCheckinMutate,
     isPending: isPostHouseCheckinPending,
@@ -173,7 +146,7 @@ const ManagerRequestManagePage = () => {
     onSuccess: (data) => {
       if (data.success) {
         userListRefetch();
-        setIsCheckinModal(false);
+        setIsApproveModal(false);
         toastMessage({
           message: "입실 처리 성공",
           type: "success",
@@ -193,6 +166,7 @@ const ManagerRequestManagePage = () => {
     },
   });
 
+  // TODO 고객 반려 API로 대체
   const {
     mutateAsync: postHouseCheckoutMutate,
     isPending: isPostHouseCheckoutPending,
@@ -209,7 +183,7 @@ const ManagerRequestManagePage = () => {
     onSuccess: (data) => {
       if (data.success) {
         userListRefetch();
-        setIsCheckoutModal(false);
+        setIsRejectModal(false);
         toastMessage({
           message: "퇴실 처리 성공",
           type: "success",
@@ -229,155 +203,20 @@ const ManagerRequestManagePage = () => {
     },
   });
 
-  const { mutateAsync: postRegUserMutate, isPending: isRegUserPending } =
-    useMutation({
-      mutationFn: (userData: UserFormType) =>
-        postAdminUserCustomer({
-          bodyParams: {
-            groupId: selectedGroup?.id || -1,
-            name: userData.name,
-            phone: userData.phone,
-            password: userData.password || "",
-            groupRole: MEMBER_ROLE_ENUM.CUSTOMER,
-            email: userData.email || "",
-            emergencyContact: userData.emergencyContact,
-          },
-        }),
-      onSuccess: (data) => {
-        if (data.success) {
-          userListRefetch();
-          setIsAddHouseModalOpen(false);
-          toastMessage({
-            message: "사용자 등록 성공",
-            type: "success",
-          });
-        } else {
-          toastMessage({
-            message: "사용자 등록 실패",
-            type: "error",
-          });
-        }
-      },
-      onError: () => {
-        toastMessage({
-          message: "사용자 등록 중 오류가 발생했습니다",
-          type: "error",
-        });
-      },
-    });
-
-  const { mutateAsync: updateNode, isPending: isUpdateNodePending } =
-    useMutation({
-      mutationFn: (house: HOUSE_FORM_TYPE) =>
-        putUpdateNode({
-          pathParams: {
-            nodeId: selectUserId,
-          },
-          bodyParams: {
-            groupId: selectedGroup?.id || -1,
-            displayName: house.name,
-          },
-        }),
-      onSuccess: (data) => {
-        if (data.success) {
-          userListRefetch();
-          setIsEditHouseModalOpen(false);
-          toastMessage({
-            message: "하우스 수정 성공",
-            type: "success",
-          });
-        } else {
-          toastMessage({
-            message: "하우스 수정 실패",
-            type: "error",
-          });
-        }
-      },
-      onError: () => {
-        toastMessage({
-          message: "하우스 수정 중 오류가 발생했습니다",
-          type: "error",
-        });
-      },
-    });
-
-  const { mutateAsync: nodeDelete, isPending: isNodeDelPending } = useMutation({
-    mutationFn: () =>
-      deleteNode({
-        pathParams: {
-          nodeId: selectUserId || -1,
-        },
-        queryParams: {
-          groupId: selectedGroup?.id || -1,
-        },
-      }),
-    onSuccess: (data) => {
-      if (data.success) {
-        userListRefetch();
-        setIsEditHouseModalOpen(false);
-        toastMessage({
-          message: "하우스가 삭제되었습니다.",
-          type: "success",
-        });
-      } else {
-        toastMessage({
-          message: "하우스 삭제 실패",
-          type: "error",
-        });
-      }
-    },
-    onError: () => {
-      toastMessage({
-        message: "하우스 삭제 중 오류가 발생했습니다",
-        type: "error",
-      });
-    },
-  });
-
-  // URL에서 파라미터 설정
-  useEffect(() => {
-    if (userIdFromUrl) {
-      setSelectUserId(parseInt(userIdFromUrl));
-    }
-  }, [userIdFromUrl]);
-
-  useEffect(() => {
-    if (selectedGroup?.id) {
-      setEditHouseData((prev) => {
-        if (!prev) {
-          return {
-            serialNumber: "",
-            name: "",
-            groupId: selectedGroup.id,
-          };
-        }
-        return {
-          ...prev,
-          groupId: selectedGroup.id,
-        };
-      });
-    }
-  }, [selectedGroup]);
-
   // 페이지 변경 시 선택 상태 초기화
   useEffect(() => {
     handleResetSelected();
   }, [page, handleResetSelected]);
 
   // 통합된 입실/퇴실 처리 함수
-  const handleCheckInOut = async (userData?: CHECKINOUT_FORM_TYPE) => {
-    if (isCheckoutModal && userData?.usageId) {
+  const handleRequestConfirm = async (userData?: CHECKINOUT_FORM_TYPE) => {
+    if (isRejectModal && userData?.usageId) {
       // 퇴실 처리
       await postHouseCheckoutMutate([userData.usageId]);
-    } else if (isCheckinModal && userData) {
+    } else if (isApproveModal && userData) {
       // 입실 처리
       await postHouseCheckinMutate(userData);
     }
-  };
-
-  // 상세 모달 닫기 함수
-  const handleDetailModalClose = () => {
-    navigate("/user-manage");
   };
 
   const columns: Column<GetMemberDetailsByGroupIdContent>[] = [
@@ -407,34 +246,26 @@ const ManagerRequestManagePage = () => {
       ),
     },
     {
-      key: "enterOut",
+      key: "requestConfirm",
       title: "",
       render: (data) => {
-        const isAvailable = data.currentHouseUsageId === null;
         const isLoading =
           isPostHouseCheckinPending || isPostHouseCheckoutPending;
 
         return (
           <div className={"flex gap-2 w-1/2"}>
             <Button
-              variant={isAvailable ? "default" : "outline"}
               size={"sm"}
               disabled={isLoading}
               onClick={() => {
-                if (isAvailable) {
-                  setIsCheckinModal(true);
-                  setSelectUser({
-                    id: data.userId,
-                    name: data.name || "",
-                    userId: data.userId,
-                    phoneNumber: data.phoneNumber || "",
-                  });
-                } else if (data.currentHouseUsageId) {
-                  setIsCheckoutModal(true);
-                  setSelectUser({
-                    usageId: data.currentHouseUsageId,
-                  });
-                }
+                setSelectUser({
+                  id: data.userId,
+                  name: data.name || "",
+                  userId: data.userId,
+                  phoneNumber: data.phoneNumber || "",
+                  requestAt: data.joinedAt || "",
+                });
+                setIsApproveModal(true);
               }}
             >
               수락
@@ -443,7 +274,14 @@ const ManagerRequestManagePage = () => {
               size={"sm"}
               variant={"destructive"}
               onClick={() => {
-                navigate(`/user-manage/detail?userId=${data.userId}`);
+                setSelectUser({
+                  id: data.userId,
+                  name: data.name || "",
+                  userId: data.userId,
+                  phoneNumber: data.phoneNumber || "",
+                  requestAt: data.joinedAt || "",
+                });
+                setIsRejectModal(true);
               }}
             >
               삭제
@@ -530,49 +368,70 @@ const ManagerRequestManagePage = () => {
         size={size}
       />
 
-      {/*{selectUser && (*/}
-      {/*  <>*/}
-      {/*    {isCheckinModal && (*/}
-      {/*      <RequestConfirmModal*/}
-      {/*        onClose={() => setIsCheckinModal(false)}*/}
-      {/*        open={isCheckinModal}*/}
-      {/*        userData={selectUser}*/}
-      {/*        onConfirm={handleCheckInOut}*/}
-      {/*        isLoading={isPostHouseCheckinPending}*/}
-      {/*      />*/}
-      {/*    )}*/}
+      {selectUser && (
+        <>
+          {isApproveModal && (
+            <RequestConfirmModal
+              title={"고객을 등록하시겠습니까?"}
+              onClose={() => setIsApproveModal(false)}
+              open={isApproveModal}
+              requestData={selectUser}
+              onConfirm={handleRequestConfirm}
+              isLoading={isPostHouseCheckinPending}
+              rightBtn={
+                <Button
+                  className="w-full"
+                  size={"sm"}
+                  disabled={isPostHouseCheckinPending}
+                >
+                  등록
+                </Button>
+              }
+              leftBtn={
+                <Button
+                  variant="outline"
+                  size={"sm"}
+                  onClick={() => setIsApproveModal(false)}
+                  disabled={isPostHouseCheckinPending}
+                >
+                  취소
+                </Button>
+              }
+            />
+          )}
 
-      {/*    {isCheckoutModal && (*/}
-      {/*      <HouseCheckInOutModal*/}
-      {/*        title={"퇴실 처리"}*/}
-      {/*        onClose={() => setIsCheckoutModal(false)}*/}
-      {/*        open={isCheckoutModal}*/}
-      {/*        userData={selectUser}*/}
-      {/*        onConfirm={handleCheckInOut}*/}
-      {/*        isLoading={isPostHouseCheckoutPending}*/}
-      {/*      />*/}
-      {/*    )}*/}
-      {/*  </>*/}
-      {/*)}*/}
-
-      {/* URL 기반 상세 모달 */}
-      {isDetailRoute && userIdFromUrl && (
-        <ManagerUserDetailModal
-          open={true}
-          onClose={handleDetailModalClose}
-          userId={userIdFromUrl}
-          defaultTab={tab}
-        />
+          {isRejectModal && (
+            <RequestConfirmModal
+              title={"고객을 반려하시겠습니까?"}
+              onClose={() => setIsRejectModal(false)}
+              open={isRejectModal}
+              requestData={selectUser}
+              onConfirm={handleRequestConfirm}
+              isLoading={isPostHouseCheckinPending}
+              rightBtn={
+                <Button
+                  variant={"destructive"}
+                  className="w-full"
+                  size={"sm"}
+                  disabled={isPostHouseCheckinPending}
+                >
+                  반려
+                </Button>
+              }
+              leftBtn={
+                <Button
+                  variant="outline"
+                  size={"sm"}
+                  onClick={() => setIsRejectModal(false)}
+                  disabled={isPostHouseCheckinPending}
+                >
+                  취소
+                </Button>
+              }
+            />
+          )}
+        </>
       )}
-
-      <ManagerUserRegModal
-        onClose={() => setIsAddHouseModalOpen(false)}
-        onSubmit={(data) => {
-          postRegUserMutate(data);
-        }}
-        open={isAddHouseModalOpen}
-        title={"사용자 등록"}
-      />
     </div>
   );
 };

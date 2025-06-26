@@ -21,6 +21,10 @@ import ManagerUserManagePage from "@/pages/(manager)/userManage/page.tsx";
 import ManagerContainer from "@/pages/(manager)/ManagerContainer.tsx";
 import CustomerContainer from "@/pages/(customer)/CustomerContainer.tsx";
 import ManagerRequestManagePage from "@/pages/(manager)/requestManage/page.tsx";
+import ManagerBranchInfoManagePage from "@/pages/(manager)/branchInfoManage/page.tsx";
+import CustomerForUsePage from "@/pages/(customer)/user/for-use/page.tsx";
+import CustomerForUseDetailPage from "@/pages/(customer)/user/for-use/components/ForUseDetail.tsx";
+import CustomerForUseCompletePage from "@/pages/(customer)/user/for-use/components/ForUseComplete.tsx";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -79,6 +83,18 @@ function App() {
                     path="usage-info"
                     element={<CustomerUsageInfoPage />}
                   />
+
+                  <Route path="for-use" element={<CustomerForUsePage />} />
+                  <Route
+                    path="for-use/detail"
+                    element={<CustomerForUseDetailPage />}
+                  />
+
+                  <Route
+                    path="for-use/complete"
+                    element={<CustomerForUseCompletePage />}
+                  />
+
                   {/* 추가 고객 라우트들은 여기에 추가 */}
                 </Routes>
               </CustomerContainer>
@@ -122,8 +138,8 @@ function App() {
                     element={<ManagerRequestManagePage />}
                   />
                   <Route
-                    path="branch_info-manage"
-                    element={<ManagerUserManagePage />}
+                    path="branchInfo-manage"
+                    element={<ManagerBranchInfoManagePage />}
                   />
                   {/* 추가 관리자 라우트들은 여기에 추가 */}
                 </Routes>
