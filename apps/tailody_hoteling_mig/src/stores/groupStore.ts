@@ -6,7 +6,13 @@ export type Group = {
   id: number;
   name: string;
   description: string;
-  memberRole: MEMBER_ROLE_ENUM;
+  contactPhone: string;
+  location: string | null;
+  petWeightLimitKg: number | null;
+  startTime: string;
+  endTime: string;
+  timezone: string;
+  memberRole: MEMBER_ROLE_ENUM | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -23,12 +29,39 @@ interface GroupsState {
   fetchGroups: () => Promise<void>;
   refetchGroups: () => Promise<void>;
   setSelectedGroup: (group: Group | null) => void;
-  setGroups: (groups: Group[]) => void; // 추가된 액션
+  setGroups: (groups: Group[]) => void;
+  initializeSelectedGroup: () => void; // 초기화 함수 추가
 
   // Selectors
   getGroupById: (id: number) => Group | undefined;
   getGroupsByRole: (role: MEMBER_ROLE_ENUM) => Group[];
 }
+
+// localStorage 키 상수
+const SELECTED_GROUP_KEY = "selectedGroup";
+
+// localStorage 유틸리티 함수들
+const saveSelectedGroupToStorage = (group: Group | null) => {
+  try {
+    if (group) {
+      localStorage.setItem(SELECTED_GROUP_KEY, JSON.stringify(group));
+    } else {
+      localStorage.removeItem(SELECTED_GROUP_KEY);
+    }
+  } catch (error) {
+    console.warn("Failed to save selected group to localStorage:", error);
+  }
+};
+
+const loadSelectedGroupFromStorage = (): Group | null => {
+  try {
+    const stored = localStorage.getItem(SELECTED_GROUP_KEY);
+    return stored ? JSON.parse(stored) : null;
+  } catch (error) {
+    console.warn("Failed to load selected group from localStorage:", error);
+    return null;
+  }
+};
 
 export const useGroupsStore = create<GroupsState>()(
   devtools(
@@ -47,7 +80,7 @@ export const useGroupsStore = create<GroupsState>()(
         try {
           const response = await getGroups();
           set({
-            groups: response.data,
+            groups: response.data?.content,
             isLoading: false,
             lastFetchTime: Date.now(),
           });
@@ -66,7 +99,7 @@ export const useGroupsStore = create<GroupsState>()(
         try {
           const response = await getGroups();
           set({
-            groups: response.data,
+            groups: response.data?.content,
             isLoading: false,
             lastFetchTime: Date.now(),
           });
@@ -83,6 +116,8 @@ export const useGroupsStore = create<GroupsState>()(
 
       setSelectedGroup: (group) => {
         set({ selectedGroup: group });
+        // localStorage에 저장
+        saveSelectedGroupToStorage(group);
       },
 
       // React Query 데이터를 Store에 설정하는 액션
@@ -91,6 +126,36 @@ export const useGroupsStore = create<GroupsState>()(
           groups,
           lastFetchTime: Date.now(),
         });
+      },
+
+      // 저장된 그룹을 복원하거나 첫 번째 그룹을 선택하는 초기화 함수
+      initializeSelectedGroup: () => {
+        const { groups, selectedGroup } = get();
+
+        if (selectedGroup || groups.length === 0) {
+          return; // 이미 선택된 그룹이 있거나 그룹이 없으면 아무것도 하지 않음
+        }
+
+        // localStorage에서 저장된 그룹 복원 시도
+        const storedGroup = loadSelectedGroupFromStorage();
+
+        if (storedGroup) {
+          // 저장된 그룹이 현재 그룹 목록에 있는지 확인
+          const foundGroup = groups.find(
+            (group) => group.id === storedGroup.id,
+          );
+          if (foundGroup) {
+            set({ selectedGroup: foundGroup });
+            return;
+          }
+        }
+
+        // 저장된 그룹이 없거나 유효하지 않으면 첫 번째 그룹 선택
+        if (groups.length > 0) {
+          const firstGroup = groups[0];
+          set({ selectedGroup: firstGroup });
+          saveSelectedGroupToStorage(firstGroup);
+        }
       },
 
       // Selectors

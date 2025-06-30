@@ -24,14 +24,12 @@ export const useGroups = () => {
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("refreshToken");
+    // 로그아웃 시 선택된 그룹도 삭제
+    localStorage.removeItem("selectedGroup");
   };
-  const {
-    data: groups = [],
-    isLoading,
-    error,
-    refetch,
-    isError,
-  } = useGroupsQuery();
+
+  const { data: groups, isLoading, error, refetch, isError } = useGroupsQuery();
+
   const {
     groups: storeGroups,
     selectedGroup,
@@ -39,21 +37,29 @@ export const useGroups = () => {
     getGroupsByRole,
     getGroupById,
     setGroups,
+    initializeSelectedGroup, // 새로 추가된 함수
   } = useGroupsStore();
 
   // React Query 데이터를 Zustand Store에 동기화
   useEffect(() => {
-    if (groups.length > 0) {
-      setGroups(groups);
+    if (groups && groups.content.length > 0) {
+      setGroups(groups.content);
     }
   }, [groups, setGroups]);
+
+  // 그룹 데이터가 로드된 후 선택된 그룹 초기화
+  useEffect(() => {
+    if (groups && groups.content.length > 0) {
+      initializeSelectedGroup();
+    }
+  }, [groups, initializeSelectedGroup]);
 
   useEffect(() => {
     if (isError) {
       handleLogout();
       navigate("/login");
     }
-  }, [groups, setGroups]);
+  }, [isError, navigate]);
 
   return {
     groups: storeGroups, // Store의 데이터를 사용

@@ -1,21 +1,21 @@
 import { Modal, Text } from "@repo/ui";
 import React, { ReactNode } from "react";
-import formatDateTime from "@/utils/formatDateTime.ts";
+import displayDateTime from "@/utils/displayDateTime.ts";
 
 export type REQUEST_FORM_TYPE = {
-  id: string;
+  id: number;
   name: string;
   userId: string;
   phoneNumber?: string;
+  approved: boolean;
+  rejectReason?: string;
   requestAt?: string;
-  note?: string;
 };
 
 export interface RequestConfirmModalProps {
   open: boolean;
   onClose: () => void;
   title?: string;
-  onConfirm: (userData?: REQUEST_FORM_TYPE) => Promise<void> | void;
   requestData?: REQUEST_FORM_TYPE;
   children?: ReactNode;
   isLoading?: boolean; // 로딩 상태 추가
@@ -27,28 +27,19 @@ const RequestConfirmModal = ({
   open,
   onClose,
   title,
-  onConfirm,
   requestData,
   isLoading = false,
   rightBtn,
   leftBtn,
 }: RequestConfirmModalProps) => {
-  const onSubmit = async (data: REQUEST_FORM_TYPE) => {
-    try {
-      await onConfirm(data);
-    } catch (error) {
-      console.error("고객 등록 및 반려 실패:", error);
-    }
-  };
-
   return (
     <Modal
       open={open}
       onOpenChange={onClose}
       showCloseIcon={false}
       customSize={true}
-      width={"45vh"}
-      height={"35vh"}
+      width={"55vh"}
+      height={"45vh"}
       primaryButton={rightBtn}
       secondaryButton={leftBtn}
     >
@@ -58,40 +49,74 @@ const RequestConfirmModal = ({
             {title}
           </Text>
         </div>
-        <div className="my-2 px-4 text-left flex-1">
+        <div className="my-2 px-4 text-left flex-1 flex flex-col items-start justify-start gap-2">
           <div className="flex-col flex-1 justify-start items-center">
             <div>
-              <Text size="sm" className="text-gray-600">
+              <Text size="sm" bold>
                 이름
               </Text>
             </div>
             <div>
-              <Text size="sm" bold>
+              <Text variant={"secondary"} size="sm" bold>
                 {requestData?.name}
               </Text>
             </div>
           </div>
           <div className="flex-col flex-1 justify-start items-center">
             <div>
-              <Text size="sm" className="text-gray-600">
+              <Text size="sm" bold>
                 연락처
               </Text>
             </div>
             <div>
-              <Text size="sm" bold>
+              <Text variant={"secondary"} size="sm">
                 {requestData?.phoneNumber}
               </Text>
             </div>
           </div>
           <div className="flex-col flex-1 justify-start items-center">
             <div>
-              <Text size="sm" className="text-gray-600">
-                요청시간
+              <Text size="sm" bold>
+                반려동물 사이즈
               </Text>
             </div>
             <div>
+              <Text variant={"secondary"} size="sm">
+                5Kg
+              </Text>
+            </div>
+          </div>
+
+          <div className="flex-col flex-1 justify-start items-center">
+            <div>
               <Text size="sm" bold>
-                {formatDateTime(requestData?.requestAt || "")}
+                이용예정 날짜
+              </Text>
+            </div>
+            <div className={"flex justify-start items-center gap-2"}>
+              <div>
+                <Text variant={"secondary"} size="sm">
+                  {displayDateTime(requestData?.requestAt || "")}
+                </Text>
+              </div>
+              <div>~</div>
+              <div>
+                <Text variant={"secondary"} size="sm">
+                  {displayDateTime(requestData?.requestAt || "")}
+                </Text>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex-col flex-1 justify-start items-center">
+            <div>
+              <Text size="sm" bold>
+                이용 시간
+              </Text>
+            </div>
+            <div>
+              <Text variant={"secondary"} size="sm">
+                3 시간
               </Text>
             </div>
           </div>

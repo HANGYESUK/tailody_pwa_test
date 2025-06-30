@@ -17,12 +17,6 @@ export default function ManagerContainer({
 
   const { user } = useUser();
 
-  useEffect(() => {
-    if (groups.length > 0 && !selectedGroup) {
-      setSelectedGroup(groups[0]);
-    }
-  }, [groups, selectedGroup, setSelectedGroup]);
-
   const groupSelectOption = useMemo(() => {
     return groups.map((item) => ({
       label: item.name,
