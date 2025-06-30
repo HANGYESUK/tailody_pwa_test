@@ -37,9 +37,10 @@ const getToken = (): string | null => {
   return localStorage.getItem("token");
 };
 
+// 원본
 const refreshTokenAsync = async (): Promise<string | null> => {
-  const refreshToken = localStorage.getItem("refreshToken");
-  if (!refreshToken || !axiosInstance) return null;
+  const previousRefreshToken = localStorage.getItem("refreshToken");
+  if (!previousRefreshToken || !axiosInstance) return null;
 
   try {
     // axios 인스턴스를 직접 사용하여 refresh 요청
@@ -48,32 +49,26 @@ const refreshTokenAsync = async (): Promise<string | null> => {
       {},
       {
         headers: {
-          "Refresh-Token": `Bearer ${refreshToken}`,
+          "Refresh-Token": `Bearer ${previousRefreshToken}`,
         },
       },
     );
 
-    const accessTokenValue = response.headers?.authorization;
-    const refreshTokenValue = response.headers?.["refresh-token"];
+    // @ts-ignore
+    const token = response?.data?.data?.tokenInfo.accessToken;
+    // @ts-ignore
+    const refreshToken = response?.data?.data?.tokenInfo.refreshToken;
 
-    if (accessTokenValue) {
-      // 서버에서 받은 토큰이 'Bearer '로 시작하면 제거
-      const tokenPared = accessTokenValue.startsWith("Bearer ")
-        ? accessTokenValue.substring(7)
-        : accessTokenValue;
-      const refreshTokenParsed = refreshTokenValue?.startsWith("Bearer ")
-        ? refreshTokenValue.substring(7)
-        : refreshTokenValue;
-
-      localStorage.setItem("token", tokenPared);
-      if (refreshTokenParsed) {
-        localStorage.setItem("refreshToken", refreshTokenParsed);
+    if (token) {
+      localStorage.setItem("token", token);
+      if (refreshToken) {
+        localStorage.setItem("refreshToken", refreshToken);
       }
-      return tokenPared;
+      return token;
     }
-
     return null;
-  } catch {
+  } catch (error) {
+    console.error("refreshToken Error", error);
     return null;
   }
 };
@@ -98,20 +93,18 @@ export const setupWebManageInterceptors = (): InterceptorManager => {
     },
     response: {
       onFulfilled: (response: AxiosResponse<APIResponse<unknown>>) => {
-        const token = response.headers?.authorization;
-        const refreshTokenHeader = response.headers?.["refresh-token"];
+        // @ts-ignore
+        if (response?.data?.data?.tokenInfo) {
+          // @ts-ignore
+          const token = response?.data?.data?.tokenInfo.accessToken;
+          // @ts-ignore
+          const refreshToken = response?.data?.data?.tokenInfo.refreshToken;
 
-        if (token) {
-          const tokenValue = token.startsWith("Bearer ")
-            ? token.substring(7)
-            : token;
-          const refreshTokenValue = refreshTokenHeader?.startsWith("Bearer ")
-            ? refreshTokenHeader.substring(7)
-            : refreshTokenHeader;
-
-          localStorage.setItem("token", tokenValue);
-          if (refreshTokenValue) {
-            localStorage.setItem("refreshToken", refreshTokenValue);
+          if (token) {
+            localStorage.setItem("token", token);
+            if (refreshToken) {
+              localStorage.setItem("refreshToken", refreshToken);
+            }
           }
         }
         return response;
