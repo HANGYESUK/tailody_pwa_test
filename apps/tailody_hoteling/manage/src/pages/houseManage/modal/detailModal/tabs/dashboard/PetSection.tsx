@@ -2,9 +2,8 @@ import { Badge, Button, Card, Checkbox, Text, toastMessage } from "@repo/ui";
 import ImageCard from "@/components/common/ImageCard.tsx";
 import * as React from "react";
 import { useState } from "react";
-import { PetInfo } from "@repo/api/@types/admin/user.ts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { postHouseCheckout } from "@repo/api";
+import { PetInfo, postHouseCheckout } from "@repo/api";
 import { useNavigate } from "react-router";
 
 interface PetSectionProps extends PetInfo {

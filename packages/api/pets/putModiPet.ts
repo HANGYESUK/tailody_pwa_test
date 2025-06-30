@@ -1,5 +1,6 @@
 import { apiClient } from "../httpsClient";
 import { GENDER_ENUM, PET_OWNERSHIP_STATUS_ENUM } from "../@types/pet";
+import { APIResponse } from "@api/@types";
 
 export interface PutModifiedPetsParams {
   pathParams: {
@@ -49,7 +50,7 @@ export interface PutModifiedPetsResponse {
 export default async function putModiPet({
   pathParams,
   bodyParams,
-}: PutModifiedPetsParams) {
+}: PutModifiedPetsParams): Promise<APIResponse<PutModifiedPetsResponse>> {
   return apiClient.put<PutModifiedPetsResponse>(
     `/api/v1/pets/${pathParams.petId}`,
     { ...bodyParams },

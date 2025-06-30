@@ -1,4 +1,5 @@
 import { apiClient } from "../httpsClient";
+import { APIResponse } from "@api/@types";
 
 export interface PostPetReplaceResidentsParams {
   pathParams?: { houseId: string };
@@ -34,7 +35,9 @@ export interface PostPetReplaceResidentsResponse {
 export default async function postPetReplaceResidents({
   pathParams,
   bodyParams,
-}: PostPetReplaceResidentsParams) {
+}: PostPetReplaceResidentsParams): Promise<
+  APIResponse<PostPetReplaceResidentsResponse>
+> {
   return apiClient.post<PostPetReplaceResidentsResponse>(
     `/api/v1/pets/houses/${pathParams?.houseId}/replace-residents`,
     { ...bodyParams },

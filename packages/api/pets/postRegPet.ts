@@ -1,5 +1,6 @@
 import { apiClient } from "../httpsClient";
 import { GENDER_ENUM, PET_OWNERSHIP_STATUS_ENUM } from "../@types/pet";
+import { APIResponse } from "@api/@types";
 
 export type PostRegPetsParams = {
   bodyParams: {
@@ -43,6 +44,8 @@ export type PostRegPetsResponse = {
   profileImageUrl: string;
 };
 
-export default async function postRegPet({ bodyParams }: PostRegPetsParams) {
+export default async function postRegPet({
+  bodyParams,
+}: PostRegPetsParams): Promise<APIResponse<PostRegPetsResponse>> {
   return apiClient.post<PostRegPetsResponse>(`/api/v1/pets`, { ...bodyParams });
 }

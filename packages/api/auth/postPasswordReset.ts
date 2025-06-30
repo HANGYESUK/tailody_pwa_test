@@ -1,4 +1,5 @@
 import { apiClient } from "../httpsClient";
+import { APIResponse } from "@api/@types";
 
 export interface PatchPasswordResetParams {
   bodyParams: {
@@ -10,7 +11,7 @@ export interface PatchPasswordResetParams {
 export default async function patchPasswordReset({
   bodyParams,
   resetToken,
-}: PatchPasswordResetParams) {
+}: PatchPasswordResetParams): Promise<APIResponse<null>> {
   return apiClient.patch<null>(
     `/api/v1/me/password`,
     {

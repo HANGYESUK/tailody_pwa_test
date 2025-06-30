@@ -1,4 +1,5 @@
-import { apiClient, APIResponse } from "../httpsClient";
+import { apiClient } from "../httpsClient";
+import { APIResponse } from "@api/@types";
 
 export interface PostEmailVerifyParams {
   bodyParams: {
@@ -8,8 +9,8 @@ export interface PostEmailVerifyParams {
 
 export default async function postEmailVerify({
   bodyParams,
-}: PostEmailVerifyParams) {
-  return apiClient.post<APIResponse<null>>(`/api/v1/auth/email-verification`, {
+}: PostEmailVerifyParams): Promise<APIResponse<null>> {
+  return apiClient.post<null>(`/api/v1/auth/email-verification`, {
     ...bodyParams,
   });
 }

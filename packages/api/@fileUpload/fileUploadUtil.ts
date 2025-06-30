@@ -45,8 +45,6 @@ export const uploadFile = async (file: File): Promise<FileUploadResult> => {
       },
     });
 
-    console.log("uploadResult", uploadResult);
-
     return {
       fileUrl,
       filename,
@@ -55,8 +53,6 @@ export const uploadFile = async (file: File): Promise<FileUploadResult> => {
       success: true,
     };
   } catch (error) {
-    console.error("File upload failed:", error);
-
     return {
       fileUrl: "",
       filename: "",

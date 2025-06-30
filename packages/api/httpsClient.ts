@@ -7,20 +7,7 @@ import axios, {
 } from "axios";
 
 import { getConfig } from "./apiConfig";
-
-export interface APIResponse<T> extends APIErrorResponse {
-  success?: boolean;
-  code?: string;
-  message?: string;
-  data?: T;
-}
-
-export interface APIErrorResponse {
-  timestamp?: string;
-  status?: number;
-  error?: string;
-  path?: string;
-}
+import { APIResponse } from "@api/@types";
 
 export interface HttpClientConfig extends Omit<AxiosRequestConfig, "baseURL"> {
   retryCount?: number;

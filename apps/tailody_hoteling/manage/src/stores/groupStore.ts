@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
-import { MEMBER_ROLE_ENUM } from "@repo/api/@types/group.ts";
-import { getGroups } from "@repo/api";
+import { getGroups, MEMBER_ROLE_ENUM } from "@repo/api";
 
 export type Group = {
   id: number;

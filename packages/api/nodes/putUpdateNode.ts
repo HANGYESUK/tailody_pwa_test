@@ -1,6 +1,5 @@
 import { apiClient } from "../httpsClient";
-import { COMMAND_ENUM } from "../@types/nodes";
-import { RequestParamsType } from "@common/types";
+import { APIResponse, RequestParamsType } from "@common/types";
 
 export interface PutUpdateNodeBodyParams {
   groupId: number;
@@ -49,7 +48,7 @@ export default async function putUpdateNode({
   PutUpdateNodePathParams,
   PutUpdateNodeBodyParams,
   unknown
->) {
+>): Promise<APIResponse<PutUpdateNodeResponse>> {
   return apiClient.put<PutUpdateNodeResponse>(
     `/api/v1/nodes/${pathParams?.nodeId}`,
     bodyParams,

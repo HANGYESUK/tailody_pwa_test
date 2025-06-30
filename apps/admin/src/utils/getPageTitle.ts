@@ -1,6 +1,6 @@
 const getPageTitle = (pathName: string) => {
   switch (pathName) {
-    case "/user-manage":
+    case "/webview-manage":
       return "사용자 관리";
     case "/house-manage":
       return "하우스 관리";

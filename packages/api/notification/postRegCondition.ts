@@ -1,5 +1,6 @@
 import { apiClient } from "../httpsClient";
 import { CONDITION_OPTION_TYPE } from "../@types/metric";
+import { APIResponse } from "@api/@types";
 
 export interface PostRegConditionParams {
   pathParams: {
@@ -37,7 +38,7 @@ export type PostRegConditionResponse = {
 export default async function postRegCondition({
   pathParams,
   bodyParams,
-}: PostRegConditionParams) {
+}: PostRegConditionParams): Promise<APIResponse<PostRegConditionResponse>> {
   return apiClient.post<PostRegConditionResponse>(
     `/api/v1/anomalies/conditions/nodes/${pathParams.nodeId}`,
     { ...bodyParams },

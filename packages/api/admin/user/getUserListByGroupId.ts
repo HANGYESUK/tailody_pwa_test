@@ -1,5 +1,5 @@
 import { apiClient } from "../../httpsClient";
-import { RequestParamsType } from "@common/types";
+import { APIResponse, RequestParamsType } from "@common/types";
 import { MEMBER_ROLE_ENUM } from "@api/@types/group";
 
 export type GetUserListByGroupIdQueryParamsType = {
@@ -26,7 +26,7 @@ export default async function getUserListByGroupId({
   GetUserListByGroupIdPathParamsType,
   unknown,
   GetUserListByGroupIdQueryParamsType
->) {
+>): Promise<APIResponse<GetUserListByGroupIdResponse[]>> {
   return apiClient.get<GetUserListByGroupIdResponse[]>(
     `/api/v1/groups/${pathParams?.groupId}/members`,
     {

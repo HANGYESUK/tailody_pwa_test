@@ -55,7 +55,7 @@ const SideNavbar = () => {
       title: "사용자 관리",
       url: "/user-manage",
       icon: Inbox,
-      active: location.pathname.includes("user-manage"),
+      active: location.pathname.includes("webview-manage"),
     },
     {
       title: "하우스 관리",

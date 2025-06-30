@@ -575,7 +575,7 @@ const ConfirmModal = ({
   return (
     <Modal
       open={open}
-      onOpenChange={(open) => {
+      onOpenChange={() => {
         if (!open) onClose();
       }}
       primaryButton={

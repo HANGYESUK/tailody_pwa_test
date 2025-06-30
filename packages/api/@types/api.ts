@@ -1,5 +1,9 @@
 // types/api.ts
-export type RequestParamsType<P = unknown, B = unknown, Q = unknown> = {
+export type RequestParamsType<
+  P = unknown | undefined,
+  B = unknown | undefined,
+  Q = unknown | undefined,
+> = {
   /**
    * URL 경로 파라미터 (예: /users/:userId)
    */
@@ -11,7 +15,21 @@ export type RequestParamsType<P = unknown, B = unknown, Q = unknown> = {
   bodyParams?: B;
 
   /**
-   * URL 쿼리 파라미터 (예: ?page=1&limit=10)
+   * URL 쿼리 파라미터 (예: ?page.tsx=1&limit=10)
    */
   queryParams?: Q;
 };
+
+export interface APIResponse<T = any> extends APIErrorResponse {
+  success?: boolean;
+  code?: string;
+  message?: string;
+  data?: T;
+}
+
+export interface APIErrorResponse {
+  timestamp?: string;
+  status?: number;
+  error?: string;
+  path?: string;
+}

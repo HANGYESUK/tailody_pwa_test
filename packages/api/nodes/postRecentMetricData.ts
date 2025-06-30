@@ -1,5 +1,6 @@
 import { apiClient } from "../httpsClient";
 import { COMMAND_ENUM } from "../@types/nodes";
+import { APIResponse } from "@api/@types";
 
 export interface PostRecentMetricDataParams {
   pathParams: {
@@ -33,7 +34,9 @@ export type PostRecentMetricDataResponse = {
 
 export default async function postRecentMetricData({
   pathParams,
-}: PostRecentMetricDataParams) {
+}: PostRecentMetricDataParams): Promise<
+  APIResponse<PostRecentMetricDataResponse>
+> {
   return apiClient.post<PostRecentMetricDataResponse>(
     `/api/v1/nodes/${pathParams.nodeId}/control/${pathParams.command}`,
   );

@@ -1,5 +1,5 @@
 import { apiClient } from "../../httpsClient";
-import { RequestParamsType } from "@common/types";
+import { APIResponse, RequestParamsType } from "@common/types";
 import { GENDER_ENUM } from "@api/@types/pet";
 
 export type PutAdminPetUpdatePathParams = {
@@ -44,7 +44,7 @@ export default async function putAdminPetUpdate({
   PutAdminPetUpdatePathParams,
   PutAdminPetUpdateBodyParams,
   unknown
->) {
+>): Promise<APIResponse<PutAdminPetUpdateResponse>> {
   return apiClient.put<PutAdminPetUpdateResponse>(
     `/admin/api/pets/${pathParams?.petId}`,
     {

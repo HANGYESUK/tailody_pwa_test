@@ -1,9 +1,19 @@
 export { default as getGroups } from "./getGroups";
+export { default as getGroupDetail } from "./getGroupDetail";
 export { default as getMemberDetailsByGroupId } from "./getMemberDetailsByGroupId";
+export { default as getMyGroups } from "./getMyGroups";
 
-export type { GetGroupsResponse } from "./getGroups";
+export type { GetGroupsResponse, GetGroupsContent } from "./getGroups";
 export type {
+  GetGroupDetailResponse,
+  GetGroupDetailPathParams,
+} from "./getGroupDetail";
+
+export type {
+  GetMemberDetailsByGroupIdContent,
   GetMemberDetailsByGroupIdQueryParams,
   GetMemberDetailsByGroupIdPathParams,
   GetMemberDetailsByGroupIdResponse,
 } from "./getMemberDetailsByGroupId";
+
+export type { GetMyGroupsResponse, GetMyGroupsContent } from "./getMyGroups";

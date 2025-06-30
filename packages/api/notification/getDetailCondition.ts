@@ -1,5 +1,6 @@
 import { apiClient } from "../httpsClient";
 import { CONDITION_OPTION_TYPE } from "../@types/metric";
+import { APIResponse } from "@api/@types";
 
 export interface GetDetailConditionsPathParams {
   pathParams: {
@@ -27,7 +28,9 @@ export interface GetDetailConditionsResponse {
 
 export default async function getDetailConditions({
   pathParams,
-}: GetDetailConditionsPathParams) {
+}: GetDetailConditionsPathParams): Promise<
+  APIResponse<GetDetailConditionsResponse>
+> {
   return apiClient.get<GetDetailConditionsResponse>(
     `/api/v1/anomalies/conditions/nodes/${pathParams.nodeId}/conditions/${pathParams.conditionId}`,
   );

@@ -22,9 +22,9 @@ import {
   GetNodesStatusSummaryResponse,
   getNotifications,
   GetNotificationsContent,
+  METRIC_ENUM,
+  NOTICE_ENUM,
 } from "@repo/api";
-import { METRIC_ENUM } from "@repo/api/@types/metric";
-import { NOTICE_ENUM } from "@repo/api/@types/notification.ts";
 import formatDateTime from "@/utils/formatDateTime.ts";
 import { useGroups } from "@/hook/useGroups.ts";
 

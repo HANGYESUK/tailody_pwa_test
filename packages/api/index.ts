@@ -1,3 +1,4 @@
+export * from "./@fileUpload/index";
 export * from "./admin/index";
 export * from "./auth/index";
 export * from "./group/index";
@@ -9,4 +10,5 @@ export * from "./notification/index";
 export * from "./pets/index";
 export * from "./report/index";
 export * from "./httpsClient";
-export * from "./@types/api";
+export * from "./apiConfig";
+export * from "./@types/index";

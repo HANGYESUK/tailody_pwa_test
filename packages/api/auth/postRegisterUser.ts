@@ -1,5 +1,5 @@
-import { apiClient, APIResponse } from "../httpsClient";
-import { RequestParamsType } from "@common/types";
+import { apiClient } from "../httpsClient";
+import { APIResponse, RequestParamsType } from "@common/types";
 
 export interface PostRegisterBodyParams {
   email: string;

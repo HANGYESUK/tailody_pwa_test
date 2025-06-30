@@ -1,5 +1,5 @@
 import { apiClient } from "../httpsClient";
-import { RequestParamsType } from "@common/types";
+import { APIResponse, RequestParamsType } from "@common/types";
 import { HOUSE_SIZE_ENUM, PRODUCT_TYPE_ENUM } from "@api/@types/nodes";
 
 export type GetHouseUsagesByGroupIdPathParams = {
@@ -41,7 +41,7 @@ export default async function getHouseUsagesByGroupId({
   GetHouseUsagesByGroupIdPathParams,
   unknown,
   GetHouseUsagesByGroupIdQueryParams
->) {
+>): Promise<APIResponse<GetHouseUsagesByGroupIdResponse>> {
   return apiClient.get<GetHouseUsagesByGroupIdResponse>(
     `/api/v1//house-usages/groups/${pathParams?.groupId}/assignment`,
     { params: queryParams },

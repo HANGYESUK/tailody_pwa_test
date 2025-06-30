@@ -1,4 +1,5 @@
 import { apiClient } from "../httpsClient";
+import { APIResponse } from "@api/@types";
 
 export type GetHouseAssignmentParams = {
   queryParams: {
@@ -22,7 +23,7 @@ export type GetHouseAssignmentResponse = {
 
 export default async function getHouseAssignment({
   queryParams,
-}: GetHouseAssignmentParams) {
+}: GetHouseAssignmentParams): Promise<APIResponse<GetHouseAssignmentResponse>> {
   return apiClient.get<GetHouseAssignmentResponse>(
     `/api/v1/houses/stats/assignment`,
     { params: queryParams },

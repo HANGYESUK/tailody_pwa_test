@@ -1,5 +1,6 @@
 import { apiClient } from "../httpsClient";
 import { METRIC_ENUM } from "../@types/metric";
+import { APIResponse } from "@api/@types";
 
 export type GetMetricQueryParams = {
   nodeId: number;
@@ -25,7 +26,7 @@ export type GetMetricQueryResponse = {
 
 export default async function getMetricsQuery(
   queryParams: GetMetricQueryParams,
-) {
+): Promise<APIResponse<GetMetricQueryResponse>> {
   return apiClient.get<GetMetricQueryResponse>(`/api/v1/metrics/query`, {
     params: { ...queryParams },
   });

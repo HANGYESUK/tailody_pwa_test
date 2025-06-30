@@ -18,11 +18,24 @@
     "allowSyntheticDefaultImports": true,
     "baseUrl": ".",
     "paths": {
-      "@api/*": ["./*"],
+      "@api/*": ["./src/*", "./*"],
+      "@api/@types/*": ["./@types/*"],
       "@common/types": ["./@types/api.ts"]
     },
     "rootDir": "."
   },
-  "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.test.tsx", "tsup.config.ts"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "@types/**/*.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "tsup.config.ts"
+  ]
 }

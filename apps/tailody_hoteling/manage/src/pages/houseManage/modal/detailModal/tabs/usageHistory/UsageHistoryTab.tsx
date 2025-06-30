@@ -7,8 +7,7 @@ import FunctionLayout from "@/components/layout/FunctionLayout.tsx";
 import SearchLayout from "@/components/layout/SearchLayout.tsx";
 import { useGroups } from "@/hook/useGroups.ts";
 import { useQuery } from "@tanstack/react-query";
-import { GetHouseUsagesHistoryContent } from "@repo/api";
-import getHouseUsagesHistory from "@repo/api/house-usages/getHouseUsagesHistory.ts";
+import { getHouseUsagesHistory, GetHouseUsagesHistoryContent } from "@repo/api";
 
 // 검색 폼 타입 정의
 interface SearchFormData {

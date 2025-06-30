@@ -1,4 +1,5 @@
-import { apiClient, APIResponse } from "../httpsClient";
+import { apiClient } from "../httpsClient";
+import { APIResponse } from "@api/@types";
 
 export interface PostPasswordResetRequestParams {
   bodyParams: {
@@ -8,11 +9,8 @@ export interface PostPasswordResetRequestParams {
 
 export default async function postPasswordResetRequest({
   bodyParams,
-}: PostPasswordResetRequestParams) {
-  return apiClient.post<APIResponse<null>>(
-    `/api/v1/auth/password/password-reset-request`,
-    {
-      ...bodyParams,
-    },
-  );
+}: PostPasswordResetRequestParams): Promise<APIResponse<null>> {
+  return apiClient.post<null>(`/api/v1/auth/password/password-reset-request`, {
+    ...bodyParams,
+  });
 }

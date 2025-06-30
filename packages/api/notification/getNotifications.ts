@@ -2,11 +2,12 @@ import { apiClient } from "../httpsClient";
 import { METRIC_ENUM } from "../@types/metric";
 import { CONTROL_ENUM } from "../@types/nodes";
 import {
-  CHANNEL_ENUM,
+  NOTIFICATION_CHANNEL_ENUM,
   NOTICE_ENUM,
   SOURCE_ENUM,
-  STATUS_ENUM,
+  NOTIFICATION_STATUS_ENUM,
 } from "../@types/notification";
+import { APIResponse } from "@api/@types";
 
 export interface GetNotificationsQueryParams {
   nodeId?: string;
@@ -20,10 +21,10 @@ export interface GetNotificationsQueryParams {
 export type GetNotificationsContent = {
   // TODO DTO에 맞춰 수정 예정 25.03.21
   id: number;
-  channel: CHANNEL_ENUM;
+  channel: NOTIFICATION_CHANNEL_ENUM;
   type: NOTICE_ENUM;
   sourceType: SOURCE_ENUM;
-  status: STATUS_ENUM;
+  status: NOTIFICATION_STATUS_ENUM;
   read: boolean;
   createdAt: string;
   message: string;
@@ -45,7 +46,7 @@ export type GetNotificationsResponse = {
 
 export default async function getNotifications(
   queryParams?: GetNotificationsQueryParams,
-) {
+): Promise<APIResponse<GetNotificationsResponse>> {
   return apiClient.get<GetNotificationsResponse>(`/api/v1/notifications`, {
     params: queryParams,
   });

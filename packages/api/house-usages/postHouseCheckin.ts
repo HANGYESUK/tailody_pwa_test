@@ -1,15 +1,15 @@
-import { apiClient, APIResponse } from "../httpsClient";
-import { RequestParamsType } from "@common/types";
+import { apiClient } from "../httpsClient";
+import { APIResponse, RequestParamsType } from "@common/types";
 
 export interface PostHouseCheckinPathParams {
-  groupId: string;
+  groupId: number;
 }
 
 export interface PostHouseCheckinBodyParams {
   houseId: number;
   petIds: string[];
   userId: string;
-  checkInTime: string;
+  checkInTime?: string;
   note: string;
 }
 
@@ -20,8 +20,8 @@ export default async function postHouseCheckin({
   PostHouseCheckinPathParams,
   PostHouseCheckinBodyParams,
   unknown
->) {
-  return apiClient.post<APIResponse<null>>(
+>): Promise<APIResponse<null>> {
+  return apiClient.post<null>(
     `/api/v1/house-usages/groups/${pathParams?.groupId}/check-in`,
     {
       ...bodyParams,
