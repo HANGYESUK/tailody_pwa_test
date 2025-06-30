@@ -166,7 +166,7 @@ function Calendar({
             "text-muted-foreground rounded-md w-full font-normal text-[0.8rem]",
           row: "flex w-full mt-2",
           cell: cn(
-            "relative p-0 text-center text-sm flex-1 focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-accent [&:has([aria-selected].day-outside)]:bg-accent/50 [&:has([aria-selected].day-range-end)]:rounded-r-md",
+            "relative p-0 text-center text-sm flex-1 focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-primary/10 [&:has([aria-selected].day-outside)]:bg-primary/5 [&:has([aria-selected].day-range-end)]:rounded-r-md",
             props.mode === "range"
               ? "[&:has(>.day-range-end)]:rounded-r-md [&:has(>.day-range-start)]:rounded-l-md first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md"
               : "[&:has([aria-selected])]:rounded-md",
@@ -178,12 +178,12 @@ function Calendar({
           day_range_start: "day-range-start",
           day_range_end: "day-range-end",
           day_selected:
-            "bg-accent text-white hover:bg-accent hover:text-white focus:bg-accent focus:text-white", // 선택된 날짜 스타일
+            "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground", // 선택된 날짜를 primary 색상으로 변경
           day_outside:
-            "day-outside text-muted-foreground aria-selected:bg-accent/90 aria-selected:text-white", // 선택된 바깥 날짜도 동일한 스타일 적용
+            "day-outside text-muted-foreground aria-selected:bg-primary/90 aria-selected:text-primary-foreground", // 선택된 바깥 날짜도 primary 색상 적용
           day_disabled: "text-muted-foreground opacity-50",
           day_range_middle:
-            "aria-selected:bg-accent aria-selected:text-accent-foreground",
+            "aria-selected:bg-primary/20 aria-selected:text-primary",
           day_hidden: "invisible",
           ...classNames,
         }}

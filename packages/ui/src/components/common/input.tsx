@@ -9,8 +9,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { Calendar } from "./calendar";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns/format";
-import { cva, VariantProps } from "class-variance-authority";
 import { Skeleton } from "./skeleton";
+import { Text } from "./text";
+import { toastMessage } from "../Toast";
 
 // 상태 타입 정의
 type StatusType = "error" | "success" | "warning";
@@ -261,6 +262,9 @@ const TimeSelector = ({
   onAmPmChange,
   showSeconds = false,
   is24Hour = false,
+  minDateTime,
+  maxDateTime,
+  selectedDate,
 }: {
   hours: number;
   minutes: number;
@@ -272,6 +276,9 @@ const TimeSelector = ({
   onAmPmChange: (ampm: "AM" | "PM") => void;
   showSeconds?: boolean;
   is24Hour?: boolean;
+  minDateTime?: Date;
+  maxDateTime?: Date;
+  selectedDate?: Date;
 }) => {
   const displayHours = is24Hour
     ? hours
@@ -281,126 +288,221 @@ const TimeSelector = ({
         ? hours - 12
         : hours;
 
+  // 입력값이 완전히 지워졌을 때 0으로 처리하는 헬퍼 함수
+  const handleNumberInput = (value: string, min: number, max: number) => {
+    if (value === "" || value === null || value === undefined) {
+      return 0;
+    }
+    const numValue = parseInt(value) || 0;
+    return Math.max(min, Math.min(max, numValue));
+  };
+
+  // 시간 유효성 검사 함수
+  const isTimeValid = (
+    targetHour: number,
+    targetMinute: number,
+    targetSecond: number,
+  ) => {
+    if (!selectedDate) return true;
+
+    const currentDateTime = new Date(selectedDate);
+    currentDateTime.setHours(targetHour, targetMinute, targetSecond, 0);
+
+    // minDateTime 체크
+    if (minDateTime) {
+      const selectedDateOnly = new Date(selectedDate);
+      selectedDateOnly.setHours(0, 0, 0, 0);
+      const minDateOnly = new Date(minDateTime);
+      minDateOnly.setHours(0, 0, 0, 0);
+
+      // 같은 날짜인 경우에만 시간 체크
+      if (selectedDateOnly.getTime() === minDateOnly.getTime()) {
+        if (currentDateTime < minDateTime) {
+          return false;
+        }
+      }
+    }
+
+    // maxDateTime 체크
+    if (maxDateTime) {
+      const selectedDateOnly = new Date(selectedDate);
+      selectedDateOnly.setHours(0, 0, 0, 0);
+      const maxDateOnly = new Date(maxDateTime);
+      maxDateOnly.setHours(0, 0, 0, 0);
+
+      // 같은 날짜인 경우에만 시간 체크
+      if (selectedDateOnly.getTime() === maxDateOnly.getTime()) {
+        if (currentDateTime > maxDateTime) {
+          return false;
+        }
+      }
+    }
+
+    return true;
+  };
+
+  // 시간 증가/감소 핸들러
+  const handleHoursChange = (increment: boolean) => {
+    const maxHour = is24Hour ? 23 : 12;
+    const minHour = is24Hour ? 0 : 1;
+
+    let newHours = displayHours;
+    if (increment) {
+      newHours = newHours >= maxHour ? minHour : newHours + 1;
+    } else {
+      newHours = newHours <= minHour ? maxHour : newHours - 1;
+    }
+
+    let actualHours = newHours;
+    if (!is24Hour) {
+      actualHours =
+        ampm === "PM" && newHours !== 12
+          ? newHours + 12
+          : ampm === "AM" && newHours === 12
+            ? 0
+            : ampm === "PM" && newHours === 12
+              ? 12
+              : newHours;
+    }
+
+    if (isTimeValid(actualHours, minutes, seconds)) {
+      onHoursChange(actualHours);
+    } else {
+      toastMessage({
+        message: "현재 시간보다 적습니다.",
+        type: "warning",
+      });
+    }
+  };
+
+  // 공통 버튼 스타일
+  const buttonStyle =
+    "w-6 h-6 flex items-center justify-center text-xs border border-border rounded hover:bg-accent hover:text-accent-foreground transition-colors";
+
+  // 시간 입력 컴포넌트
+  const TimeInputWithButtons = ({
+    value,
+    onIncrement,
+    onDecrement,
+    label,
+  }: {
+    value: number;
+    onIncrement: () => void;
+    onDecrement: () => void;
+    label: string;
+  }) => (
+    <div className="flex flex-col items-center justify-center gap-1">
+      <Text className={buttonStyle} onClick={onIncrement}>
+        업
+      </Text>
+      <div className="flex items-center gap-2">
+        <div
+          className={cn(
+            "w-12 h-8 flex items-center justify-center text-sm font-mono border border-border rounded-md bg-background",
+            !isTimeValid(hours, minutes, seconds) && "border-red-500",
+          )}
+        >
+          {value.toString().padStart(2, "0")}
+        </div>
+        <label className="text-xs text-muted-foreground mt-1">{label}</label>
+      </div>
+      <Text className={buttonStyle} onClick={onDecrement}>
+        다운
+      </Text>
+    </div>
+  );
+
   return (
     <div className="border-t border-border p-4">
-      <div className="text-sm font-medium mb-3 text-center">시간 선택</div>
       <div className="flex items-center justify-center gap-2">
-        {/* 시간 */}
-        <div className="flex flex-col items-center">
-          <button
-            type="button"
-            className="w-8 h-8 flex items-center justify-center text-xs border border-border rounded hover:bg-accent hover:text-accent-foreground"
-            onClick={() => {
-              if (is24Hour) {
-                onHoursChange(hours === 23 ? 0 : hours + 1);
-              } else {
-                const newHours = displayHours === 12 ? 1 : displayHours + 1;
-                const actualHours =
-                  ampm === "PM" && newHours !== 12
-                    ? newHours + 12
-                    : ampm === "AM" && newHours === 12
-                      ? 0
-                      : ampm === "PM" && newHours === 12
-                        ? 12
-                        : newHours;
-                onHoursChange(actualHours);
-              }
-            }}
-          >
-            ▲
-          </button>
-          <div className="w-12 h-8 flex items-center justify-center text-sm font-mono border border-border rounded-md bg-background">
-            {String(displayHours).padStart(2, "0")}
-          </div>
-          <button
-            type="button"
-            className="w-8 h-8 flex items-center justify-center text-xs border border-border rounded hover:bg-accent hover:text-accent-foreground"
-            onClick={() => {
-              if (is24Hour) {
-                onHoursChange(hours === 0 ? 23 : hours - 1);
-              } else {
-                const newHours = displayHours === 1 ? 12 : displayHours - 1;
-                const actualHours =
-                  ampm === "PM" && newHours !== 12
-                    ? newHours + 12
-                    : ampm === "AM" && newHours === 12
-                      ? 0
-                      : ampm === "PM" && newHours === 12
-                        ? 12
-                        : newHours;
-                onHoursChange(actualHours);
-              }
-            }}
-          >
-            ▼
-          </button>
+        {/* 시간 입력 */}
+        <div className="flex items-center gap-2">
+          <TimeInputWithButtons
+            value={displayHours}
+            onIncrement={() => handleHoursChange(true)}
+            onDecrement={() => handleHoursChange(false)}
+            label="시"
+          />
         </div>
 
-        <span className="text-lg font-bold">:</span>
+        <span className="text-lg font-bold mt-4">:</span>
 
-        {/* 분 */}
-        <div className="flex flex-col items-center">
-          <button
-            type="button"
-            className="w-8 h-8 flex items-center justify-center text-xs border border-border rounded hover:bg-accent hover:text-accent-foreground"
-            onClick={() => onMinutesChange(minutes === 59 ? 0 : minutes + 1)}
-          >
-            ▲
-          </button>
-          <div className="w-12 h-8 flex items-center justify-center text-sm font-mono border border-border rounded-md bg-background">
-            {String(minutes).padStart(2, "0")}
-          </div>
-          <button
-            type="button"
-            className="w-8 h-8 flex items-center justify-center text-xs border border-border rounded hover:bg-accent hover:text-accent-foreground"
-            onClick={() => onMinutesChange(minutes === 0 ? 59 : minutes - 1)}
-          >
-            ▼
-          </button>
+        {/* 분 입력 */}
+        <div className="flex items-center gap-2">
+          <input
+            type="number"
+            min={0}
+            max={59}
+            value={minutes}
+            onChange={(e) => {
+              const newValue = parseInt(e.target.value) || 0;
+              onMinutesChange(Math.max(0, Math.min(59, newValue)));
+            }}
+            className={cn(
+              "w-12 h-8 text-center text-sm font-mono border border-border rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-ring",
+              !isTimeValid(hours, minutes, seconds) && "border-red-500",
+            )}
+          />
+          <label className="text-xs text-muted-foreground mb-1">분</label>
         </div>
 
         {showSeconds && (
           <>
-            <span className="text-lg font-bold">:</span>
-            {/* 초 */}
-            <div className="flex flex-col items-center">
-              <button
-                type="button"
-                className="w-8 h-8 flex items-center justify-center text-xs border border-border rounded hover:bg-accent hover:text-accent-foreground"
-                onClick={() =>
-                  onSecondsChange(seconds === 59 ? 0 : seconds + 1)
-                }
-              >
-                ▲
-              </button>
-              <div className="w-12 h-8 flex items-center justify-center text-sm font-mono border border-border rounded-md bg-background">
-                {String(seconds).padStart(2, "0")}
-              </div>
-              <button
-                type="button"
-                className="w-8 h-8 flex items-center justify-center text-xs border border-border rounded hover:bg-accent hover:text-accent-foreground"
-                onClick={() =>
-                  onSecondsChange(seconds === 0 ? 59 : seconds - 1)
-                }
-              >
-                ▼
-              </button>
+            <span className="text-lg font-bold mt-4">:</span>
+            {/* 초 입력 */}
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                min={0}
+                max={59}
+                value={seconds}
+                onChange={(e) => {
+                  const newValue = handleNumberInput(e.target.value, 0, 59);
+
+                  // 시간 유효성 검사
+                  if (isTimeValid(hours, minutes, newValue)) {
+                    onSecondsChange(newValue);
+                  }
+                }}
+                className={cn(
+                  "w-12 h-8 text-center text-sm font-mono border border-border rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-ring",
+                  !isTimeValid(hours, minutes, seconds) && "border-red-500",
+                )}
+              />
+              <label className="text-xs text-muted-foreground mb-1">초</label>
             </div>
           </>
         )}
 
         {!is24Hour && (
-          <div className="flex flex-col items-center ml-2">
+          <div className="flex items-center ml-2">
             <button
               type="button"
-              className="w-12 h-16 flex items-center justify-center text-xs border border-border rounded hover:bg-accent hover:text-accent-foreground"
-              onClick={() => onAmPmChange(ampm === "AM" ? "PM" : "AM")}
+              className="w-12 h-8 flex items-center justify-center text-xs border border-border rounded hover:bg-accent hover:text-accent-foreground"
+              onClick={() => {
+                const newAmPm = ampm === "AM" ? "PM" : "AM";
+                const newHours =
+                  newAmPm === "PM" ? (hours % 12) + 12 : hours % 12;
+
+                // 시간 유효성 검사
+                if (isTimeValid(newHours, minutes, seconds)) {
+                  onAmPmChange(newAmPm);
+                }
+              }}
             >
               {ampm}
             </button>
           </div>
         )}
       </div>
+
+      {/* 유효하지 않은 시간인 경우 경고 메시지 표시 */}
+      {!isTimeValid(hours, minutes, seconds) && (
+        <div className="mt-2 text-xs text-red-500 text-center">
+          {minDateTime &&
+            `최소 시간: ${format(minDateTime, is24Hour ? "HH:mm" : "hh:mm a")}`}
+        </div>
+      )}
     </div>
   );
 };
@@ -536,12 +638,15 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
     // 확인 버튼 핸들러
     const handleConfirm = () => {
       const finalDate = new Date(date);
-      finalDate.setHours(hours);
-      finalDate.setMinutes(minutes);
-      finalDate.setSeconds(seconds);
+      finalDate.setHours(hours, minutes, seconds);
       setDate(finalDate);
       onSelectDate(finalDate);
       setCalendarOpen(false);
+    };
+
+    // Popover가 닫힐 때 처리
+    const handleCalendarOpenChange = (open: boolean) => {
+      setCalendarOpen(open);
     };
 
     // value가 변경되면 date 상태 업데이트
@@ -558,10 +663,29 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       }
     }, [value, enableTimeSelection]);
 
-    // 날짜 비활성화 함수
-    const combinedDisabled = (date: Date) => {
-      if (minDate && date < minDate) return true;
-      if (maxDate && date > maxDate) return true;
+    // 날짜 비활성화 함수 - enableTimeSelection이 true일 때는 날짜만 체크
+    const combinedDisabled = (checkDate: Date) => {
+      if (enableTimeSelection) {
+        // 시간 선택이 활성화된 경우 날짜만 체크 (시간은 별도로 체크)
+        const checkDateOnly = new Date(checkDate);
+        checkDateOnly.setHours(0, 0, 0, 0);
+
+        if (minDate) {
+          const minDateOnly = new Date(minDate);
+          minDateOnly.setHours(0, 0, 0, 0);
+          if (checkDateOnly < minDateOnly) return true;
+        }
+
+        if (maxDate) {
+          const maxDateOnly = new Date(maxDate);
+          maxDateOnly.setHours(0, 0, 0, 0);
+          if (checkDateOnly > maxDateOnly) return true;
+        }
+      } else {
+        // 기존 로직 유지
+        if (minDate && checkDate < minDate) return true;
+        if (maxDate && checkDate > maxDate) return true;
+      }
       return false;
     };
 
@@ -586,41 +710,61 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       return format(date, "yyyy-MM-dd");
     };
 
+    // 날짜가 선택된 경우 텍스트 색상을 primary로 변경하는 클래스
+    const inputClassName = cn(date ? "text-gray-500" : "", {
+      "focus: border-2 border-ring outline-none ring-0": calendarOpen,
+    });
+
     if (variants === "ghost") {
       return (
-        <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-          <PopoverTrigger>
-            <span className="relative">{placeholder}</span>
-            <Input
-              {...props}
-              type="date"
-              readOnly
-              ref={ref}
-              value={getDisplayValue()}
-              className={cn({
-                "focus: border-2 border-ring outline-none ring-0": calendarOpen,
-              })}
-              suffix={<IoCalendarOutline className="h-full w-full" />}
-            />
+        <Popover open={calendarOpen} onOpenChange={handleCalendarOpenChange}>
+          <PopoverTrigger asChild>
+            <div className="cursor-pointer">
+              <Input
+                {...props}
+                type="date"
+                readOnly
+                ref={ref}
+                value={getDisplayValue()}
+                placeholder={placeholder}
+                className={inputClassName}
+                suffix={<IoCalendarOutline className="h-full w-full" />}
+              />
+            </div>
           </PopoverTrigger>
 
-          <PopoverContent className="w-auto p-0" align="start">
-            <Calendar
-              mode="single"
-              selected={date}
-              defaultMonth={date}
-              onSelect={handleDateSelect}
-              showMonthYearDropdowns={showMonthYearDropdowns}
-              yearRange={yearRange}
-              minDate={minDate}
-              maxDate={maxDate}
-              disabled={combinedDisabled}
-              modifiersStyles={{
-                selected: {
-                  backgroundColor: "hsl(var(--primary))",
-                },
-              }}
-            />
+          <PopoverContent
+            className={cn(
+              "w-auto p-0",
+              // 모바일에서 화면 크기에 맞게 조정 - 스크롤 추가
+              "max-w-[calc(100vw-1rem)] max-h-[calc(100vh-8rem)]",
+              "overflow-y-auto overflow-x-hidden",
+              "sm:max-w-none sm:max-h-none sm:overflow-visible",
+            )}
+            align="start"
+            side="bottom"
+            sideOffset={4}
+            avoidCollisions={true}
+            collisionPadding={8}
+          >
+            <div className="max-h-80 overflow-y-auto">
+              <Calendar
+                mode="single"
+                selected={date}
+                defaultMonth={date}
+                onSelect={handleDateSelect}
+                showMonthYearDropdowns={showMonthYearDropdowns}
+                yearRange={yearRange}
+                minDate={enableTimeSelection ? undefined : minDate}
+                maxDate={enableTimeSelection ? undefined : maxDate}
+                disabled={combinedDisabled}
+                modifiersStyles={{
+                  selected: {
+                    backgroundColor: "hsl(var(--primary))",
+                  },
+                }}
+              />
+            </div>
             {enableTimeSelection && (
               <>
                 <TimeSelector
@@ -634,6 +778,9 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
                   onAmPmChange={handleAmPmChange}
                   showSeconds={showSeconds}
                   is24Hour={is24Hour}
+                  minDateTime={minDate}
+                  maxDateTime={maxDate}
+                  selectedDate={date}
                 />
                 <div className="border-t border-border p-3">
                   <button
@@ -652,33 +799,48 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
     }
 
     return (
-      <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-        <PopoverTrigger>
-          <Input
-            {...props}
-            type="date"
-            readOnly
-            ref={ref}
-            value={getDisplayValue()}
-            className={cn({
-              "focus: border-2 border-ring outline-none ring-0": calendarOpen,
-            })}
-            suffix={<IoCalendarOutline className="h-full w-full" />}
-          />
+      <Popover open={calendarOpen} onOpenChange={handleCalendarOpenChange}>
+        <PopoverTrigger asChild>
+          <div className="cursor-pointer">
+            <Input
+              {...props}
+              type="date"
+              readOnly
+              ref={ref}
+              value={getDisplayValue()}
+              className={inputClassName}
+              suffix={<IoCalendarOutline className="h-full w-full" />}
+            />
+          </div>
         </PopoverTrigger>
 
-        <PopoverContent className="w-auto p-0" align="start">
-          <Calendar
-            mode="single"
-            selected={date}
-            defaultMonth={date}
-            onSelect={handleDateSelect}
-            showMonthYearDropdowns={showMonthYearDropdowns}
-            yearRange={yearRange}
-            minDate={minDate}
-            maxDate={maxDate}
-            disabled={combinedDisabled}
-          />
+        <PopoverContent
+          className={cn(
+            "w-auto p-0",
+            // 모바일에서 화면 크기에 맞게 조정 - 스크롤 추가
+            "max-w-[calc(100vw-1rem)] max-h-[calc(100vh-8rem)]",
+            "overflow-y-auto overflow-x-hidden",
+            "sm:max-w-none sm:max-h-none sm:overflow-visible",
+          )}
+          align="start"
+          side="bottom"
+          sideOffset={4}
+          avoidCollisions={true}
+          collisionPadding={8}
+        >
+          <div className="max-h-80 overflow-y-auto">
+            <Calendar
+              mode="single"
+              selected={date}
+              defaultMonth={date}
+              onSelect={handleDateSelect}
+              showMonthYearDropdowns={showMonthYearDropdowns}
+              yearRange={yearRange}
+              minDate={enableTimeSelection ? undefined : minDate}
+              maxDate={enableTimeSelection ? undefined : maxDate}
+              disabled={combinedDisabled}
+            />
+          </div>
           {enableTimeSelection && (
             <>
               <TimeSelector
@@ -692,6 +854,9 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
                 onAmPmChange={handleAmPmChange}
                 showSeconds={showSeconds}
                 is24Hour={is24Hour}
+                minDateTime={minDate}
+                maxDateTime={maxDate}
+                selectedDate={date}
               />
               <div className="border-t border-border p-3">
                 <button
@@ -727,7 +892,7 @@ export interface DateRangeInputProps
   status?: StatusProps;
   isLoading?: boolean;
   skeletonProps?: React.HTMLAttributes<HTMLDivElement>;
-  fullWidth?: boolean; // 새로운 prop 추가
+  fullWidth?: boolean;
 }
 
 const DateRangeInput = forwardRef<HTMLInputElement, DateRangeInputProps>(
@@ -829,38 +994,63 @@ const DateRangeInput = forwardRef<HTMLInputElement, DateRangeInputProps>(
       return format(dateRange.from, dateFormat);
     };
 
+    // 날짜가 선택된 경우 텍스트 색상을 primary로 변경하는 클래스
+    const inputClassName = cn(
+      className,
+      fullWidth && "w-full",
+      dateRange?.from ? "text-primary" : "",
+      {
+        "focus: border-2 border-ring outline-none ring-0": calendarOpen,
+      },
+    );
+
     return (
       <div className={cn(fullWidth && "w-full")}>
         <Popover open={calendarOpen} onOpenChange={handleCalendarOpen}>
-          <PopoverTrigger className={cn(fullWidth && "w-full")}>
-            <Input
-              {...props}
-              type="text"
-              readOnly
-              ref={ref}
-              value={getDisplayValue()}
-              placeholder={placeholder}
-              className={cn(className, fullWidth && "w-full", {
-                "focus: border-2 border-ring outline-none ring-0": calendarOpen,
-              })}
-              suffix={<IoCalendarOutline className="h-full w-full" />}
-              status={status}
-            />
+          <PopoverTrigger asChild>
+            <div className={cn("cursor-pointer", fullWidth && "w-full")}>
+              <Input
+                {...props}
+                type="text"
+                readOnly
+                ref={ref}
+                value={getDisplayValue()}
+                placeholder={placeholder}
+                className={inputClassName}
+                suffix={<IoCalendarOutline className="h-full w-full" />}
+                status={status}
+              />
+            </div>
           </PopoverTrigger>
 
-          <PopoverContent className="w-auto p-0" align="start">
-            <Calendar
-              mode="range"
-              selected={dateRange}
-              defaultMonth={displayMonth}
-              month={displayMonth}
-              onMonthChange={setDisplayMonth}
-              onSelect={handleSelect}
-              showMonthYearDropdowns={showMonthYearDropdowns}
-              yearRange={yearRange}
-              multiSelect={true}
-              numberOfMonths={2}
-            />
+          <PopoverContent
+            className={cn(
+              "w-auto p-0",
+              // 모바일에서 화면 크기에 맞게 조정 - 스크롤 추가
+              "max-w-[calc(100vw-1rem)] max-h-[calc(100vh-8rem)]",
+              "overflow-y-auto overflow-x-hidden",
+              "sm:max-w-none sm:max-h-none sm:overflow-visible",
+            )}
+            align="start"
+            side="bottom"
+            sideOffset={4}
+            avoidCollisions={true}
+            collisionPadding={8}
+          >
+            <div className="max-h-80 overflow-y-auto">
+              <Calendar
+                mode="range"
+                selected={dateRange}
+                defaultMonth={displayMonth}
+                month={displayMonth}
+                onMonthChange={setDisplayMonth}
+                onSelect={handleSelect}
+                showMonthYearDropdowns={showMonthYearDropdowns}
+                yearRange={yearRange}
+                multiSelect={true}
+                numberOfMonths={2}
+              />
+            </div>
           </PopoverContent>
         </Popover>
       </div>
