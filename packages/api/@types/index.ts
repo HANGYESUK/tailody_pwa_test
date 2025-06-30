@@ -5,3 +5,4 @@ export * from "./notification";
 export * from "./group";
 export * from "./api";
 export * from "./admin/user";
+export * from "./usages";

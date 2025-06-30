@@ -15,7 +15,7 @@ export type RequestParamsType<
   bodyParams?: B;
 
   /**
-   * URL 쿼리 파라미터 (예: ?page=1&limit=10)
+   * URL 쿼리 파라미터 (예: ?page.tsx=1&limit=10)
    */
   queryParams?: Q;
 };
