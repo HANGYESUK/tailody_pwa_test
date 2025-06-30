@@ -26,7 +26,7 @@ import {
   NOTICE_ENUM,
 } from "@repo/api";
 import { useGroups } from "@/hook/useGroups.ts";
-import formatDateTime from "@/utils/formatDateTime.ts";
+import displayDateTime from "@/utils/displayDateTime.ts";
 import { useNavigate } from "react-router";
 
 // 차트 데이터와 색상 설정
@@ -245,7 +245,7 @@ const NotificationItem = (props: GetNotificationsContent) => {
               {alert.sourceType}
             </Text>
             <Text className="text-gray-500 text-sm mt-1">
-              {formatDateTime(alert.createdAt)}
+              {displayDateTime(alert.createdAt)}
             </Text>
           </div>
           <div className="space-y-1 text-left">

@@ -321,7 +321,7 @@ const CustomerAlertListPage = () => {
     //       </CardDescription>
     //       <div className="flex items-center justify-between mt-1">
     //         <p className="text-xs text-gray-500">
-    //           {formatDateTime(alert.createdAt)}
+    //           {displayDateTime(alert.createdAt)}
     //         </p>
     //         <p className="text-xs text-gray-500">
     //           {alert.read ? "읽음" : "읽지않음"}

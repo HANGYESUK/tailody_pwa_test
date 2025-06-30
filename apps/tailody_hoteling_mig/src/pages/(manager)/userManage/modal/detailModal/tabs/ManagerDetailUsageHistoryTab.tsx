@@ -8,7 +8,7 @@ import useDataTableState from "@/hook/useDataTableState.ts";
 import DataTable, { Column } from "@/components/common/DataTable.tsx";
 import FunctionLayout from "@/components/layout/FunctionLayout.tsx";
 import SearchLayout from "@/components/layout/SearchLayout.tsx";
-import formatDateTime from "@/utils/formatDateTime.ts";
+import displayDateTime from "@/utils/displayDateTime.ts";
 
 // 검색 폼 타입 정의
 interface SearchFormData {
@@ -155,7 +155,7 @@ const ManagerDetailUsageHistoryTab = ({ userId }: UsageHistoryTabProps) => {
       align: "left",
       render: (usageHistory) => (
         <div className="text-sm font-medium text-gray-900">
-          {formatDateTime(usageHistory.checkInTime)}
+          {displayDateTime(usageHistory.checkInTime)}
         </div>
       ),
     },
@@ -165,7 +165,7 @@ const ManagerDetailUsageHistoryTab = ({ userId }: UsageHistoryTabProps) => {
       align: "left",
       render: (usageHistory) => (
         <div className="text-sm font-medium text-gray-900">
-          {formatDateTime(usageHistory.checkOutTime)}
+          {displayDateTime(usageHistory.checkOutTime)}
         </div>
       ),
     },
@@ -174,8 +174,8 @@ const ManagerDetailUsageHistoryTab = ({ userId }: UsageHistoryTabProps) => {
       title: "이용 시간",
       align: "left",
       render: (usageHistory) => {
-        const checkInTime = formatDateTime(usageHistory.checkInTime);
-        const checkoutTime = formatDateTime(usageHistory.checkOutTime);
+        const checkInTime = displayDateTime(usageHistory.checkInTime);
+        const checkoutTime = displayDateTime(usageHistory.checkOutTime);
         return (
           <div className="text-sm font-medium text-gray-900">
             {calculateUsageTime(checkInTime, checkoutTime)}

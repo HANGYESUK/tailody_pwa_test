@@ -1,4 +1,4 @@
-const formatDateTime = (isoString: string): string => {
+const displayDateTime = (isoString: string): string => {
   try {
     const utcString = isoString.endsWith("Z") ? isoString : isoString + "Z";
     const date = new Date(utcString);
@@ -22,4 +22,4 @@ const formatDateTime = (isoString: string): string => {
   }
 };
 
-export default formatDateTime;
+export default displayDateTime;

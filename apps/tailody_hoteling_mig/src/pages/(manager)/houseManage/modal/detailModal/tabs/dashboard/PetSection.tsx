@@ -67,7 +67,7 @@ const PetSection = ({
   });
 
   // TODO 이 함수를 가져다 사용하는곳이 많아 util로 작성 필요 25.06.02
-  const formatDateTime = (isoString: string): string => {
+  const displayDateTime = (isoString: string): string => {
     try {
       // UTC 기준임을 명시하기 위해 'Z' 추가 (없는 경우)
       const date = new Date(isoString);
@@ -210,7 +210,7 @@ const PetSection = ({
                       </div>
                       <div>
                         <Text size="sm" bold>
-                          {formatDateTime(checkInTime || "")}
+                          {displayDateTime(checkInTime || "")}
                         </Text>
                       </div>
                     </div>

@@ -90,7 +90,7 @@ const PetManageTab = ({ nodeId }: PetManageTabProps) => {
     }
   };
 
-  const formatDateTime = (isoString: string): string => {
+  const displayDateTime = (isoString: string): string => {
     try {
       // UTC 기준임을 명시하기 위해 'Z' 추가 (없는 경우)
       const date = new Date(isoString);
@@ -237,7 +237,7 @@ const PetManageTab = ({ nodeId }: PetManageTabProps) => {
                           </div>
                           <div>
                             <Text size="sm" bold>
-                              {formatDateTime(
+                              {displayDateTime(
                                 nodeDetail?.data?.usageInfo?.checkInTime || "",
                               )}
                             </Text>

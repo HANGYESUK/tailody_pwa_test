@@ -341,7 +341,7 @@ const ManagerHouseManagePage = () => {
     }
   }, [selectedGroup]);
 
-  const formatDateTime = (isoString: string): string => {
+  const displayDateTime = (isoString: string): string => {
     try {
       const utcString = isoString.endsWith("Z") ? isoString : isoString + "Z";
       const date = new Date(utcString);
@@ -729,7 +729,7 @@ const ManagerHouseManagePage = () => {
                   <div className="flex justify-between py-2">
                     <Text className="text-neutral-400">입실시</Text>
                     <Text>
-                      {formatDateTime(selectCheckedData?.checkInTime || "")}
+                      {displayDateTime(selectCheckedData?.checkInTime || "")}
                     </Text>
                   </div>
                   <div className="flex justify-between py-2">

@@ -21,7 +21,7 @@ import {
   MEMBER_ROLE_ENUM,
   GetMemberDetailsByGroupIdContent,
 } from "@repo/api";
-import formatDateTime from "@/utils/formatDateTime.ts";
+import displayDateTime from "@/utils/displayDateTime.ts";
 import { HOUSE_FORM_TYPE } from "@/pages/(manager)/houseManage/modal/HouseProductModal.tsx";
 import HouseCheckInOutModal, {
   CHECKINOUT_FORM_TYPE,
@@ -418,7 +418,7 @@ const ManagerUserManagePage = () => {
       render: (data) => (
         <div className={"flex flex-col items-start"}>
           <Text variant={"secondary"}>
-            {data.joinedAt ? formatDateTime(data.joinedAt) : "-"}
+            {data.joinedAt ? displayDateTime(data.joinedAt) : "-"}
           </Text>
         </div>
       ),

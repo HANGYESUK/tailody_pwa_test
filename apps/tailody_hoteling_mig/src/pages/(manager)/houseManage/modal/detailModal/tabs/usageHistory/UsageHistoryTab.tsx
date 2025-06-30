@@ -122,7 +122,7 @@ const UsageHistoryTab = ({ houseId }: UsageHistoryTabProps) => {
     tableData: houseUsageHistroy?.data?.content || [],
   });
 
-  const formatDateTime = (isoString: string): string => {
+  const displayDateTime = (isoString: string): string => {
     try {
       const utcString = isoString.endsWith("Z") ? isoString : isoString + "Z";
       const date = new Date(utcString);
@@ -221,7 +221,7 @@ const UsageHistoryTab = ({ houseId }: UsageHistoryTabProps) => {
       align: "left",
       render: (usageHistory) => (
         <div className="text-sm font-medium text-gray-900">
-          {formatDateTime(usageHistory.checkInTime)}
+          {displayDateTime(usageHistory.checkInTime)}
         </div>
       ),
     },
@@ -231,7 +231,7 @@ const UsageHistoryTab = ({ houseId }: UsageHistoryTabProps) => {
       align: "left",
       render: (usageHistory) => (
         <div className="text-sm font-medium text-gray-900">
-          {formatDateTime(usageHistory.checkOutTime)}
+          {displayDateTime(usageHistory.checkOutTime)}
         </div>
       ),
     },
@@ -240,8 +240,8 @@ const UsageHistoryTab = ({ houseId }: UsageHistoryTabProps) => {
       title: "이용 시간",
       align: "left",
       render: (usageHistory) => {
-        const checkInTime = formatDateTime(usageHistory.checkInTime);
-        const checkoutTime = formatDateTime(usageHistory.checkOutTime);
+        const checkInTime = displayDateTime(usageHistory.checkInTime);
+        const checkoutTime = displayDateTime(usageHistory.checkOutTime);
         return (
           <div className="text-sm font-medium text-gray-900">
             {calculateUsageTime(checkInTime, checkoutTime)}

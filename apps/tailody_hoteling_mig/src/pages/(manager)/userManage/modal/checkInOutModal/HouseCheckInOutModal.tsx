@@ -8,7 +8,7 @@ import {
 } from "@repo/api";
 import { Controller, useForm } from "react-hook-form";
 import { useGroups } from "@/hook/useGroups.ts";
-import formatDateTime from "@/utils/formatDateTime.ts";
+import displayDateTime from "@/utils/displayDateTime.ts";
 import { calculateDuration } from "@/utils/calculageDuration.ts";
 
 export interface UsageDetail {
@@ -441,7 +441,7 @@ const HouseCheckInOutModal = ({
               <div className="flex justify-between py-2">
                 <Text className="text-neutral-400">입실시</Text>
                 <Text>
-                  {formatDateTime(usageDetail?.data?.checkInTime || "")}
+                  {displayDateTime(usageDetail?.data?.checkInTime || "")}
                 </Text>
               </div>
               <div className="flex justify-between py-2">
