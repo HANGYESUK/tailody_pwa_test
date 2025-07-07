@@ -9,6 +9,7 @@ export type GetGroupsContent = {
   contactPhone: string;
   location: string | null;
   petWeightLimitKg: number | null;
+  nodeCount: number | null;
   startTime: string;
   endTime: string;
   timezone: string;

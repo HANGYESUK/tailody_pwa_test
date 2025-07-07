@@ -171,7 +171,7 @@ const CustomerForUseDetailPage = () => {
                     <InfoRow label="주소" value={selectedGroup?.name} />
                     <InfoRow
                       label="보유 하우스 갯수"
-                      value={`${selectedGroup?.id} 대`}
+                      value={`${selectedGroup?.nodeCount} 대`}
                     />
                     <InfoRow
                       label="반려동물 사이즈 제한"
