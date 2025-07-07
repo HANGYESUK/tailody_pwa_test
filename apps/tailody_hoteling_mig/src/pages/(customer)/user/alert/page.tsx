@@ -43,7 +43,7 @@ const CustomerAlertListPage = () => {
   useHeader({
     showBack: true,
     title: "알림",
-    handleBack: () => navigate(-1),
+    onBack: () => navigate(-1),
   });
 
   const {

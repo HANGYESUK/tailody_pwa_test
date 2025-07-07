@@ -34,7 +34,7 @@ const CustomerForUseDetailPage = () => {
   useHeader({
     title: "이용 신청",
     showBack: true,
-    handleBack: () => navigate(-1),
+    onBack: () => navigate(-1),
   });
 
   const { groups, getGroupById } = useGroups();

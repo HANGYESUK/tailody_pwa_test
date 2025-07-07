@@ -28,6 +28,10 @@ const getTitleToManager = (pathName: string) => {
       return "요청 관리";
     case "branchInfo-manage":
       return "지점정보 관리";
+    case "chat-manage":
+      return "문의 관리";
+    default:
+      return "-";
   }
 };
 

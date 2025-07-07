@@ -131,13 +131,22 @@ const DeviceView = ({ data, onClickDevice }: DeviceViewProps) => {
             <p className="text-foreground text-base mb-8">
               매장에서 이용 절차를 진행해주세요.
             </p>
-            <Button
-              variant="outline"
-              size={"sm"}
-              onClick={() => navigate("/customer/for-use")}
-            >
-              이용 신청하기
-            </Button>
+            <div className="w-full flex flex-col items-center gap-2">
+              <Button
+                variant="outline"
+                size={"sm"}
+                onClick={() => navigate("/customer/for-use")}
+              >
+                이용 신청하기
+              </Button>
+              <Button
+                variant="light"
+                size={"sm"}
+                onClick={() => navigate("/customer/chat")}
+              >
+                문의하기
+              </Button>
+            </div>
           </div>
         </Card>
       )}
@@ -284,7 +293,7 @@ const UsageView = () => {
           size={"sm"}
           onClick={() => navigate("/customer/usage-info")}
         >
-          상세보기
+          사용자 관리로 이동
         </Button>
       </Card>
     </div>
