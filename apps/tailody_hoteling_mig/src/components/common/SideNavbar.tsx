@@ -18,6 +18,7 @@ import {
   House,
   HouseIcon,
   Inbox,
+  MessageSquare,
   Settings,
   User,
 } from "lucide-react";
@@ -75,6 +76,12 @@ const SideNavbar = () => {
       url: "/manager/branchInfo-manage",
       icon: House,
       active: location.pathname.includes("branchInfo-manage"),
+    },
+    {
+      title: "문의 관리",
+      url: "/manager/chat-manage",
+      icon: MessageSquare,
+      active: location.pathname.includes("chat-manage"),
     },
   ];
 

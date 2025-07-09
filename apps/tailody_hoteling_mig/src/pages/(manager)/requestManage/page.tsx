@@ -238,7 +238,7 @@ const ManagerRequestManagePage = () => {
       ),
     },
     {
-      key: "joinedAt",
+      key: "usageTime",
       title: "사용 시간",
       render: (data) => (
         <div className={"flex flex-col items-start"}>
@@ -273,6 +273,11 @@ const ManagerRequestManagePage = () => {
                   id: data.id,
                   name: data.requesterName || "",
                   userId: data.requesterId,
+                  usageTime: calculateTimeDifference(
+                    data.usageStartAt,
+                    data.usageEndAt,
+                  ),
+                  petIds: data.petIds,
                   phoneNumber: "",
                   requestAt: data.createdAt || "",
                   approved: true,
@@ -290,6 +295,11 @@ const ManagerRequestManagePage = () => {
                   id: data.id,
                   name: data.requesterName || "",
                   userId: data.requesterId,
+                  usageTime: calculateTimeDifference(
+                    data.usageStartAt,
+                    data.usageEndAt,
+                  ),
+                  petIds: data.petIds,
                   phoneNumber: "",
                   requestAt: data.createdAt || "",
                   approved: false,

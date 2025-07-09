@@ -25,6 +25,9 @@ import ManagerBranchInfoManagePage from "@/pages/(manager)/branchInfoManage/page
 import CustomerForUsePage from "@/pages/(customer)/user/for-use/page.tsx";
 import CustomerForUseDetailPage from "@/pages/(customer)/user/for-use/components/ForUseDetail.tsx";
 import CustomerForUseCompletePage from "@/pages/(customer)/user/for-use/components/ForUseComplete.tsx";
+import ManagerChatManagePage from "@/pages/(manager)/chatManage/page.tsx";
+import CustomerChatPage from "@/pages/(customer)/user/chat/page.tsx";
+import CustomerChatDetail from "@/pages/(customer)/user/chat/components/CustomerChatDetail.tsx";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -95,6 +98,13 @@ function App() {
                     element={<CustomerForUseCompletePage />}
                   />
 
+                  <Route path="chat" element={<CustomerChatPage />} />
+
+                  <Route
+                    path="chat/detail/:id"
+                    element={<CustomerChatDetail />}
+                  />
+
                   {/* 추가 고객 라우트들은 여기에 추가 */}
                 </Routes>
               </CustomerContainer>
@@ -141,7 +151,10 @@ function App() {
                     path="branchInfo-manage"
                     element={<ManagerBranchInfoManagePage />}
                   />
-                  {/* 추가 관리자 라우트들은 여기에 추가 */}
+                  <Route
+                    path="chat-manage"
+                    element={<ManagerChatManagePage />}
+                  />
                 </Routes>
               </ManagerContainer>
             }

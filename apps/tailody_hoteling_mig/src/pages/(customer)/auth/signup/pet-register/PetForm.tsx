@@ -55,7 +55,7 @@ const CustomerPetForm = ({
   useHeader({
     showBack: true,
     title: type === "register" ? "반려동물 등록" : "반려동물 수정",
-    handleBack: onClose,
+    onBack: onClose,
   });
 
   const isModifiedLoading = useMemo(() => {

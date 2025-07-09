@@ -22,7 +22,7 @@ const CustomerPetDetailPage = () => {
   useHeader({
     title: "상세정보",
     showBack: true,
-    handleBack: () => navigate(-1),
+    onBack: () => navigate(-1),
   });
 
   // 방법 1: useSearchParams 훅 사용 (React Router v6)

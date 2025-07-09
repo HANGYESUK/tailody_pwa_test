@@ -60,7 +60,7 @@ export default function SignUpPage() {
   useHeader({
     showBack: true,
     title: selectedTerm ? selectedTerm : "회원가입",
-    handleBack: () => (selectedTerm ? setSelectedTerm(null) : navigate(-1)),
+    onBack: () => (selectedTerm ? setSelectedTerm(null) : navigate(-1)),
   });
 
   const {
