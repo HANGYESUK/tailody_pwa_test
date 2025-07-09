@@ -20,6 +20,7 @@ export type GetNodeDetailByGroupIdParams = {
 export type GetNodeDetailByGroupIdResponse = {
   id: number;
   serialNumber: string;
+  streamingUrl?: string | null;
   name: string;
   sensors: [
     {

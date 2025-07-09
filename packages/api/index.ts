@@ -9,6 +9,7 @@ export * from "./nodes/index";
 export * from "./notification/index";
 export * from "./pets/index";
 export * from "./report/index";
+export * from "./stream/index";
 export * from "./httpsClient";
 export * from "./apiConfig";
 export * from "./@types/index";
