@@ -16,11 +16,11 @@ import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import useHeader from "@/hook/useHeader.ts";
-import { postLogin, postRegisterUser } from "@repo/api";
+import { postPhoneLogin, postRegisterUserByPhone } from "@repo/api";
 import { useInputError } from "@/hook/useInputError.ts";
 
 interface SignupForm {
-  phoneNumber: string;
+  phone: string;
   password: string;
   passwordConfirm: string;
   name: string;
@@ -42,7 +42,7 @@ const TERMS: TermType[] = [
   { type: "privacy", label: "개인정보 수집 및 이용 동의", required: true },
 ];
 
-export default function SignUpPage() {
+export default function CustomerSignUpPage() {
   const navigate = useNavigate();
   const [selectedTerm, setSelectedTerm] = useState<TermType["type"] | null>(
     null,
@@ -72,7 +72,7 @@ export default function SignUpPage() {
   } = useForm<SignupForm>({
     mode: "all",
     defaultValues: {
-      phoneNumber: "",
+      phone: "",
       password: "",
       passwordConfirm: "",
       name: "",
@@ -85,11 +85,11 @@ export default function SignUpPage() {
   });
 
   const { mutateAsync: postSignup, isPending: isSignupPending } = useMutation({
-    mutationFn: postRegisterUser,
+    mutationFn: postRegisterUserByPhone,
   });
 
   const { mutateAsync: loginMutate } = useMutation({
-    mutationFn: postLogin,
+    mutationFn: postPhoneLogin,
   });
 
   const handleAllCheck = (checked: boolean) => {
@@ -124,11 +124,18 @@ export default function SignUpPage() {
   );
 
   const handleSignUp = async (data: SignupForm) => {
-    const result = await postSignup({ bodyParams: { ...data } });
+    const result = await postSignup({
+      bodyParams: {
+        phone: data.phone,
+        password: data.password,
+        emergencyContact: data.emergencyContact,
+        name: data.name,
+      },
+    });
 
     if (result.success) {
       const loginResult = await loginMutate({
-        bodyParams: { email: data.phoneNumber, password: data.password },
+        bodyParams: { phone: data.phone, password: data.password },
       });
 
       if (loginResult.success) {
@@ -159,26 +166,20 @@ export default function SignUpPage() {
       {isSignupPending && <LoadingComponent fullScreen={true} />}
       <article className="flex flex-1 flex-col items-center justify-between">
         <section className="w-full flex flex-col gap-6 self-stretch text-left">
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-col gap-1">
-              <div className="flex flex-col items-end gap-2">
-                <Text variant={"label"}>
-                  전화번호 <span className={"text-red-500"}>*</span>
-                </Text>
-                <div className="flex-1 flex gap-2 self-stretch">
-                  <Input
-                    placeholder="전화번호를 입력해 주세요"
-                    {...register("phoneNumber", {
-                      required: "전화번호는 필수 입력입니다.",
-                    })}
-                    onChange={(e) => {
-                      setValue("phoneNumber", e.target.value);
-                    }}
-                    status={getInputError("phoneNumber")}
-                  />
-                </div>
-              </div>
-            </div>
+          <div className="flex flex-col gap-2 self-stretch">
+            <Text variant={"label"}>
+              전화번호 <span className={"text-red-500"}>*</span>
+            </Text>
+            <Input
+              placeholder="전화번호를 입력해 주세요"
+              {...register("phone", {
+                required: "전화번호는 필수 입력입니다.",
+              })}
+              onChange={(e) => {
+                setValue("phone", e.target.value);
+              }}
+              status={getInputError("phone")}
+            />
           </div>
 
           <div className="flex flex-col gap-2 self-stretch">

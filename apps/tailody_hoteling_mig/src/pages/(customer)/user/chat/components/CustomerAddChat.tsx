@@ -49,11 +49,11 @@ const CustomerAddChat = ({ open, onClose }: CustomerAddChatProps) => {
     }));
   }, [groups, myUseGroupRequests]);
 
-  const handleGroupClick = (chatId: number) => {
-    if (!chatId) {
+  const handleGroupClick = (groupId: number) => {
+    if (!groupId) {
       return; // disabled 상태면 클릭 무시
     }
-    navigate(`/customer/chat/detail/id=${chatId}`);
+    navigate(`/customer/chat/detail?groupId=${groupId}`);
   };
 
   return (

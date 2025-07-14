@@ -3,6 +3,7 @@ import React, { ReactNode, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   getAdminPetList,
+  getHouseList,
   getHouseUsageDetailByGroupId,
   getNodesByGroupId,
 } from "@repo/api";
@@ -80,11 +81,11 @@ const HouseCheckInOutModal = ({
 
   // 하우스 목록 조회 (입실 모드에서만)
   const { data: houseList, isLoading: isHouseListLoading } = useQuery({
-    queryKey: ["getNodesByGroupId", selectedGroup?.id, isCheckinMode],
+    queryKey: ["getHouseList", selectedGroup?.id, isCheckinMode],
     queryFn: () => {
       if (selectedGroup?.id) {
-        return getNodesByGroupId({
-          pathParams: { groupId: selectedGroup.id },
+        return getHouseList({
+          queryParams: { groupId: selectedGroup.id },
         });
       }
     },
@@ -115,20 +116,16 @@ const HouseCheckInOutModal = ({
     if (!houseList?.data) return [];
 
     if (isCheckinMode) {
-      return houseList.data
-        .filter((item) => !!item.house && item.usageInfo === null)
-        .map((house) => ({
-          label: house.name,
-          value: house.house.id.toString(),
-        }));
+      return houseList.data.map((house) => ({
+        label: house.displayName,
+        value: house.id.toString(),
+      }));
     }
 
-    return houseList.data
-      .filter((item) => !!item.house)
-      .map((house) => ({
-        label: house.name,
-        value: house.house.id.toString(),
-      }));
+    return houseList.data.map((house) => ({
+      label: house.displayName,
+      value: house.id.toString(),
+    }));
   }, [houseList, isCheckinMode]);
 
   const watchedUserId = watch("userId");

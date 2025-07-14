@@ -1,4 +1,4 @@
-import { Modal, Text } from "@repo/ui";
+import { Modal, Text, TextArea } from "@repo/ui";
 import React, { ReactNode } from "react";
 import displayDateTime from "@/utils/displayDateTime.ts";
 import { useQuery } from "@tanstack/react-query";
@@ -19,6 +19,7 @@ export type REQUEST_FORM_TYPE = {
 export interface RequestConfirmModalProps {
   open: boolean;
   onClose: () => void;
+  onChangeRejectReason?: (rejectReason: string) => void;
   title?: string;
   requestData?: REQUEST_FORM_TYPE;
   children?: ReactNode;
@@ -30,6 +31,7 @@ export interface RequestConfirmModalProps {
 const RequestConfirmModal = ({
   open,
   onClose,
+  onChangeRejectReason,
   title,
   requestData,
   isLoading = false,
@@ -54,7 +56,7 @@ const RequestConfirmModal = ({
       showCloseIcon={false}
       customSize={true}
       width={"55vh"}
-      height={"45vh"}
+      height={"65vh"}
       primaryButton={rightBtn}
       secondaryButton={leftBtn}
     >
@@ -135,7 +137,29 @@ const RequestConfirmModal = ({
               </Text>
             </div>
           </div>
+
+          {onChangeRejectReason && (
+            <div className="flex-col flex-1 justify-start items-center w-full">
+              <div>
+                <Text size="sm" bold>
+                  반려 사유
+                </Text>
+              </div>
+              <div>
+                <TextArea
+                  maxLength={255}
+                  className="w-full px-3 h-20"
+                  onChange={(e) => {
+                    onChangeRejectReason(e.target.value);
+                  }}
+                  rows={5}
+                  placeholder="단과, 무는 습성이 심해서요"
+                />
+              </div>
+            </div>
+          )}
         </div>
+
         <div>
           <Text variant={"secondary"} size={"sm"}>
             사용 가능한 하우스를 확인해주세요.

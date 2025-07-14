@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Button,
   Card,
@@ -54,7 +54,7 @@ const AlertManageTab = ({ nodeId }: AlertManageTabProps) => {
   });
 
   // Toggle 상태 변경
-  const { mutateAsync: toggleCondition, isPending: toggleIsPending } =
+  const { mutateAsync: toggleCondition, isPending: isToggleIsPending } =
     useMutation({
       mutationFn: ({
         conditionId,
@@ -83,7 +83,7 @@ const AlertManageTab = ({ nodeId }: AlertManageTabProps) => {
     });
 
   // 조건 수정
-  const { mutateAsync: modifiedCondition, isPending: modifyIsPending } =
+  const { mutateAsync: modifiedCondition, isPending: isModifyIsPending } =
     useMutation({
       mutationFn: (params: {
         pathParams: { nodeId: string; conditionId: string };
@@ -116,8 +116,8 @@ const AlertManageTab = ({ nodeId }: AlertManageTabProps) => {
     });
 
   // 조건 삭제
-  const { mutateAsync: delCondition, isPending: deleteIsPending } = useMutation(
-    {
+  const { mutateAsync: delCondition, isPending: isDeleteIsPending } =
+    useMutation({
       mutationFn: (conditionId: string) =>
         deleteCondition({ pathParams: { conditionId } }),
       onSuccess: () => {
@@ -135,12 +135,11 @@ const AlertManageTab = ({ nodeId }: AlertManageTabProps) => {
           type: "error",
         });
       },
-    },
-  );
+    });
 
   // 조건 생성
-  const { mutateAsync: regCondition, isPending: createIsPending } = useMutation(
-    {
+  const { mutateAsync: regCondition, isPending: isCreateIsPending } =
+    useMutation({
       mutationFn: (params: {
         pathParams: { nodeId: string };
         bodyParams: {
@@ -169,8 +168,21 @@ const AlertManageTab = ({ nodeId }: AlertManageTabProps) => {
           type: "error",
         });
       },
-    },
-  );
+    });
+
+  const isLoading = useMemo(() => {
+    return (
+      isConditionLoading ||
+      isModifyIsPending ||
+      isCreateIsPending ||
+      isDeleteIsPending
+    );
+  }, [
+    isConditionLoading,
+    isModifyIsPending,
+    isCreateIsPending,
+    isDeleteIsPending,
+  ]);
 
   // 폼 상태
   const [formData, setFormData] = useState({
@@ -379,7 +391,7 @@ const AlertManageTab = ({ nodeId }: AlertManageTabProps) => {
                       onCheckedChange={(checked) =>
                         handleToggleChange(item.id, checked)
                       }
-                      disabled={toggleIsPending}
+                      disabled={isLoading}
                     />
                   </div>
                 </div>
@@ -494,13 +506,7 @@ const AlertManageTab = ({ nodeId }: AlertManageTabProps) => {
                 <Button
                   onClick={handleSave}
                   className="flex-1"
-                  disabled={
-                    !formData.name ||
-                    !formData.threshold ||
-                    modifyIsPending ||
-                    deleteIsPending ||
-                    createIsPending
-                  }
+                  disabled={!formData.name || !formData.threshold || isLoading}
                 >
                   {editingItem ? "수정하기" : "생성하기"}
                 </Button>

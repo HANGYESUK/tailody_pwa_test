@@ -145,8 +145,8 @@ const CustomerUsageInfoPage = () => {
     if (myInfo?.success && myInfo.data) {
       reset({
         name: myInfo.data?.name,
-        phoneNumber: myInfo.data.email,
-        emergencyContact: myInfo.data.email,
+        phoneNumber: myInfo.data.phoneNumber,
+        emergencyContact: myInfo.data.phoneNumber,
         joinDate: "-",
         usageTime: "-",
       });
@@ -412,7 +412,7 @@ const CustomerUsageInfoPage = () => {
                 await deleteUseGroupRequestMutate();
               }}
             >
-              예약 취소
+              취소하기
             </Button>
           }
           secondaryButton={

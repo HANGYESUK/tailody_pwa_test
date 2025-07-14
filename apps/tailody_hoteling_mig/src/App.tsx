@@ -28,6 +28,9 @@ import CustomerForUseCompletePage from "@/pages/(customer)/user/for-use/componen
 import ManagerChatManagePage from "@/pages/(manager)/chatManage/page.tsx";
 import CustomerChatPage from "@/pages/(customer)/user/chat/page.tsx";
 import CustomerChatDetail from "@/pages/(customer)/user/chat/components/CustomerChatDetail.tsx";
+import ChatClient from "@/pages/(customer)/user/chat/components/ChatDetailTemp.tsx";
+import CustomerSignUpPage from "@/pages/(customer)/auth/signup/page.tsx";
+import CustomerFindPassword from "@/pages/(customer)/auth/login/FindPassword.tsx";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -66,12 +69,17 @@ function App() {
           <Route path="/" element={<InitPage />} />
 
           {/* Customer 라우트들 */}
-          <Route path="/customer/login" element={<CustomerLoginPage />} />
           <Route
             path="/customer/*"
             element={
               <CustomerContainer>
                 <Routes>
+                  <Route path="login" element={<CustomerLoginPage />} />
+                  <Route
+                    path="find-password"
+                    element={<CustomerFindPassword />}
+                  />
+                  <Route path="signup" element={<CustomerSignUpPage />} />
                   <Route path="home" element={<CustomerHomePage />} />
                   <Route path="alert" element={<CustomerAlertListPage />} />
                   <Route
@@ -100,10 +108,9 @@ function App() {
 
                   <Route path="chat" element={<CustomerChatPage />} />
 
-                  <Route
-                    path="chat/detail/:id"
-                    element={<CustomerChatDetail />}
-                  />
+                  <Route path="chat/detail" element={<CustomerChatDetail />} />
+
+                  {/*<Route path="chat/detail/:groupId" element={<ChatClient />} />*/}
 
                   {/* 추가 고객 라우트들은 여기에 추가 */}
                 </Routes>

@@ -51,6 +51,7 @@ const ManagerLoginPage = () => {
       });
 
       if (response.success && response?.data) {
+        localStorage.setItem("id", response.data.id);
         toastMessage({ message: "로그인 성공!" });
         navigate("/manager/home");
       } else {

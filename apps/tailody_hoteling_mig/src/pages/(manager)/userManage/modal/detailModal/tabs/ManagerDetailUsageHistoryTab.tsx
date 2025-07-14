@@ -165,7 +165,9 @@ const ManagerDetailUsageHistoryTab = ({ userId }: UsageHistoryTabProps) => {
       align: "left",
       render: (usageHistory) => (
         <div className="text-sm font-medium text-gray-900">
-          {displayDateTime(usageHistory.checkOutTime)}
+          {usageHistory.checkOutTime
+            ? displayDateTime(usageHistory.checkOutTime)
+            : "퇴실 전"}
         </div>
       ),
     },
@@ -178,7 +180,9 @@ const ManagerDetailUsageHistoryTab = ({ userId }: UsageHistoryTabProps) => {
         const checkoutTime = displayDateTime(usageHistory.checkOutTime);
         return (
           <div className="text-sm font-medium text-gray-900">
-            {calculateUsageTime(checkInTime, checkoutTime)}
+            {usageHistory.checkOutTime
+              ? calculateUsageTime(checkInTime, checkoutTime)
+              : "퇴실 전"}
           </div>
         );
       },

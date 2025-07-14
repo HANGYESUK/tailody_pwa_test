@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Card, Input, Text } from "@repo/ui";
+import { Button, Card, Input, Text, Toggle } from "@repo/ui";
 import { METRIC_ENUM } from "@repo/api";
 
 // Mock 데이터 타입 정의
@@ -147,21 +147,30 @@ const ControlManageTab = () => {
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <div className="text-right">
-                    <Text variant={"label"}>
-                      목표 {item.threshold}
-                      {item.unit}
-                    </Text>
-                  </div>
+                  {/*TODO 추후 제어 상세설정 추가 예정 25.07.14 */}
+                  {/*<div className="text-right">*/}
+                  {/*  <Text variant={"label"}>*/}
+                  {/*    목표 {item.threshold}*/}
+                  {/*    {item.unit}*/}
+                  {/*  </Text>*/}
+                  {/*</div>*/}
 
-                  <Text
-                    variant={"secondary"}
-                    className={"cursor-pointer"}
-                    bold
-                    onClick={() => handleEditClick(item)}
-                  >
-                    수정
-                  </Text>
+                  {/*<Text*/}
+                  {/*  variant={"secondary"}*/}
+                  {/*  className={"cursor-pointer"}*/}
+                  {/*  bold*/}
+                  {/*  onClick={() => handleEditClick(item)}*/}
+                  {/*>*/}
+                  {/*  수정*/}
+                  {/*</Text>*/}
+
+                  <Toggle
+                    checked={false}
+                    // onCheckedChange={(checked) =>
+                    //     handleToggleChange(item.id, checked)
+                    // }
+                    // disabled={isLoading}
+                  />
                 </div>
               </div>
             ))}
@@ -178,57 +187,58 @@ const ControlManageTab = () => {
         </Card>
       </div>
 
+      {/*TODO 추후 제어 상세설정 추가 예정 25.07.14 */}
       {/* 우측 목록 영역 */}
-      {isFormVisible && (
-        <div className="w-1/3">
-          <Card className="p-6 h-full">
-            <div className="flex justify-between items-center mb-6">
-              <Text variant="label" size="lg">
-                {formData.name}
-              </Text>
-            </div>
+      {/*{isFormVisible && (*/}
+      {/*  <div className="w-1/3">*/}
+      {/*    <Card className="p-6 h-full">*/}
+      {/*      <div className="flex justify-between items-center mb-6">*/}
+      {/*        <Text variant="label" size="lg">*/}
+      {/*          {formData.name}*/}
+      {/*        </Text>*/}
+      {/*      </div>*/}
 
-            <div className="space-y-4">
-              <div>
-                <Text size="sm" className="text-gray-600 mb-2">
-                  목표치
-                </Text>
-                <Input
-                  type="number"
-                  value={formData.threshold}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      threshold: Number(e.target.value),
-                    }))
-                  }
-                  className="w-full h-12 px-3 border border-gray-100 rounded-xl focus:outline-none focus:ring-0"
-                  placeholder="30"
-                />
-              </div>
+      {/*      <div className="space-y-4">*/}
+      {/*        <div>*/}
+      {/*          <Text size="sm" className="text-gray-600 mb-2">*/}
+      {/*            목표치*/}
+      {/*          </Text>*/}
+      {/*          <Input*/}
+      {/*            type="number"*/}
+      {/*            value={formData.threshold}*/}
+      {/*            onChange={(e) =>*/}
+      {/*              setFormData((prev) => ({*/}
+      {/*                ...prev,*/}
+      {/*                threshold: Number(e.target.value),*/}
+      {/*              }))*/}
+      {/*            }*/}
+      {/*            className="w-full h-12 px-3 border border-gray-100 rounded-xl focus:outline-none focus:ring-0"*/}
+      {/*            placeholder="30"*/}
+      {/*          />*/}
+      {/*        </div>*/}
 
-              <div className="flex gap-3 w-1/4">
-                <Button
-                  onClick={handleSave}
-                  className="flex-1"
-                  size={"sm"}
-                  disabled={!formData.name || !formData.threshold}
-                >
-                  수정하기
-                </Button>
-                <Button
-                  onClick={handleCancel}
-                  variant="secondary"
-                  className="flex-1"
-                  size={"sm"}
-                >
-                  취소하기
-                </Button>
-              </div>
-            </div>
-          </Card>
-        </div>
-      )}
+      {/*        <div className="flex gap-3 w-1/4">*/}
+      {/*          <Button*/}
+      {/*            onClick={handleSave}*/}
+      {/*            className="flex-1"*/}
+      {/*            size={"sm"}*/}
+      {/*            disabled={!formData.name || !formData.threshold}*/}
+      {/*          >*/}
+      {/*            수정하기*/}
+      {/*          </Button>*/}
+      {/*          <Button*/}
+      {/*            onClick={handleCancel}*/}
+      {/*            variant="secondary"*/}
+      {/*            className="flex-1"*/}
+      {/*            size={"sm"}*/}
+      {/*          >*/}
+      {/*            취소하기*/}
+      {/*          </Button>*/}
+      {/*        </div>*/}
+      {/*      </div>*/}
+      {/*    </Card>*/}
+      {/*  </div>*/}
+      {/*)}*/}
     </div>
   );
 };

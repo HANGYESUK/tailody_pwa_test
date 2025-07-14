@@ -15,6 +15,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   getAdminUseGroupRequest,
   GetAdminUseGroupRequestContent,
+  getCustomerRooms,
+  getManagerRooms,
   getUserListByGroupId,
   MEMBER_ROLE_ENUM,
   putAdminUseGroupRequest,
@@ -24,6 +26,9 @@ import { useGroups } from "@/hook/useGroups.ts";
 import { useForm } from "react-hook-form";
 import { REQUEST_FORM_TYPE } from "@/pages/(manager)/requestManage/modal/RequestConfirmModal.tsx";
 import { Send } from "lucide-react";
+import { formatDate } from "@storybook/blocks";
+import displayDateTime from "@/utils/displayDateTime.ts";
+import ManagerChatDetail from "@/pages/(manager)/chatManage/ChatRoom.tsx";
 
 const SKELETON_ARR = [0, 1, 2, 3, 4];
 
@@ -39,6 +44,24 @@ const ManagerChatManagePage = () => {
   const { selectedGroup } = useGroups();
   const [page, setPage] = useState(0);
   const [size] = useState(10); // 페이지 크기 설정
+
+  const [selectRoomId, setSelectRoomId] = useState<number | null>(null);
+
+  const {
+    data: managerChatRooms,
+    refetch: managerChatRoomRefetch,
+    isLoading: isManagerChatLoading,
+  } = useQuery({
+    queryKey: ["getManagerRooms"],
+    queryFn: () =>
+      getManagerRooms({
+        queryParams: {
+          groupId: selectedGroup?.id,
+          page: page,
+          size: 10,
+        },
+      }),
+  });
 
   const [isFormVisible, setIsFormVisible] = useState(false);
 
@@ -69,7 +92,9 @@ const ManagerChatManagePage = () => {
     },
   });
 
-  const [isChatVisible, setIsChatVisible] = useState(false);
+  const isChatVisible = useMemo(() => {
+    return !!selectedGroup?.id && !!selectRoomId;
+  }, [selectedGroup, selectRoomId]);
 
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([
@@ -128,12 +153,13 @@ const ManagerChatManagePage = () => {
     queryFn: () =>
       getUserListByGroupId({
         pathParams: {
-          groupId: selectedGroup?.id || -1,
+          groupId: selectedGroup?.id || 0,
         },
         queryParams: {
           role: MEMBER_ROLE_ENUM.CUSTOMER,
         },
       }),
+    enabled: !!selectedGroup?.id,
   });
 
   const userSelectOption = useMemo(() => {
@@ -265,19 +291,16 @@ const ManagerChatManagePage = () => {
 
   // 추가 버튼 클릭
   const handleAddClick = () => {
-    if (isChatVisible) {
-      setIsChatVisible(false);
-    }
     resetForm();
     setIsFormVisible(true);
   };
 
   // 채팅목록  클릭
-  const handleChatClick = () => {
+  const handleChatClick = (chatRoomId: number) => {
     if (isFormVisible) {
       setIsFormVisible(false);
     }
-    setIsChatVisible(true);
+    setSelectRoomId(chatRoomId);
   };
 
   // 검색 제출 핸들러
@@ -361,21 +384,21 @@ const ManagerChatManagePage = () => {
             </div>
 
             <div className="space-y-4">
-              {SKELETON_ARR ? (
-                SKELETON_ARR.map((item) => {
+              {managerChatRooms ? (
+                managerChatRooms.data?.content.map((item) => {
                   return (
                     <div
-                      key={item}
+                      key={item.id}
                       className="flex items-center justify-between p-4 rounded-xl hover:bg-gray-50 transition-colors"
-                      onClick={handleChatClick}
+                      onClick={() => handleChatClick(item.id)}
                     >
                       <div className="flex-1 flex flex-col justify-start items-start gap-2">
                         <div>
-                          <Text variant="label">홍길동</Text>
+                          <Text variant="label">{item.customerId}</Text>
                         </div>
                         <div>
                           <Text variant="secondary" className="font-medium">
-                            담당자: 김준호
+                            {`담당자 : ${item.managerId ? item.managerId : "미정"}`}
                           </Text>
                         </div>
                       </div>
@@ -385,17 +408,21 @@ const ManagerChatManagePage = () => {
                       </div>
 
                       <div className="flex-1">
-                        <Text variant="secondary">2025.06.12</Text>
+                        <Text variant="secondary">
+                          {displayDateTime(item.createdAt)}
+                        </Text>
                       </div>
 
-                      <div className="flex items-center gap-4">
-                        <Button
-                          onClick={handleSend}
-                          className="bg-danger-500 hover:bg-danger-100 text-white rounded-full h-8 w-8 flex items-center justify-center flex-shrink-0 transition-colors"
-                        >
-                          8
-                        </Button>
-                      </div>
+                      {!!item.unreadCount && (
+                        <div className="flex items-center gap-4">
+                          <Button
+                            onClick={handleSend}
+                            className="bg-danger-500 hover:bg-danger-100 text-white rounded-full h-8 w-8 flex items-center justify-center flex-shrink-0 transition-colors"
+                          >
+                            {item.unreadCount}
+                          </Button>
+                        </div>
+                      )}
                     </div>
                   );
                 })
@@ -415,96 +442,100 @@ const ManagerChatManagePage = () => {
           </Card>
         </div>
 
-        {isChatVisible && (
-          <div
-            className={`flex-1 flex flex-col bg-white rounded-lg shadow-lg overflow-hidden`}
-          >
-            {/* Header */}
-            <div className="px-4 py-3 border-b border-gray-200">
-              <Text size="lg" bold className="text-gray-800">
-                채팅
-              </Text>
-            </div>
-
-            {/* Messages Container */}
-            <div className="overflow-y-auto p-4 space-y-4 bg-blue-50 flex-1">
-              {messages.map((msg, index) => (
-                <div key={msg.id}>
-                  <div
-                    className={`flex ${msg.isUser ? "justify-end" : "justify-start"}`}
-                  >
-                    <div className="flex items-end gap-2 max-w-xs">
-                      {/* 사용자가 아닐 때 시간을 왼쪽에 표시 */}
-                      {msg.isUser && (
-                        <div className="mt-4">
-                          <Text size="xs" className="text-gray-500">
-                            {msg.time}
-                          </Text>
-                        </div>
-                      )}
-
-                      <div
-                        className={`px-3 py-2 rounded-2xl text-left ${
-                          msg.isUser
-                            ? "bg-blue-500 text-white rounded-t-lg rounded-bl-lg"
-                            : "bg-white text-gray-800 rounded-t-lg rounded-br-lg"
-                        }`}
-                      >
-                        <Text
-                          size="sm"
-                          className={
-                            msg.isUser ? "text-white" : "text-gray-800"
-                          }
-                        >
-                          {msg.text}
-                        </Text>
-                      </div>
-
-                      {/* 사용자일 때 시간을 오른쪽에 표시 */}
-                      {!msg.isUser && (
-                        <div className="mt-4">
-                          <Text size="xs" className="text-gray-500">
-                            {msg.time}
-                          </Text>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Date separator */}
-                  {index === 1 && (
-                    <div className="flex justify-center my-4">
-                      <div className="bg-gray-100 px-3 py-1 rounded-full">
-                        <Text size="xs" className="text-gray-500">
-                          2025.07.28
-                        </Text>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {/* Input Area */}
-            <div className="p-4 border-t border-gray-200 ">
-              <div className="flex items-center justify-center gap-2">
-                <div className="flex-1">
-                  <TextArea
-                    placeholder="메세지를 입력하세요..."
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    className="border-gray-300 focus:border-blue-500 rounded-full"
-                  />
-                </div>
-                <Button
-                  onClick={handleSend}
-                  className="bg-blue-500 hover:bg-blue-600 text-white rounded-full h-10 w-10 flex items-center justify-center flex-shrink-0 transition-colors"
-                >
-                  <Send size={20} className="text-white" />
-                </Button>
-              </div>
-            </div>
-          </div>
+        {!!selectedGroup?.id && selectRoomId && (
+          <ManagerChatDetail
+            groupId={selectedGroup?.id}
+            chatRoomId={selectRoomId}
+          />
+          // <div
+          //   className={`flex-1 flex flex-col bg-white rounded-lg shadow-lg overflow-hidden`}
+          // >
+          //   {/* Header */}
+          //   <div className="px-4 py-3 border-b border-gray-200">
+          //     <Text size="lg" bold className="text-gray-800">
+          //       채팅
+          //     </Text>
+          //   </div>
+          //
+          //   {/* Messages Container */}
+          //   <div className="overflow-y-auto p-4 space-y-4 bg-blue-50 flex-1">
+          //     {messages.map((msg, index) => (
+          //       <div key={msg.id}>
+          //         <div
+          //           className={`flex ${msg.isUser ? "justify-end" : "justify-start"}`}
+          //         >
+          //           <div className="flex items-end gap-2 max-w-xs">
+          //             {/* 사용자가 아닐 때 시간을 왼쪽에 표시 */}
+          //             {msg.isUser && (
+          //               <div className="mt-4">
+          //                 <Text size="xs" className="text-gray-500">
+          //                   {msg.time}
+          //                 </Text>
+          //               </div>
+          //             )}
+          //
+          //             <div
+          //               className={`px-3 py-2 rounded-2xl text-left ${
+          //                 msg.isUser
+          //                   ? "bg-blue-500 text-white rounded-t-lg rounded-bl-lg"
+          //                   : "bg-white text-gray-800 rounded-t-lg rounded-br-lg"
+          //               }`}
+          //             >
+          //               <Text
+          //                 size="sm"
+          //                 className={
+          //                   msg.isUser ? "text-white" : "text-gray-800"
+          //                 }
+          //               >
+          //                 {msg.text}
+          //               </Text>
+          //             </div>
+          //
+          //             {/* 사용자일 때 시간을 오른쪽에 표시 */}
+          //             {!msg.isUser && (
+          //               <div className="mt-4">
+          //                 <Text size="xs" className="text-gray-500">
+          //                   {msg.time}
+          //                 </Text>
+          //               </div>
+          //             )}
+          //           </div>
+          //         </div>
+          //
+          //         {/* Date separator */}
+          //         {index === 1 && (
+          //           <div className="flex justify-center my-4">
+          //             <div className="bg-gray-100 px-3 py-1 rounded-full">
+          //               <Text size="xs" className="text-gray-500">
+          //                 2025.07.28
+          //               </Text>
+          //             </div>
+          //           </div>
+          //         )}
+          //       </div>
+          //     ))}
+          //   </div>
+          //
+          //   {/* Input Area */}
+          //   <div className="p-4 border-t border-gray-200 ">
+          //     <div className="flex items-center justify-center gap-2">
+          //       <div className="flex-1">
+          //         <TextArea
+          //           placeholder="메세지를 입력하세요..."
+          //           value={message}
+          //           onChange={(e) => setMessage(e.target.value)}
+          //           className="border-gray-300 focus:border-blue-500 rounded-full"
+          //         />
+          //       </div>
+          //       <Button
+          //         onClick={handleSend}
+          //         className="bg-blue-500 hover:bg-blue-600 text-white rounded-full h-10 w-10 flex items-center justify-center flex-shrink-0 transition-colors"
+          //       >
+          //         <Send size={20} className="text-white" />
+          //       </Button>
+          //     </div>
+          //   </div>
+          // </div>
         )}
 
         {/* 우측 폼 영역 */}

@@ -79,7 +79,7 @@ const CustomerLoginPage = () => {
   return (
     <div>
       <form id="loginForm" noValidate onSubmit={handleSubmit(onSubmit)}>
-        <article className="h-full flex flex-1 flex-col items-center justify-center gap-10 px-4">
+        <article className="h-full flex flex-1 flex-col items-center justify-center gap-10">
           {/* 로고 섹션 */}
           <img
             src="/images/logo.png"
@@ -136,7 +136,7 @@ const CustomerLoginPage = () => {
             {/* 링크 섹션 */}
             <div className="flex w-full items-center justify-center gap-3">
               <Link
-                to="/find-password"
+                to="/customer/find-password"
                 className="text-sm font-medium text-[#6e6e6e]"
               >
                 비밀번호 찾기

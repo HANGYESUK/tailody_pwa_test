@@ -29,7 +29,9 @@ const CustomerForUseCompletePage = () => {
       </div>
       <div>
         <Text variant={"secondary"} className={"font-semibold"}>
-          {`요청 정보는 사용자 관리 > 이용 정보 에서 확인하실 수 있습니다.`}
+          {`요청 내역는 `}
+          <br />
+          {`이용 정보 > 사용자 관리 에서 확인하실 수 있습니다.`}
         </Text>
       </div>
       <div className="fixed bottom-0 mb-4 px-4 w-full bg-white">

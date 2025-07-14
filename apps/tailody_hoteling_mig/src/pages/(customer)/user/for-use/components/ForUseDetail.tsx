@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import {
   Button,
   Card,
@@ -64,12 +64,41 @@ const CustomerForUseDetailPage = () => {
     watch,
     setValue,
     handleSubmit,
-    formState: { errors },
-  } = useForm<FORUSE_INFO_FORM>();
+    formState: { errors, isDirty },
+    trigger,
+  } = useForm<FORUSE_INFO_FORM>({
+    mode: "all", // 실시간 검증 활성화
+    defaultValues: {
+      petId: "",
+      startDate: defaultStartDate.toISOString(),
+      endDate: defaultEndDate.toISOString(),
+      message: "",
+    },
+  });
 
   const { getInputError } = useInputError<FORUSE_INFO_FORM>({
     formError: errors,
   });
+
+  const isValid = useMemo(() => {
+    // 폼 필드 값 감시
+    const watchedPetId = watch("petId");
+    const watchedStartDate = watch("startDate");
+    const watchedEndDate = watch("endDate");
+    return !!watchedPetId && !!watchedStartDate && !!watchedEndDate;
+  }, [watch()]);
+
+  // startDate와 endDate가 변경될 때마다 폼 값 업데이트
+  useEffect(() => {
+    setValue("startDate", startDate.toISOString(), {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+    setValue("endDate", endDate.toISOString(), {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+  }, [startDate, endDate, setValue]);
 
   const {
     mutateAsync: postUseGroupRequestMutate,
@@ -147,6 +176,23 @@ const CustomerForUseDetailPage = () => {
   }, [petList]);
 
   const onSubmit = async (usageForm: FORUSE_INFO_FORM) => {
+    // 제출 시점에서 한 번 더 검증
+    if (!isValid) {
+      toastMessage({
+        message: "모든 필수 항목을 올바르게 입력해주세요.",
+        type: "warning",
+      });
+      return;
+    }
+
+    if (startDate >= endDate) {
+      toastMessage({
+        message: "종료 시간은 시작 시간보다 늦어야 합니다.",
+        type: "warning",
+      });
+      return;
+    }
+
     await postUseGroupRequestMutate(usageForm);
   };
 
@@ -207,7 +253,9 @@ const CustomerForUseDetailPage = () => {
                       <div className="flex justify-between items-center">
                         <Select
                           className="w-full px-3 py-2"
-                          {...register("petId")}
+                          {...register("petId", {
+                            required: "반려동물 선택은 필수입니다.",
+                          })}
                           placeholder={
                             petOptions.length === 0
                               ? "등록된 반려동물이 없습니다."
@@ -271,7 +319,13 @@ const CustomerForUseDetailPage = () => {
           </div>
         </div>
         <div className="fixed bottom-0 left-0 right-0 p-4 max-w-md mx-auto">
-          <Button form={"usageForm"} type="submit" size={"lg"}>
+          <Button
+            form={"usageForm"}
+            disabled={!isValid || isUseGroupRequestPending}
+            type="submit"
+            size={"lg"}
+            isLoading={isUseGroupRequestPending}
+          >
             이용 신청하기
           </Button>
         </div>
