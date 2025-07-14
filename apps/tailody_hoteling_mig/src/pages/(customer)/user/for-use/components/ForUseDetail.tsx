@@ -14,7 +14,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { getGroupDetail, getPetList, postUseGroupRequest } from "@repo/api";
 import useHeader from "@/hook/useHeader.ts";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import { useForm } from "react-hook-form";
 import { useInputError } from "@/hook/useInputError.ts";
 import { convertToUTCString } from "@/utils/convertToUTCString.ts";
@@ -37,7 +37,7 @@ const CustomerForUseDetailPage = () => {
     onBack: () => navigate(-1),
   });
 
-  const { groups, getGroupById } = useGroups();
+  const { groups, getGroupById } = useAllGroups();
 
   // 방법 1: useSearchParams 훅 사용 (React Router v6)
   const [searchParams] = useSearchParams();

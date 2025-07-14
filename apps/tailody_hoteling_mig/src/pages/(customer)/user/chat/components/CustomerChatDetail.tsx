@@ -17,13 +17,13 @@ import {
   postCustomerSendMessage,
   putMarkAsRead,
 } from "@repo/api";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 
 type ConnectionStatus = "connected" | "connecting" | "disconnected";
 
 const CustomerChatDetail = () => {
   const navigate = useNavigate();
-  const { getGroupById } = useGroups();
+  const { getGroupById } = useAllGroups();
   const location = useLocation();
   const urlParams = new URLSearchParams(location.search);
   const chatIdFromUrl = urlParams.get("chatRoomId");
