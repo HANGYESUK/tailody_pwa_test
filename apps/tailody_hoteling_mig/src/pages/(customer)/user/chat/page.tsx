@@ -1,17 +1,11 @@
-import { Card, Text, Button } from "@repo/ui";
-import React, { useMemo, useState } from "react";
+import { Card, Text } from "@repo/ui";
+import React, { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import {
-  getCustomerRooms,
-  getMyUseGroupRequests,
-  postCreateCustomerChatRoom,
-  putMarkAsRead,
-  USAGES_REQUEST_STATUS_ENUM,
-} from "@repo/api";
+import { getCustomerRooms, putMarkAsRead } from "@repo/api";
 import useHeader from "@/hook/useHeader.ts";
 import { House } from "lucide-react";
 import { useNavigate } from "react-router";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import CustomerAddChat from "@/pages/(customer)/user/chat/components/CustomerAddChat.tsx";
 
 const SKELETON_ARR = [0, 1, 2, 3, 4];
@@ -19,7 +13,7 @@ const SKELETON_ARR = [0, 1, 2, 3, 4];
 const CustomerChatPage = () => {
   const [isAddChat, setIsAddChat] = useState(false);
 
-  const { isLoading, getGroupById } = useGroups();
+  const { isLoading, getGroupById } = useAllGroups();
   const [page, setPage] = useState(0);
 
   useHeader({

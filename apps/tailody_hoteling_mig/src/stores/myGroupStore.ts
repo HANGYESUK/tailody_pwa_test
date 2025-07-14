@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
-import { getGroups, MEMBER_ROLE_ENUM } from "@repo/api";
+import { getGroups, getMyGroups, MEMBER_ROLE_ENUM } from "@repo/api";
 
 export type Group = {
   id: number;
@@ -9,7 +9,7 @@ export type Group = {
   contactPhone: string;
   location: string | null;
   petWeightLimitKg: number | null;
-  nodeCount: number | null;
+  nodeCount?: number | null;
   startTime: string;
   endTime: string;
   timezone: string;
@@ -79,9 +79,9 @@ export const useGroupsStore = create<GroupsState>()(
         set({ isLoading: true, error: null });
 
         try {
-          const response = await getGroups();
+          const response = await getMyGroups();
           set({
-            groups: response.data?.content,
+            groups: response.data,
             isLoading: false,
             lastFetchTime: Date.now(),
           });
@@ -98,9 +98,9 @@ export const useGroupsStore = create<GroupsState>()(
         set({ isLoading: true, error: null });
 
         try {
-          const response = await getGroups();
+          const response = await getMyGroups();
           set({
-            groups: response.data?.content,
+            groups: response.data,
             isLoading: false,
             lastFetchTime: Date.now(),
           });
