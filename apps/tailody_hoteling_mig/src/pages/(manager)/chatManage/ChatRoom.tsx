@@ -11,10 +11,11 @@ import {
 import {
   CHAT_CONTENT_TYPE,
   CHAT_MESSAGE_TYPE,
+  getConfig,
   getMessages,
   GetMessagesResponseContent,
   postCreateCustomerChatRoom,
-  postCustomerSendMessage,
+  postManagerSendMessage,
   putMarkAsRead,
 } from "@repo/api";
 import { useGroups } from "@/hook/useGroups.ts";
@@ -43,7 +44,6 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
   const navigate = useNavigate();
   const { getGroupById } = useGroups();
   const location = useLocation();
-  const urlParams = new URLSearchParams(location.search);
 
   const chatRoomName = (() => {
     if (groupId) {
@@ -75,7 +75,7 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
     useState<ConnectionStatus>("disconnected");
 
   // Refs
-  const eventSourceRef = useRef<AbortController | null>(null);
+  const eventSourceRef = useRef<EventSource | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const isManualDisconnectRef = useRef(false);
@@ -86,17 +86,7 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
   const isInitialScrollRef = useRef(true);
 
   const token = localStorage.getItem("token");
-  const API_BASE = "https://api.tailody.com";
-
-  // 헤더 생성
-  const getHeaders = useCallback(() => {
-    const headers = {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    };
-    console.log(`[DEBUG] : 요청 헤더: ${JSON.stringify(headers)}`);
-    return headers;
-  }, [token]);
+  const API_BASE = getConfig().baseUrl;
 
   // useInfiniteQuery로 메시지 조회 (무한 스크롤)
   const {
@@ -119,7 +109,7 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
     getNextPageParam: (lastPage, allPages) => {
       if (lastPage.success && lastPage.data?.content) {
         const currentPage = allPages.length - 1;
-        const hasMore = lastPage.data.content.length === 20; // size와 동일하면 더 있을 가능성
+        const hasMore = lastPage.data.content.length === 20;
         return hasMore ? currentPage + 1 : undefined;
       }
       return undefined;
@@ -133,15 +123,14 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
 
     const { scrollTop, scrollHeight, clientHeight } = messagesContainer;
 
-    // 스크롤이 상단에 가까울 때 (10px 이내) 다음 페이지 로드
     if (scrollTop < 10 && hasNextPage && !isFetchingNextPage) {
       console.log("[INFO] : 스크롤 상단 도달, 다음 페이지 로드");
-      scrollTopRef.current = scrollHeight; // 현재 스크롤 높이 저장
+      scrollTopRef.current = scrollHeight;
       fetchNextPage();
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  // 실제 메시지 처리 함수 - 수정된 버전
+  // 실제 메시지 처리 함수
   const processRealMessage = useCallback(
     (messageData: any) => {
       console.log(`[INFO] : 실제 메시지 처리 시작`);
@@ -150,7 +139,6 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
         `[DEBUG] : 메시지 Room ID: ${messageData.chatRoomId}, 현재 Room ID: ${currentRoomId}`,
       );
 
-      // 타입 안전한 비교
       const messageRoomId = Number(messageData.chatRoomId);
       const currentRoomIdNum = Number(currentRoomId);
 
@@ -161,9 +149,7 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
       if (messageRoomId === currentRoomIdNum && currentRoomId !== null) {
         console.log("[SUCCESS] : 현재 채팅방의 메시지이므로 화면에 추가");
 
-        // 메시지 중복 체크 - ID 기반으로만 체크
         setMessages((prevMessages) => {
-          // ID가 있는 경우 ID로만 중복 체크
           if (messageData.messageId) {
             const isDuplicate = prevMessages.some(
               (msg) => msg.id === messageData.messageId,
@@ -175,9 +161,7 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
               );
               return prevMessages;
             }
-          }
-          // ID가 없는 경우 임시 ID 생성하여 중복 체크 (fallback)
-          else {
+          } else {
             const tempId = `${messageData.senderId}-${messageData.content}-${messageData.createdAt}`;
             const isDuplicate = prevMessages.some(
               (msg) =>
@@ -209,79 +193,122 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
     [currentRoomId],
   );
 
-  // SSE 메시지 처리 함수 - 개선된 버전
+  // SSE 메시지 처리
   const handleSSEMessage = useCallback(
-    (eventType: string, data: string) => {
+    (event: MessageEvent) => {
+      const eventType = event.type || 'message';
+      const data = event.data;
+
       console.log(
-        `[DEBUG] : SSE 메시지 처리 - 타입: ${eventType}, 데이터: ${data}`,
+        `[DEBUG] : SSE 메시지 처리 - 타입: ${eventType}, 데이터:`,
+        data,
       );
 
-      if (!data || data.trim() === "") {
-        return;
-      }
-
       try {
-        // 먼저 단순 텍스트 확인
-        if (data === "connected" || data.includes("event:connection")) {
-          console.log(`[SUCCESS] : 연결 상태 메시지: ${data}`);
-          return;
-        }
+        const messageData = JSON.parse(data);
+        console.log(`[DEBUG] : 파싱된 메시지 데이터:`, messageData);
 
-        // JSON 파싱 시도
-        const parsedData = JSON.parse(data);
-        console.log(`[DEBUG] : 파싱된 데이터:`, parsedData);
+        if (Array.isArray(messageData)) {
+          console.log(
+            `[INFO] : 배열 형태 데이터 처리 - 길이: ${messageData.length}`,
+          );
 
-        // 배열 형태인 경우
-        if (Array.isArray(parsedData)) {
-          console.log(`[INFO] : 배열 형태 데이터 처리`);
-          parsedData.forEach((item, index) => {
+          messageData.forEach((item, index) => {
             console.log(`[DEBUG] : 배열 항목 ${index}:`, item);
 
-            if (item && typeof item === "object") {
-              // 직접 메시지 객체인 경우
-              if (item.chatRoomId && item.content) {
-                console.log(`[SUCCESS] : 배열 내 메시지 발견`);
-                processRealMessage(item);
-              }
-              // data 속성이 있는 경우
-              else if (item.data) {
-                try {
-                  if (
-                    item.data.includes("event:connection") ||
-                    item.data === "connected"
-                  ) {
-                    return;
-                  }
+            if (item && item.data) {
+              console.log(`[DEBUG] : 배열 항목 ${index} 데이터:`, item.data);
 
-                  const nestedData = JSON.parse(item.data);
-                  if (nestedData.chatRoomId && nestedData.content) {
-                    console.log(`[SUCCESS] : 중첩 데이터에서 메시지 발견`);
-                    processRealMessage(nestedData);
-                  }
-                } catch (e) {
-                  console.log(`[DEBUG] : 중첩 데이터 파싱 실패: ${item.data}`);
+              if (
+                item.data === "connected" ||
+                item.data.includes("event:connection")
+              ) {
+                console.log(`[SUCCESS] : 연결 확인 메시지: ${item.data}`);
+                return;
+              }
+
+              try {
+                const nestedData = JSON.parse(item.data);
+                console.log(`[DEBUG] : 중첩 파싱 데이터:`, nestedData);
+
+                if (nestedData && nestedData.chatRoomId && nestedData.content) {
+                  console.log(`[SUCCESS] : 배열 내 메시지 발견`);
+                  processRealMessage(nestedData);
+                  messagesRefetch();
                 }
+              } catch (nestedError) {
+                console.log(`[DEBUG] : 중첩 데이터 파싱 실패: ${item.data}`);
               }
             }
           });
           return;
         }
 
-        // 단일 객체인 경우
-        if (parsedData && typeof parsedData === "object") {
-          if (parsedData.chatRoomId && parsedData.content) {
-            console.log(`[SUCCESS] : 단일 메시지 객체 발견`);
-            processRealMessage(parsedData);
-          } else {
-            console.log(`[INFO] : 메시지 형태가 아닌 데이터:`, parsedData);
-          }
+        switch (eventType) {
+          case "connection":
+            console.log(`[SUCCESS] : 연결 확인:`, data);
+            break;
+
+          case "new_message":
+          case "message":
+            console.log(
+              `[INFO] : 새 메시지 도착 - Room: ${messageData.chatRoomId}, 현재 Room: ${currentRoomId}`,
+            );
+
+            const messageRoomId = String(messageData.chatRoomId);
+            const currentRoomIdStr = String(currentRoomId);
+            
+            if (messageRoomId === currentRoomIdStr && currentRoomId !== null) {
+              console.log("[SUCCESS] : 현재 채팅방의 메시지이므로 화면에 추가");
+              processRealMessage(messageData);
+            } else {
+              console.log(
+                `[INFO] : 다른 채팅방의 메시지입니다 (현재방: ${currentRoomIdStr}, 메시지방: ${messageRoomId})`,
+              );
+            }
+
+            messagesRefetch();
+            break;
+
+          case "notification":
+            console.log(`[SUCCESS] : 알림 수신:`, messageData);
+            if (messageData.type === "NEW_CHAT_REQUEST") {
+              console.log("[INFO] : 새 채팅 요청 알림 - 방 목록 새로고침");
+              messagesRefetch();
+            }
+            break;
+
+          default:
+            if (messageData && messageData.messageId && messageData.chatRoomId) {
+              console.log(
+                `[INFO] : 이벤트 타입 불명이지만 메시지 구조 감지 - 메시지로 처리`,
+              );
+
+              if (String(messageData.chatRoomId) === String(currentRoomId)) {
+                console.log(
+                  "[SUCCESS] : 현재 채팅방의 메시지이므로 화면에 추가",
+                );
+                processRealMessage(messageData);
+              }
+              messagesRefetch();
+            } else {
+              console.log(
+                `[INFO] : 알 수 없는 이벤트 타입: ${eventType}, 데이터:`,
+                data,
+              );
+            }
         }
       } catch (e) {
-        console.log(`[DEBUG] : JSON 파싱 실패, 원본 데이터: ${data}`);
-        console.log(`[DEBUG] : 파싱 에러:`, e);
+        console.log(`[DEBUG] : JSON 파싱 실패, 텍스트로 처리:`, data);
+
+        if (data === "connected") {
+          console.log(`[SUCCESS] : 연결 확인:`, data);
+        } else {
+          console.log(`[INFO] : SSE 데이터:`, data);
+        }
       }
     },
-    [processRealMessage],
+    [processRealMessage, currentRoomId, userId, messagesRefetch],
   );
 
   // 연결 오류 처리
@@ -306,112 +333,99 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
     }
   }, [reconnectAttempts]);
 
-  // SSE 연결 - 개선된 버전
-  const connectSSE = useCallback(async () => {
-    if (isConnectingRef.current) {
-      console.log("[INFO] : 이미 연결 중입니다.");
+  // ✅ Native EventSource를 사용한 SSE 연결
+  const connectSSE = useCallback(() => {
+    // 중복 연결 방지
+    if (isConnectingRef.current || connectionStatus === "connected") {
+      console.log(`[INFO] : 연결 중복 방지 - isConnecting: ${isConnectingRef.current}, status: ${connectionStatus}`);
       return;
     }
 
+    console.log("[INFO] : SSE 연결 시작 - 상태 잠금");
     isConnectingRef.current = true;
     isManualDisconnectRef.current = false;
     setConnectionStatus("connecting");
     setShowConnectionError(false);
 
+    // 기존 연결 정리
+    if (eventSourceRef.current) {
+      console.log("[DEBUG] : 기존 EventSource 정리");
+      eventSourceRef.current.close();
+      eventSourceRef.current = null;
+    }
+
+    if (!token) {
+      console.log("[ERROR] : 토큰이 없습니다");
+      isConnectingRef.current = false;
+      setConnectionStatus("disconnected");
+      setShowConnectionError(true);
+      return;
+    }
+
     try {
-      console.log("[INFO] : SSE 연결 시작...");
+      console.log("[INFO] : EventSource 생성 시작");
+      const url = `${API_BASE}/api/v1/chat/connect?token=${encodeURIComponent(token)}`;
+      console.log("[DEBUG] : 연결 URL:", url);
 
-      const response = await fetch(`${API_BASE}/api/v1/chat/connect`, {
-        method: "GET",
-        headers: getHeaders(),
-      });
+      const eventSource = new EventSource(url);
+      eventSourceRef.current = eventSource;
 
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
+      // ✅ 연결 성공
+      eventSource.onopen = (event) => {
+        console.log('[SUCCESS] : SSE 연결 성공', event);
+        setConnectionStatus('connected');
+        setReconnectAttempts(0);
+        isConnectingRef.current = false;
+      };
 
-      // 기존 연결 정리
-      if (eventSourceRef.current) {
-        eventSourceRef.current.abort();
-      }
+      // ✅ 메시지 수신
+      eventSource.onmessage = (event) => {
+        console.log(`[DEBUG] : 메시지 수신:`, event);
+        handleSSEMessage(event);
+      };
 
-      eventSourceRef.current = new AbortController();
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error("스트림 리더를 생성할 수 없습니다.");
+      // ✅ 에러 발생
+      eventSource.onerror = (event) => {
+        console.log('[ERROR] : SSE 연결 오류:', event);
+        setConnectionStatus('disconnected');
+        isConnectingRef.current = false;
+        
+        // 연결이 닫힌 상태가 아니면 수동으로 닫기
+        if (eventSource.readyState !== EventSource.CLOSED) {
+          eventSource.close();
+        }
 
-      const decoder = new TextDecoder();
-      console.log("[SUCCESS] : SSE 연결 성공");
-      setConnectionStatus("connected");
-      setReconnectAttempts(0);
-
-      let buffer = "";
-
-      // 스트림 읽기 루프
-      const processStream = async () => {
-        try {
-          while (true) {
-            const { done, value } = await reader.read();
-
-            if (done) {
-              console.log("[INFO] : 스트림 종료");
-              break;
-            }
-
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split("\n");
-            buffer = lines.pop() || "";
-
-            let currentEvent = "";
-            let currentData = "";
-
-            for (const line of lines) {
-              const trimmedLine = line.trim();
-
-              if (trimmedLine.startsWith("event:")) {
-                currentEvent = trimmedLine.slice(6).trim();
-                console.log(`[DEBUG] : 이벤트 타입: ${currentEvent}`);
-              } else if (trimmedLine.startsWith("data:")) {
-                currentData = trimmedLine.slice(5).trim();
-                console.log(`[DEBUG] : 데이터 수신: ${currentData}`);
-
-                if (currentData && currentData !== "[DONE]") {
-                  handleSSEMessage(currentEvent || "message", currentData);
-                }
-
-                // 이벤트 처리 후 초기화
-                currentEvent = "";
-                currentData = "";
-              } else if (trimmedLine === "") {
-                // 빈 라인은 이벤트 구분자
-                continue;
-              }
-            }
-          }
-        } catch (streamError) {
-          console.log("[ERROR] : 스트림 처리 오류:", streamError);
-          throw streamError;
+        if (!isManualDisconnectRef.current) {
+          console.log('[INFO] : 자동 재연결 시도');
+          handleConnectionError();
         }
       };
 
-      await processStream();
+      // ✅ 연결별 이벤트 핸들러 등록
+      eventSource.addEventListener('connection', (event) => {
+        console.log('[INFO] : 연결 이벤트 수신:', event.data);
+      });
 
-      // 정상적으로 연결이 종료된 경우
-      if (!isManualDisconnectRef.current) {
-        handleConnectionError();
-      }
+      eventSource.addEventListener('new_message', (event) => {
+        console.log('[INFO] : 새 메시지 이벤트 수신:', event.data);
+        handleSSEMessage(event);
+      });
+
+      eventSource.addEventListener('notification', (event) => {
+        console.log('[INFO] : 알림 이벤트 수신:', event.data);
+        handleSSEMessage(event);
+      });
+
     } catch (error) {
-      console.log(`[ERROR] : SSE 연결 오류:`, error);
-
+      console.log(`[ERROR] : EventSource 생성 실패:`, error);
+      isConnectingRef.current = false;
+      setConnectionStatus('disconnected');
+      
       if (!isManualDisconnectRef.current) {
         handleConnectionError();
-      }
-    } finally {
-      isConnectingRef.current = false;
-      if (isManualDisconnectRef.current) {
-        setConnectionStatus("disconnected");
       }
     }
-  }, [getHeaders, handleSSEMessage, handleConnectionError]);
+  }, [token, API_BASE, handleSSEMessage, handleConnectionError, connectionStatus]);
 
   // 채팅방 생성 mutation
   const {
@@ -439,7 +453,7 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
 
   // 메시지 전송 mutation
   const sendMessageMutation = useMutation({
-    mutationFn: postCustomerSendMessage,
+    mutationFn: postManagerSendMessage,
     onSuccess: (data) => {
       if (data.success) {
         setMessage("");
@@ -477,7 +491,7 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
     }
 
     if (eventSourceRef.current) {
-      eventSourceRef.current.abort();
+      eventSourceRef.current.close();
       eventSourceRef.current = null;
     }
 
@@ -566,17 +580,32 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
     }
   }, [handleScroll]);
 
-  // 초기 연결 및 채팅방 ID 변경 시 연결
+  // 초기 연결 및 채팅방 ID 변경 시 연결 (중복 방지 강화)
   useEffect(() => {
     if (
       currentRoomId &&
       !isConnectingRef.current &&
       connectionStatus === "disconnected"
     ) {
-      console.log("[INFO] : 채팅방 연결 시작");
-      connectSSE();
+      console.log(`[INFO] : 채팅방 연결 조건 충족 - roomId: ${currentRoomId}, status: ${connectionStatus}`);
+      
+      // 100ms 지연으로 중복 요청 방지
+      const timeoutId = setTimeout(() => {
+        if (
+          currentRoomId &&
+          !isConnectingRef.current &&
+          connectionStatus === "disconnected"
+        ) {
+          console.log("[INFO] : 채팅방 연결 시작");
+          connectSSE();
+        } else {
+          console.log("[INFO] : 연결 조건 변경으로 취소");
+        }
+      }, 100);
+
+      return () => clearTimeout(timeoutId);
     }
-  }, [currentRoomId, connectionStatus]);
+  }, [currentRoomId, connectionStatus, connectSSE]);
 
   // 메시지 로드 결과 처리 (useInfiniteQuery 데이터 합치기)
   useEffect(() => {
@@ -594,7 +623,6 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
     if (isFetchingNextPage === false && scrollTopRef.current > 0) {
       const messagesContainer = messagesRef.current;
       if (messagesContainer) {
-        // 새로운 컨텐츠가 로드된 후 스크롤 위치 조정
         const newScrollTop =
           messagesContainer.scrollHeight - scrollTopRef.current;
         messagesContainer.scrollTop = newScrollTop;
@@ -660,7 +688,7 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
   return (
     <div className="flex-1 flex flex-col h-full bg-white rounded-lg overflow-hidden">
       {/* 연결 상태 표시 */}
-      <div className={"w-full bg-white"}>
+      <div className="w-full bg-white">
         <div className="flex items-center justify-between p-3">
           <div className="flex items-center gap-2">
             {connectionStatus === "connected" ? (
@@ -696,8 +724,7 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
         </div>
       </div>
 
-      {/* Messages Con
-      tainer */}
+      {/* Messages Container */}
       <div
         ref={messagesRef}
         className="overflow-y-auto space-y-4 flex-1 px-4"
@@ -747,7 +774,9 @@ const ManagerChatDetail = ({ groupId, chatRoomId }: ManagerChatDetailProps) => {
                     >
                       {msg.content.split("\n").map((line, lineIndex) => (
                         <React.Fragment key={lineIndex}>
-                          {line}
+          
+
+                {line}
                           {lineIndex < msg.content.split("\n").length - 1 && (
                             <br />
                           )}

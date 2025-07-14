@@ -28,7 +28,6 @@ import CustomerForUseCompletePage from "@/pages/(customer)/user/for-use/componen
 import ManagerChatManagePage from "@/pages/(manager)/chatManage/page.tsx";
 import CustomerChatPage from "@/pages/(customer)/user/chat/page.tsx";
 import CustomerChatDetail from "@/pages/(customer)/user/chat/components/CustomerChatDetail.tsx";
-import ChatClient from "@/pages/(customer)/user/chat/components/ChatDetailTemp.tsx";
 import CustomerSignUpPage from "@/pages/(customer)/auth/signup/page.tsx";
 import CustomerFindPassword from "@/pages/(customer)/auth/login/FindPassword.tsx";
 
