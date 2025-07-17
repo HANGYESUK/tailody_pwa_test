@@ -29,7 +29,7 @@ export default function SignupPetRegister() {
       ? {
           showBack: true,
           title: "반려동물 등록",
-          handleBack: () => {
+          onBack: () => {
             setIsPetModal({ type: undefined, isOpen: false });
             refetch();
           },

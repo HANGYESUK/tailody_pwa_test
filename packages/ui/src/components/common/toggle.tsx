@@ -36,7 +36,7 @@ const Toggle = React.forwardRef<
     <TogglePrimitives.Root
       className={cn(
         "relative flex h-10 w-[68px] shrink-0 cursor-pointer items-center rounded-[100px] transition-colors",
-        "data-[state=checked]:bg-accent data-[state=unchecked]:bg-muted",
+        "data-[state=checked]:bg-primary data-[state=unchecked]:bg-muted",
         "focus-visible:outline-none",
         "disabled:cursor-default disabled:opacity-50",
         className,

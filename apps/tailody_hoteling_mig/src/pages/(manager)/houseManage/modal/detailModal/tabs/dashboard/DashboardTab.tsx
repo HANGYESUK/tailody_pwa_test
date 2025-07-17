@@ -29,7 +29,10 @@ const DashboardTab = ({ nodeId, onChangeTab }: DashboardTabProps) => {
   return (
     <div className="grid grid-cols-2 gap-4 h-full min-h-0">
       {/* 상단 좌측: 실시간 영상 */}
-      <StreamingSection isLoading={isNodeDetailLoading} />
+      <StreamingSection
+        isLoading={isNodeDetailLoading}
+        streamUrl={nodeDetail?.data?.streamingUrl}
+      />
 
       {/* 상단 우측: 현재 입실 반려동물 */}
       <PetSection

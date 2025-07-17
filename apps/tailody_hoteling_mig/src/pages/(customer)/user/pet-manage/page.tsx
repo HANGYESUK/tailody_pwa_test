@@ -30,7 +30,7 @@ export default function CustomerPetManagePage() {
           showBack: true,
           title:
             isPetModal.type === "register" ? "반려동물 등록" : "반려동물 수정",
-          handleBack: () => {
+          onBack: () => {
             setIsPetModal({ type: undefined, isOpen: false });
             refetch();
           },

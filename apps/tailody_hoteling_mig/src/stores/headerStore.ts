@@ -5,7 +5,7 @@ export interface HeaderStore {
   subTitle?: string;
   isLogo?: boolean;
   showBack?: boolean;
-  handleBack?: () => void;
+  onBack?: () => void;
   rightButton?: React.ReactNode;
 }
 

@@ -531,7 +531,7 @@ const ManagerHouseManagePage = () => {
           className={"text-blue-500 font-bold"}
           onClick={() => {
             navigate(
-              `${node.house?.id ? `/manager/house-manage/detail?nodeId=${node.id}&houseId=${node.house.id}` : `/house-manage/detail?nodeId=${node.id}`}`,
+              `${node.house?.id ? `/manager/house-manage/detail?nodeId=${node.id}&houseId=${node.house.id}` : `/manager/house-manage/detail?nodeId=${node.id}`}`,
             );
           }}
         >

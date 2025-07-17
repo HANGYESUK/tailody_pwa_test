@@ -1,12 +1,16 @@
 import { Modal, Text } from "@repo/ui";
 import React, { ReactNode } from "react";
 import displayDateTime from "@/utils/displayDateTime.ts";
+import { useQuery } from "@tanstack/react-query";
+import { getPetDetail } from "@repo/api";
 
 export type REQUEST_FORM_TYPE = {
   id: number;
   name: string;
   userId: string;
   phoneNumber?: string;
+  petIds: string[];
+  usageTime: number;
   approved: boolean;
   rejectReason?: string;
   requestAt?: string;
@@ -32,6 +36,17 @@ const RequestConfirmModal = ({
   rightBtn,
   leftBtn,
 }: RequestConfirmModalProps) => {
+  const {
+    data: petDetail,
+    isLoading: petDetailLoading,
+    refetch: petDetailRefetch,
+  } = useQuery({
+    queryKey: ["getPetDetail", requestData],
+    queryFn: () =>
+      getPetDetail({ pathParams: { petId: requestData?.petIds[0] || "" } }),
+    enabled: !!requestData?.petIds[0],
+  });
+
   return (
     <Modal
       open={open}
@@ -70,7 +85,7 @@ const RequestConfirmModal = ({
             </div>
             <div>
               <Text variant={"secondary"} size="sm">
-                {requestData?.phoneNumber}
+                {requestData?.phoneNumber ? requestData?.phoneNumber : "-"}
               </Text>
             </div>
           </div>
@@ -82,7 +97,7 @@ const RequestConfirmModal = ({
             </div>
             <div>
               <Text variant={"secondary"} size="sm">
-                5Kg
+                {petDetail?.data?.weight} Kg
               </Text>
             </div>
           </div>
@@ -116,7 +131,7 @@ const RequestConfirmModal = ({
             </div>
             <div>
               <Text variant={"secondary"} size="sm">
-                3 시간
+                {requestData?.usageTime}
               </Text>
             </div>
           </div>
