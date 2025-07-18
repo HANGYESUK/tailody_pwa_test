@@ -7,6 +7,7 @@ export { default as getNodesMetricsStatus } from "./getNodesMetricsStatus";
 export { default as getNodeSpecificData } from "./getNodeSpecificData";
 export { default as getNodesStatusSummary } from "./getNodesStatusSummary";
 export { default as postRecentMetricData } from "./postRecentMetricData";
+export { default as postControlNode } from "./postControlNode";
 export { default as postRegNode } from "./postRegNode";
 export { default as putUpdateNode } from "./putUpdateNode";
 
@@ -35,6 +36,12 @@ export type {
   GetNodeSpecificDataResponse,
 } from "./getNodeSpecificData";
 export type { GetNodesStatusSummaryResponse } from "./getNodesStatusSummary";
+
+export type {
+  PostControlNodeResponse,
+  PostControlNodeBodyParams,
+  PostControlNodePathParams,
+} from "./postControlNode";
 export type {
   PostRecentMetricDataParams,
   PostRecentMetricDataResponse,
