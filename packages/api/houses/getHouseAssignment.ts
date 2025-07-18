@@ -1,10 +1,8 @@
 import { apiClient } from "../httpsClient";
-import { APIResponse } from "@api/@types";
+import { APIResponse, RequestParamsType } from "@api/@types";
 
-export type GetHouseAssignmentParams = {
-  queryParams: {
-    groupId: number;
-  };
+export type GetHouseAssignmentPathParams = {
+  groupId: number;
 };
 
 export type GetHouseAssignmentResponse = {
@@ -22,10 +20,11 @@ export type GetHouseAssignmentResponse = {
 }[];
 
 export default async function getHouseAssignment({
-  queryParams,
-}: GetHouseAssignmentParams): Promise<APIResponse<GetHouseAssignmentResponse>> {
+  pathParams,
+}: RequestParamsType<GetHouseAssignmentPathParams, unknown, unknown>): Promise<
+  APIResponse<GetHouseAssignmentResponse>
+> {
   return apiClient.get<GetHouseAssignmentResponse>(
-    `/api/v1/houses/stats/assignment`,
-    { params: queryParams },
+    `/api/v1/houses/stats/assignment/${pathParams?.groupId}`,
   );
 }
