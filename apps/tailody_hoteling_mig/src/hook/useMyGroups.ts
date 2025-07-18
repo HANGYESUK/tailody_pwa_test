@@ -63,7 +63,7 @@ export const useMyGroups = () => {
   useEffect(() => {
     if (isError) {
       handleLogout();
-      navigate("/login");
+      navigate("/");
     }
   }, [isError, navigate]);
 

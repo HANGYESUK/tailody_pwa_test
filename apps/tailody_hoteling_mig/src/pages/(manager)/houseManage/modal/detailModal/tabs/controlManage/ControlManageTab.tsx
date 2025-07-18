@@ -1,45 +1,37 @@
 import React, { useState } from "react";
-import { Button, Card, Input, Text, Toggle } from "@repo/ui";
-import { METRIC_ENUM } from "@repo/api";
+import { Card, Text, Toggle } from "@repo/ui";
+import {
+  CONTROL_ENUM,
+  METRIC_ENUM,
+  postControlNode,
+  PostControlNodeBodyParams,
+} from "@repo/api";
+import { useMutation } from "@tanstack/react-query";
+import { Loader, Loader2 } from "lucide-react";
 
 // Mock 데이터 타입 정의
 interface ControlSetting {
   id: string;
   name: string;
-  threshold: number;
-  type: METRIC_ENUM;
-  unit: string;
+  type: CONTROL_ENUM;
 }
 
 // Mock 초기 데이터
 const initialAlertSettings: ControlSetting[] = [
   {
     id: "1",
-    name: "온도",
-    threshold: 26,
-    type: METRIC_ENUM.TEMPERATURE,
-    unit: "도",
+    name: "문 열기/닫기",
+    type: CONTROL_ENUM.OPEN_DOOR,
   },
   {
     id: "2",
-    name: "습도",
-    threshold: 45,
-    type: METRIC_ENUM.HUMIDITY,
-    unit: "%",
+    name: "팬 ON/OFF",
+    type: CONTROL_ENUM.ACTIVATE_FAN,
   },
   {
     id: "3",
-    name: "공기질",
-    threshold: 15,
-    type: METRIC_ENUM.DUST,
-    unit: "μm",
-  },
-  {
-    id: "4",
-    name: "소음",
-    threshold: 120,
-    type: METRIC_ENUM.NOISE,
-    unit: "dB",
+    name: "LED ON/OFF",
+    type: CONTROL_ENUM.ACTIVATE_LED,
   },
 ];
 
@@ -51,25 +43,45 @@ const unitMapping = {
   NOISE: "dB",
 };
 
-const ControlManageTab = () => {
+export interface ControlManageTabProps {
+  nodeId: number;
+}
+
+const ControlManageTab = ({ nodeId }: ControlManageTabProps) => {
   const [alertSettings, setAlertSettings] =
     useState<ControlSetting[]>(initialAlertSettings);
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [editingItem, setEditingItem] = useState<ControlSetting | null>(null);
 
+  const { mutateAsync: controlNode, isPending: isPostControlNodePending } =
+    useMutation({
+      mutationFn: (bodyParams: PostControlNodeBodyParams) =>
+        postControlNode({ pathParams: { nodeId }, bodyParams: bodyParams }),
+    });
+
+  const handleToggleChange = async (
+    controlType: CONTROL_ENUM,
+    activeValue?: boolean | number,
+  ) => {
+    await controlNode({
+      controlType: controlType,
+      parameters: {
+        value: activeValue,
+      },
+    });
+  };
+
   // 폼 상태
   const [formData, setFormData] = useState({
     name: "",
-    threshold: 0,
-    type: METRIC_ENUM.TEMPERATURE,
+    type: CONTROL_ENUM.OPEN_DOOR,
   });
 
   // 폼 초기화
   const resetForm = () => {
     setFormData({
       name: "",
-      threshold: 0,
-      type: METRIC_ENUM.TEMPERATURE,
+      type: CONTROL_ENUM.OPEN_DOOR,
     });
   };
 
@@ -77,42 +89,10 @@ const ControlManageTab = () => {
   const handleEditClick = (item: ControlSetting) => {
     setFormData({
       name: item.name,
-      threshold: item.threshold,
       type: item.type,
     });
     setEditingItem(item);
     setIsFormVisible(true);
-  };
-
-  // 폼 저장
-  const handleSave = () => {
-    if (editingItem) {
-      // 수정
-      setAlertSettings((prev) =>
-        prev.map((item) =>
-          item.id === editingItem.id
-            ? {
-                ...item,
-                name: formData.name,
-                threshold: formData.threshold,
-              }
-            : item,
-        ),
-      );
-    } else {
-      // 추가
-      const newItem: ControlSetting = {
-        id: Date.now().toString(),
-        name: formData.name,
-        threshold: formData.threshold,
-        unit: unitMapping[formData.type],
-        type: formData.type,
-      };
-      setAlertSettings((prev) => [...prev, newItem]);
-    }
-
-    setIsFormVisible(false);
-    resetForm();
   };
 
   // 취소
@@ -163,14 +143,17 @@ const ControlManageTab = () => {
                   {/*>*/}
                   {/*  수정*/}
                   {/*</Text>*/}
-
-                  <Toggle
-                    checked={false}
-                    // onCheckedChange={(checked) =>
-                    //     handleToggleChange(item.id, checked)
-                    // }
-                    // disabled={isLoading}
-                  />
+                  {isPostControlNodePending ? (
+                    <Loader2 className="h-8 w-8 animate-spin text-blue-500 mb-4" />
+                  ) : (
+                    <Toggle
+                      checked={false}
+                      onCheckedChange={(checked) =>
+                        handleToggleChange(CONTROL_ENUM.OPEN_DOOR, checked)
+                      }
+                      disabled={isPostControlNodePending}
+                    />
+                  )}
                 </div>
               </div>
             ))}

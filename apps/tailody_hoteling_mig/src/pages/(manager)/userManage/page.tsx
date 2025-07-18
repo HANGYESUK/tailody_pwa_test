@@ -14,7 +14,7 @@ import {
   postHouseCheckout,
   putUpdateNode,
 } from "@repo/api";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import { useForm } from "react-hook-form";
 import {
   RESIDENCE_STATUS_ENUM,
@@ -37,7 +37,7 @@ type UserManageSearchQuery = {
 };
 
 const ManagerUserManagePage = () => {
-  const { selectedGroup } = useGroups();
+  const { selectedGroup } = useAllGroups();
   const location = useLocation();
   const navigate = useNavigate();
   const { tab } = useParams<{ tab?: string }>();

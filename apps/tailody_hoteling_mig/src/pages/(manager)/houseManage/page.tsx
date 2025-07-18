@@ -17,7 +17,7 @@ import {
   postRegNode,
   putUpdateNode,
 } from "@repo/api";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import { UsageInfo, HOUSE_STATUS_ENUM } from "@repo/api";
 import { useForm } from "react-hook-form";
 import HouseProductModal, {
@@ -29,7 +29,7 @@ import HouseCheckInOutModal, {
 import HouseDetailModal from "@/pages/(manager)/houseManage/modal/detailModal/HouseDetailModal.tsx";
 
 const ManagerHouseManagePage = () => {
-  const { selectedGroup } = useGroups();
+  const { selectedGroup } = useAllGroups();
   const location = useLocation();
   const navigate = useNavigate();
   const { tab } = useParams<{ tab?: string }>();

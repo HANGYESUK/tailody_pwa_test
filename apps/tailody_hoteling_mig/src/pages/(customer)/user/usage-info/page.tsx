@@ -120,7 +120,7 @@ const CustomerUsageInfoPage = () => {
   const logoutHandler = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("refreshToken");
-    window.location.href = "/login";
+    window.location.href = "/customer/login";
   };
 
   const {

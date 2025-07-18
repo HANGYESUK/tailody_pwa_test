@@ -1,7 +1,7 @@
 import { Badge, Button, Card, Checkbox, Text, toastMessage } from "@repo/ui";
 import React, { useMemo, useState } from "react";
 import ImageCard from "@/components/common/ImageCard.tsx";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getNodeDetailByGroupId, postHouseCheckout } from "@repo/api";
 import { useNavigate } from "react-router";
@@ -12,7 +12,7 @@ interface PetManageTabProps {
 }
 
 const PetManageTab = ({ nodeId }: PetManageTabProps) => {
-  const { selectedGroup } = useGroups();
+  const { selectedGroup } = useAllGroups();
 
   const [isCheckoutConfirmed, setIsCheckoutConfirmed] = useState(false);
   const navigate = useNavigate();

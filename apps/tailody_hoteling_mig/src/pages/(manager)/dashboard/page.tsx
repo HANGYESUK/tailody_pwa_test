@@ -25,7 +25,7 @@ import {
   METRIC_ENUM,
   NOTICE_ENUM,
 } from "@repo/api";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import displayDateTime from "@/utils/displayDateTime.ts";
 import { useNavigate } from "react-router";
 
@@ -357,7 +357,7 @@ const ManagerDashboardPage = () => {
 
   const navigate = useNavigate();
 
-  const { selectedGroup } = useGroups();
+  const { selectedGroup } = useAllGroups();
 
   const observerRef = useRef<HTMLDivElement>(null);
   const notificationsContainerRef = useRef<HTMLDivElement>(null);
@@ -371,7 +371,7 @@ const ManagerDashboardPage = () => {
         // selectedGroup?.id가 undefined가 아님을 TypeScript에게 보장
         if (selectedGroup?.id) {
           return getHouseAssignment({
-            queryParams: { groupId: selectedGroup.id },
+            pathParams: { groupId: selectedGroup.id },
           });
         }
       },

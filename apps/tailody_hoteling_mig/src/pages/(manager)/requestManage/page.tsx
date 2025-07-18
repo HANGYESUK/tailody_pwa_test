@@ -11,7 +11,7 @@ import {
   putAdminUseGroupRequest,
   USAGES_REQUEST_STATUS_ENUM,
 } from "@repo/api";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import { useForm } from "react-hook-form";
 import displayDateTime from "@/utils/displayDateTime.ts";
 import RequestConfirmModal, {
@@ -26,7 +26,7 @@ export interface REQUEST_SEARCH_FORM_TYPE {
   petId?: string | null;
 }
 const ManagerRequestManagePage = () => {
-  const { selectedGroup } = useGroups();
+  const { selectedGroup } = useAllGroups();
   const [page, setPage] = useState(0);
   const [size] = useState(10); // 페이지 크기 설정
 

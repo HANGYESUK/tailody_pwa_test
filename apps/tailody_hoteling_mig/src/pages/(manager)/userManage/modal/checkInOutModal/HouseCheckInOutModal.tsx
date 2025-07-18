@@ -8,7 +8,7 @@ import {
   getNodesByGroupId,
 } from "@repo/api";
 import { Controller, useForm } from "react-hook-form";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import displayDateTime from "@/utils/displayDateTime.ts";
 import { calculateDuration } from "@/utils/calculageDuration.ts";
 
@@ -68,12 +68,11 @@ const HouseCheckInOutModal = ({
       userId: "",
       phoneNumber: "",
       note: "",
-      houseId: -1,
       usageId: -1,
     },
   });
 
-  const { selectedGroup } = useGroups();
+  const { selectedGroup } = useAllGroups();
 
   // 입실/퇴실 모드 구분
   const isCheckinMode = title.includes("입실");
@@ -164,7 +163,7 @@ const HouseCheckInOutModal = ({
         userId: userData.userId || "",
         phoneNumber: userData.phoneNumber || "",
         note: userData.note || "",
-        houseId: userData.houseId || -1,
+        houseId: userData.houseId,
         usageId: userData.usageId || -1,
       });
     }
@@ -177,11 +176,11 @@ const HouseCheckInOutModal = ({
   }, [usageDetail]);
 
   // 그룹 변경 시 하우스 선택 초기화 (입실 모드에서만)
-  useEffect(() => {
-    if (selectedGroup?.id && isCheckinMode) {
-      setValue("houseId", -1);
-    }
-  }, [selectedGroup?.id, setValue, isCheckinMode]);
+  // useEffect(() => {
+  //   if (selectedGroup?.id && isCheckinMode) {
+  //     setValue("houseId", -1);
+  //   }
+  // }, [selectedGroup?.id, setValue, isCheckinMode]);
 
   // 퇴실 모드에서 사용 내역 정보 설정
   useEffect(() => {
@@ -365,9 +364,11 @@ const HouseCheckInOutModal = ({
               <Select
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder={
-                  isCheckoutMode
-                    ? "퇴실할 반려동물"
-                    : "반려동물을 선택해주세요."
+                  petList?.data && petList.data.content?.length > 0
+                    ? isCheckoutMode
+                      ? "퇴실할 반려동물"
+                      : "반려동물을 선택해주세요."
+                    : "반려동물이 없습니다."
                 }
                 value={field.value?.[0] || ""}
                 onValueChange={(petId) => {

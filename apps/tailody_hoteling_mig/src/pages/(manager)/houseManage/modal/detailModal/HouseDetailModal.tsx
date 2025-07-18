@@ -110,8 +110,8 @@ const HouseDetailModal = ({
     },
     {
       value: "house-control",
-      label: "하우스 제어",
-      content: <ControlManageTab />,
+      label: "제어 설정",
+      content: <ControlManageTab nodeId={nodeId} />,
     },
     {
       value: "usage-history",

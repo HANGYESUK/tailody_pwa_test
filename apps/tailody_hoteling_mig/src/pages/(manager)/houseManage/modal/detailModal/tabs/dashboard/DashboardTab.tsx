@@ -3,7 +3,7 @@ import EnvSection from "@/pages/(manager)/houseManage/modal/detailModal/tabs/das
 import AlertSection from "@/pages/(manager)/houseManage/modal/detailModal/tabs/dashboard/AlertSection.tsx";
 import { useQuery } from "@tanstack/react-query";
 import { getNodeDetailByGroupId, PetInfo } from "@repo/api";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import PetSection from "@/pages/(manager)/houseManage/modal/detailModal/tabs/dashboard/PetSection.tsx";
 import StreamingSection from "@/pages/(manager)/houseManage/modal/detailModal/tabs/dashboard/StreamingSection.tsx";
 import { HouseDetailTabValues } from "@/pages/(manager)/houseManage/modal/detailModal/HouseDetailModal.tsx";
@@ -14,7 +14,7 @@ interface DashboardTabProps {
 }
 
 const DashboardTab = ({ nodeId, onChangeTab }: DashboardTabProps) => {
-  const { selectedGroup } = useGroups();
+  const { selectedGroup } = useAllGroups();
 
   const { data: nodeDetail, isLoading: isNodeDetailLoading } = useQuery({
     queryKey: ["getNodeDetailByGroupId", nodeId, selectedGroup],

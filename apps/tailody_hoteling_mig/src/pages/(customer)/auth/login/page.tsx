@@ -77,7 +77,7 @@ const CustomerLoginPage = () => {
   }, [setValue]);
 
   return (
-    <div>
+    <div className={"px-4"}>
       <form id="loginForm" noValidate onSubmit={handleSubmit(onSubmit)}>
         <article className="h-full flex flex-1 flex-col items-center justify-center gap-10">
           {/* 로고 섹션 */}
