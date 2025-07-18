@@ -12,22 +12,22 @@ export interface PostCustomerSendMessageBodyParams {
 }
 
 export interface PostCustomerSendMessageResponse {
-  id: number | null;
-  chatRoomId: number | null;
-  senderId: string | null;
-  content: string | null;
+  id: number;
+  chatRoomId: number;
+  senderId: string;
+  content: string;
   contentType: CHAT_CONTENT_TYPE;
   messageType: CHAT_MESSAGE_TYPE;
-  fileName: string | null;
-  fileSize: number | null;
-  createdAt: string | null;
-  senderName: string | null;
-  senderEmail: string | null;
+  fileName: string;
+  fileSize: number;
+  createdAt: string;
+  senderName: string;
+  senderEmail: string;
   fileInfo: {
-    fileName: string | null;
-    fileSize: number | null;
-    fileUrl: string | null;
-    contentType: string | null;
+    fileName: string;
+    fileSize: number;
+    fileUrl: string;
+    contentType: string;
   };
 }
 

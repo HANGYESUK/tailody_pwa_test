@@ -30,6 +30,7 @@ import CustomerChatPage from "@/pages/(customer)/user/chat/page.tsx";
 import CustomerChatDetail from "@/pages/(customer)/user/chat/components/CustomerChatDetail.tsx";
 import CustomerSignUpPage from "@/pages/(customer)/auth/signup/page.tsx";
 import CustomerFindPassword from "@/pages/(customer)/auth/login/FindPassword.tsx";
+import { ConnectionProvider } from "@/context/ConnectionContext.tsx";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -68,52 +69,55 @@ function App() {
           <Route path="/" element={<InitPage />} />
 
           {/* Customer 라우트들 */}
+          <Route path="/customer/login" element={<CustomerLoginPage />} />
           <Route
             path="/customer/*"
             element={
-              <CustomerContainer>
-                <Routes>
-                  <Route path="login" element={<CustomerLoginPage />} />
-                  <Route
-                    path="find-password"
-                    element={<CustomerFindPassword />}
-                  />
-                  <Route path="signup" element={<CustomerSignUpPage />} />
-                  <Route path="home" element={<CustomerHomePage />} />
-                  <Route path="alert" element={<CustomerAlertListPage />} />
-                  <Route
-                    path="pets-manage"
-                    element={<CustomerPetManagePage />}
-                  />
-                  <Route
-                    path="pets-manage/detail"
-                    element={<CustomerPetDetailPage />}
-                  />
-                  <Route
-                    path="usage-info"
-                    element={<CustomerUsageInfoPage />}
-                  />
+              <ConnectionProvider>
+                <CustomerContainer>
+                  <Routes>
+                    <Route
+                      path="find-password"
+                      element={<CustomerFindPassword />}
+                    />
+                    <Route path="signup" element={<CustomerSignUpPage />} />
+                    <Route path="home" element={<CustomerHomePage />} />
+                    <Route path="alert" element={<CustomerAlertListPage />} />
+                    <Route
+                      path="pets-manage"
+                      element={<CustomerPetManagePage />}
+                    />
+                    <Route
+                      path="pets-manage/detail"
+                      element={<CustomerPetDetailPage />}
+                    />
+                    <Route
+                      path="usage-info"
+                      element={<CustomerUsageInfoPage />}
+                    />
 
-                  <Route path="for-use" element={<CustomerForUsePage />} />
-                  <Route
-                    path="for-use/detail"
-                    element={<CustomerForUseDetailPage />}
-                  />
+                    <Route path="for-use" element={<CustomerForUsePage />} />
+                    <Route
+                      path="for-use/detail"
+                      element={<CustomerForUseDetailPage />}
+                    />
 
-                  <Route
-                    path="for-use/complete"
-                    element={<CustomerForUseCompletePage />}
-                  />
+                    <Route
+                      path="for-use/complete"
+                      element={<CustomerForUseCompletePage />}
+                    />
 
-                  <Route path="chat" element={<CustomerChatPage />} />
+                    <Route path="chat" element={<CustomerChatPage />} />
 
-                  <Route path="chat/detail" element={<CustomerChatDetail />} />
+                    <Route
+                      path="chat/detail"
+                      element={<CustomerChatDetail />}
+                    />
 
-                  {/*<Route path="chat/detail/:groupId" element={<ChatClient />} />*/}
-
-                  {/* 추가 고객 라우트들은 여기에 추가 */}
-                </Routes>
-              </CustomerContainer>
+                    {/* 추가 고객 라우트들은 여기에 추가 */}
+                  </Routes>
+                </CustomerContainer>
+              </ConnectionProvider>
             }
           />
 
@@ -122,47 +126,49 @@ function App() {
           <Route
             path="/manager/*"
             element={
-              <ManagerContainer>
-                <Routes>
-                  <Route path="home" element={<ManagerDashboardPage />} />
-                  <Route
-                    path="house-manage"
-                    element={<ManagerHouseManagePage />}
-                  />
-                  <Route
-                    path="house-manage/detail"
-                    element={<ManagerHouseManagePage />}
-                  />
-                  <Route
-                    path="house-manage/detail/:tab"
-                    element={<ManagerHouseManagePage />}
-                  />
-                  <Route
-                    path="user-manage"
-                    element={<ManagerUserManagePage />}
-                  />
-                  <Route
-                    path="/user-manage/detail"
-                    element={<ManagerUserManagePage />}
-                  />
-                  <Route
-                    path="/user-manage/detail/:tab"
-                    element={<ManagerUserManagePage />}
-                  />
-                  <Route
-                    path="request-manage"
-                    element={<ManagerRequestManagePage />}
-                  />
-                  <Route
-                    path="branchInfo-manage"
-                    element={<ManagerBranchInfoManagePage />}
-                  />
-                  <Route
-                    path="chat-manage"
-                    element={<ManagerChatManagePage />}
-                  />
-                </Routes>
-              </ManagerContainer>
+              <ConnectionProvider>
+                <ManagerContainer>
+                  <Routes>
+                    <Route path="home" element={<ManagerDashboardPage />} />
+                    <Route
+                      path="house-manage"
+                      element={<ManagerHouseManagePage />}
+                    />
+                    <Route
+                      path="house-manage/detail"
+                      element={<ManagerHouseManagePage />}
+                    />
+                    <Route
+                      path="house-manage/detail/:tab"
+                      element={<ManagerHouseManagePage />}
+                    />
+                    <Route
+                      path="user-manage"
+                      element={<ManagerUserManagePage />}
+                    />
+                    <Route
+                      path="/user-manage/detail"
+                      element={<ManagerUserManagePage />}
+                    />
+                    <Route
+                      path="/user-manage/detail/:tab"
+                      element={<ManagerUserManagePage />}
+                    />
+                    <Route
+                      path="request-manage"
+                      element={<ManagerRequestManagePage />}
+                    />
+                    <Route
+                      path="branchInfo-manage"
+                      element={<ManagerBranchInfoManagePage />}
+                    />
+                    <Route
+                      path="chat-manage"
+                      element={<ManagerChatManagePage />}
+                    />
+                  </Routes>
+                </ManagerContainer>
+              </ConnectionProvider>
             }
           />
         </Routes>
