@@ -1,5 +1,5 @@
 import { Card, Text } from "@repo/ui";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { getCustomerRooms, putMarkAsRead } from "@repo/api";
 import useHeader from "@/hook/useHeader.ts";
@@ -7,6 +7,7 @@ import { House } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useAllGroups } from "@/hook/useAllGroups.ts";
 import CustomerAddChat from "@/pages/(customer)/user/chat/components/CustomerAddChat.tsx";
+import { useRoomConnection } from "@/context/ConnectionContext.tsx";
 
 const SKELETON_ARR = [0, 1, 2, 3, 4];
 
@@ -39,7 +40,22 @@ const CustomerChatPage = () => {
       }),
   });
 
-  // 채팅방 생성 mutation
+  // Context를 통한 연결 관리 - useRoomConnection 사용
+  useRoomConnection({
+    roomId: null,
+    onMessageReceived: useCallback(
+      (message: any) => {
+        console.log(`[COMPONENT] 새 메시지 수신:`, message);
+        console.log(`[COMPONENT] 메시지 chatRoomId: ${message.chatRoomId}`);
+
+        // 채팅방 목록 새로고침 (항상 실행)
+        customerChatRoomRefetch();
+      },
+      [customerChatRoomRefetch],
+    ),
+  });
+
+  // 채팅방 읽기 mutation
   const { mutateAsync: putChatRead, isPending: isPutChatReadPending } =
     useMutation({
       mutationFn: (roomId: number) =>
@@ -53,8 +69,10 @@ const CustomerChatPage = () => {
       return; // disabled 상태면 클릭 무시
     }
     await putChatRead(chatRoomId);
+
     navigate(
       `/customer/chat/detail?groupId=${groupId}&chatRoomId=${chatRoomId}`,
+      { replace: true },
     );
   };
 

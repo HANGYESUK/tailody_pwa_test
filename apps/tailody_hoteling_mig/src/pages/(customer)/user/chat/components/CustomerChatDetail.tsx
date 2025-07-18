@@ -1,81 +1,107 @@
 import { AlertCircle, Loader2, Send, Wifi, WifiOff } from "lucide-react";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Button, Text, TextArea, toastMessage } from "@repo/ui";
 import { useLocation, useNavigate } from "react-router";
 import useHeader from "@/hook/useHeader.ts";
 import {
-  useMutation,
   useInfiniteQuery,
+  useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
 import {
   CHAT_CONTENT_TYPE,
   CHAT_MESSAGE_TYPE,
-  getConfig,
   getMessages,
-  GetMessagesResponseContent,
   postCreateCustomerChatRoom,
   postCustomerSendMessage,
   putMarkAsRead,
 } from "@repo/api";
 import { useAllGroups } from "@/hook/useAllGroups.ts";
 
-type ConnectionStatus = "connected" | "connecting" | "disconnected";
+import { ChatMessage } from "@/stores/connectionStore.ts";
+import { useConnection } from "@/hook/useConnection.ts";
 
 const CustomerChatDetail = () => {
   const navigate = useNavigate();
-  const { getGroupById } = useAllGroups();
+  const { getGroupById, groups } = useAllGroups();
   const location = useLocation();
   const urlParams = new URLSearchParams(location.search);
   const chatIdFromUrl = urlParams.get("chatRoomId");
   const groupIdFromUrl = urlParams.get("groupId");
 
-  const chatRoomName = (() => {
-    if (groupIdFromUrl) {
-      return getGroupById(parseInt(groupIdFromUrl))?.name;
-    }
-    return "-";
-  })();
-
+  const { setHeader } = useHeader();
   const queryClient = useQueryClient();
-
-  useHeader({
-    showBack: true,
-    title: chatRoomName,
-    onBack: () => {
-      navigate(-1);
-      queryClient.refetchQueries();
-    },
-  });
 
   const userId = localStorage.getItem("id");
 
-  // State 관리
-  const [message, setMessage] = useState("");
-  const [messages, setMessages] = useState<GetMessagesResponseContent[]>([]);
-  const [reconnectAttempts, setReconnectAttempts] = useState(0);
+  // state
+  const [inputMessage, setInputMessage] = useState("");
+  const [apiMessages, setApiMessages] = useState<ChatMessage[]>([]);
   const [currentRoomId, setCurrentRoomId] = useState<number | null>(
     chatIdFromUrl ? parseInt(chatIdFromUrl) : null,
   );
-  const [showConnectionError, setShowConnectionError] = useState(false);
-  const [connectionStatus, setConnectionStatus] =
-    useState<ConnectionStatus>("disconnected");
+  const [isUserAtTop, setIsUserAtTop] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
 
-  // Refs
-  const eventSourceRef = useRef<EventSource | null>(null);
-  const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  // Ref
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const isManualDisconnectRef = useRef(false);
-  const maxReconnectAttempts = 100;
-  const isConnectingRef = useRef<boolean>(false);
   const messagesRef = useRef<HTMLDivElement>(null);
-  const scrollTopRef = useRef<number>(0);
-  const isInitialScrollRef = useRef(true);
+  const previousScrollHeightRef = useRef<number>(0);
+  const isLoadingMoreRef = useRef(false);
 
-  const token = localStorage.getItem("token");
-  const API_BASE = getConfig().baseUrl;
+  // 채팅방 읽기 mutation
+  const { mutateAsync: putChatRead, isPending: isPutChatReadPending } =
+    useMutation({
+      mutationFn: (roomId: number) =>
+        putMarkAsRead({
+          pathParams: { roomId: roomId },
+        }),
+    });
 
-  // useInfiniteQuery로 메시지 조회 (무한 스크롤)
+  // Chat Connection Hook 사용 (새로운 컨텍스트 포함)
+  const { connectionStatus, showConnectionError, messageContext, reconnect } =
+    useConnection({
+      roomId: currentRoomId,
+      onMessageReceived: async (message: ChatMessage) => {
+        console.log(`[COMPONENT] 새 메시지 수신:`, message);
+        if (currentRoomId) {
+          console.log(`[COMPONENT] 새 메시지 추가!!:`, message);
+          await putChatRead(currentRoomId);
+          setApiMessages((prev) => {
+            const newMessage = {
+              id: message.id,
+              chatRoomId: currentRoomId,
+              senderId: message.senderId,
+              content: message.content,
+              contentType: CHAT_CONTENT_TYPE.TEXT,
+              messageType: CHAT_MESSAGE_TYPE.NORMAL,
+              createdAt: message.createdAt,
+            };
+
+            // 중복 체크
+            const isDuplicate = prev.some((msg) => msg.id === newMessage.id);
+            if (isDuplicate) {
+              console.log(`[COMPONENT] 중복 메시지 무시: ${newMessage.id}`);
+              return prev;
+            }
+
+            return [...prev, newMessage];
+          });
+        }
+      },
+      onConnectionStatusChange: (status) => {
+        console.log(`[COMPONENT] 연결 상태 변경: ${status}`);
+      },
+    });
+
+  // useInfiniteQuery로 메시지 조회 (첫 페이지만 자동 로드)
   const {
     data: roomMessages,
     fetchNextPage,
@@ -85,11 +111,15 @@ const CustomerChatDetail = () => {
     refetch: messagesRefetch,
   } = useInfiniteQuery({
     queryKey: ["getChatMessages", currentRoomId],
-    queryFn: ({ pageParam = 0 }) =>
-      getMessages({
+    queryFn: ({ pageParam = 0 }) => {
+      console.log(
+        `[API] 메시지 페이지 요청: page=${pageParam}, roomId=${currentRoomId}`,
+      );
+      return getMessages({
         pathParams: { roomId: currentRoomId },
         queryParams: { page: pageParam, size: 20 },
-      }),
+      });
+    },
     enabled: !!currentRoomId,
     retry: 3,
     initialPageParam: 0,
@@ -103,322 +133,114 @@ const CustomerChatDetail = () => {
     },
   });
 
-  // 스크롤 이벤트 처리 (상단 스크롤 시 이전 페이지 로드)
-  const handleScroll = useCallback(() => {
-    const messagesContainer = messagesRef.current;
-    if (!messagesContainer) return;
+  // 메시지 로드 처리 - 중복 방지와 초기/추가 로드 구분
+  useEffect(() => {
+    if (roomMessages?.pages) {
+      const allAPIMessages = roomMessages.pages.flatMap((page) =>
+        page.success && page.data?.content ? page.data.content : [],
+      );
 
-    const { scrollTop, scrollHeight, clientHeight } = messagesContainer;
+      console.log(`[MESSAGES] 전체 로드: ${allAPIMessages.length}개`);
 
-    if (scrollTop < 10 && hasNextPage && !isFetchingNextPage) {
-      console.log("[INFO] : 스크롤 상단 도달, 다음 페이지 로드");
-      scrollTopRef.current = scrollHeight;
+      // 메시지가 추가되었는지 확인
+      const wasMessagesAdded = allAPIMessages.length > apiMessages.length;
+
+      setApiMessages(allAPIMessages);
+
+      // 초기 로드 완료 후 최하단으로 스크롤
+      if (isInitialLoad && allAPIMessages.length > 0) {
+        setTimeout(() => {
+          scrollToBottom();
+          setIsInitialLoad(false);
+        }, 100);
+      }
+
+      // 추가 메시지 로드 후 스크롤 위치 조정
+      if (
+        !isInitialLoad &&
+        wasMessagesAdded &&
+        previousScrollHeightRef.current > 0
+      ) {
+        setTimeout(() => {
+          const messagesContainer = messagesRef.current;
+          if (messagesContainer) {
+            const currentScrollHeight = messagesContainer.scrollHeight;
+            const addedHeight =
+              currentScrollHeight - previousScrollHeightRef.current;
+
+            console.log(
+              `[MESSAGES] 메시지 추가 후 스크롤 조정: 이전 높이 ${previousScrollHeightRef.current}px, 현재 높이 ${currentScrollHeight}px, 추가된 높이 ${addedHeight}px`,
+            );
+
+            if (addedHeight > 0) {
+              messagesContainer.scrollTop = addedHeight;
+            }
+
+            previousScrollHeightRef.current = 0;
+            isLoadingMoreRef.current = false;
+          }
+        }, 50);
+      }
+    }
+  }, [roomMessages, isInitialLoad]);
+
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
+
+    // 상단 95%에 도달했는지 확인
+    const scrollPercent = (scrollTop / (scrollHeight - clientHeight)) * 100;
+    const isNearTop = scrollPercent <= 5; // 상단 5% 이내 (95% 스크롤)
+
+    console.log(`[SCROLL] scrollPercent: ${scrollPercent.toFixed(2)}%`);
+    setIsUserAtTop(scrollPercent > 5 && scrollPercent < 99); // 하단 이동 버튼 표시용
+
+    // 추가 로드 조건 체크
+    if (
+      !isInitialLoad &&
+      isNearTop &&
+      hasNextPage &&
+      !isFetchingNextPage &&
+      !isLoadingMoreRef.current
+    ) {
+      console.log("[SCROLL] 상단 95% 도달, 다음 페이지 로드 시작");
+      isLoadingMoreRef.current = true;
+      previousScrollHeightRef.current = scrollHeight;
       fetchNextPage();
     }
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  };
 
-  // 실제 메시지 처리 함수
-  const processRealMessage = useCallback(
-    (messageData: any) => {
-      console.log(`[INFO] : 실제 메시지 처리 시작`);
-      console.log(`[DEBUG] : 메시지 데이터:`, messageData);
-      console.log(
-        `[DEBUG] : 메시지 Room ID: ${messageData.chatRoomId}, 현재 Room ID: ${currentRoomId}`,
-      );
+  // 페이지 로드 후 스크롤 위치 조정
+  useLayoutEffect(() => {
+    if (isFetchingNextPage === false && previousScrollHeightRef.current > 0) {
+      const messagesContainer = messagesRef.current;
+      if (messagesContainer) {
+        const currentScrollHeight = messagesContainer.scrollHeight;
+        const addedHeight =
+          currentScrollHeight - previousScrollHeightRef.current;
 
-      const messageRoomId = Number(messageData.chatRoomId);
-      const currentRoomIdNum = Number(currentRoomId);
-
-      console.log(
-        `[DEBUG] : 방 ID 비교: ${messageRoomId} === ${currentRoomIdNum} = ${messageRoomId === currentRoomIdNum}`,
-      );
-
-      if (messageRoomId === currentRoomIdNum && currentRoomId !== null) {
-        console.log("[SUCCESS] : 현재 채팅방의 메시지이므로 화면에 추가");
-
-        setMessages((prevMessages) => {
-          if (messageData.messageId) {
-            const isDuplicate = prevMessages.some(
-              (msg) => msg.id === messageData.messageId,
-            );
-
-            if (isDuplicate) {
-              console.log(
-                `[INFO] : 중복 메시지 발견 (ID: ${messageData.messageId}), 추가하지 않음`,
-              );
-              return prevMessages;
-            }
-          } else {
-            const tempId = `${messageData.senderId}-${messageData.content}-${messageData.createdAt}`;
-            const isDuplicate = prevMessages.some(
-              (msg) =>
-                `${msg.senderId}-${msg.content}-${msg.createdAt}` === tempId,
-            );
-
-            if (isDuplicate) {
-              console.log(
-                `[INFO] : 중복 메시지 발견 (임시 ID: ${tempId}), 추가하지 않음`,
-              );
-              return prevMessages;
-            }
-          }
-
-          console.log(
-            `[SUCCESS] : 새 메시지 추가 (ID: ${messageData.messageId})`,
-          );
-          return [
-            { ...messageData, createdAt: messageData.sentAt },
-            ...prevMessages,
-          ];
-        });
-      } else {
         console.log(
-          `[INFO] : 다른 채팅방의 메시지입니다 (현재방: ${currentRoomIdNum}, 메시지방: ${messageRoomId})`,
+          `[SCROLL] 페이지 로드 후 스크롤 조정: 이전 높이 ${previousScrollHeightRef.current}px, 현재 높이 ${currentScrollHeight}px, 추가된 높이 ${addedHeight}px`,
         );
-      }
-    },
-    [currentRoomId],
-  );
 
-  // SSE 메시지 처리
-  const handleSSEMessage = useCallback(
-    (event: MessageEvent) => {
-      const eventType = event.type || 'message';
-      const data = event.data;
-
-      console.log(
-        `[DEBUG] : SSE 메시지 처리 - 타입: ${eventType}, 데이터:`,
-        data,
-      );
-
-      try {
-        const messageData = JSON.parse(data);
-        console.log(`[DEBUG] : 파싱된 메시지 데이터:`, messageData);
-
-        if (Array.isArray(messageData)) {
-          console.log(
-            `[INFO] : 배열 형태 데이터 처리 - 길이: ${messageData.length}`,
-          );
-
-          messageData.forEach((item, index) => {
-            console.log(`[DEBUG] : 배열 항목 ${index}:`, item);
-
-            if (item && item.data) {
-              console.log(`[DEBUG] : 배열 항목 ${index} 데이터:`, item.data);
-
-              if (
-                item.data === "connected" ||
-                item.data.includes("event:connection")
-              ) {
-                console.log(`[SUCCESS] : 연결 확인 메시지: ${item.data}`);
-                return;
-              }
-
-              try {
-                const nestedData = JSON.parse(item.data);
-                console.log(`[DEBUG] : 중첩 파싱 데이터:`, nestedData);
-
-                if (nestedData && nestedData.chatRoomId && nestedData.content) {
-                  console.log(`[SUCCESS] : 배열 내 메시지 발견`);
-                  processRealMessage(nestedData);
-                  messagesRefetch();
-                }
-              } catch (nestedError) {
-                console.log(`[DEBUG] : 중첩 데이터 파싱 실패: ${item.data}`);
-              }
-            }
-          });
-          return;
-        }
-
-        switch (eventType) {
-          case "connection":
-            console.log(`[SUCCESS] : 연결 확인:`, data);
-            break;
-
-          case "new_message":
-          case "message":
-            console.log(
-              `[INFO] : 새 메시지 도착 - Room: ${messageData.chatRoomId}, 현재 Room: ${currentRoomId}`,
-            );
-
-            const messageRoomId = String(messageData.chatRoomId);
-            const currentRoomIdStr = String(currentRoomId);
-            
-            if (messageRoomId === currentRoomIdStr && currentRoomId !== null) {
-              console.log("[SUCCESS] : 현재 채팅방의 메시지이므로 화면에 추가");
-              processRealMessage(messageData);
-            } else {
-              console.log(
-                `[INFO] : 다른 채팅방의 메시지입니다 (현재방: ${currentRoomIdStr}, 메시지방: ${messageRoomId})`,
-              );
-            }
-
-            messagesRefetch();
-            break;
-
-          case "notification":
-            console.log(`[SUCCESS] : 알림 수신:`, messageData);
-            if (messageData.type === "NEW_CHAT_REQUEST") {
-              console.log("[INFO] : 새 채팅 요청 알림 - 방 목록 새로고침");
-              messagesRefetch();
-            }
-            break;
-
-          default:
-            if (messageData && messageData.messageId && messageData.chatRoomId) {
-              console.log(
-                `[INFO] : 이벤트 타입 불명이지만 메시지 구조 감지 - 메시지로 처리`,
-              );
-
-              if (String(messageData.chatRoomId) === String(currentRoomId)) {
-                console.log(
-                  "[SUCCESS] : 현재 채팅방의 메시지이므로 화면에 추가",
-                );
-                processRealMessage(messageData);
-              }
-              messagesRefetch();
-            } else {
-              console.log(
-                `[INFO] : 알 수 없는 이벤트 타입: ${eventType}, 데이터:`,
-                data,
-              );
-            }
-        }
-      } catch (e) {
-        console.log(`[DEBUG] : JSON 파싱 실패, 텍스트로 처리:`, data);
-
-        if (data === "connected") {
-          console.log(`[SUCCESS] : 연결 확인:`, data);
+        if (addedHeight > 0) {
+          // 추가된 높이만큼 스크롤 위치 조정하여 기존 위치 유지
+          messagesContainer.scrollTop = addedHeight;
         } else {
-          console.log(`[INFO] : SSE 데이터:`, data);
-        }
-      }
-    },
-    [processRealMessage, currentRoomId, userId, messagesRefetch],
-  );
-
-  // 연결 오류 처리
-  const handleConnectionError = useCallback(() => {
-    console.log("[ERROR] : 연결 오류 발생");
-    setConnectionStatus("disconnected");
-
-    if (
-      reconnectAttempts < maxReconnectAttempts &&
-      !isManualDisconnectRef.current
-    ) {
-      const delay = Math.min(1000 * Math.pow(2, reconnectAttempts), 30000);
-      console.log(`[INFO] : ${delay / 1000}초 후 자동 재연결 시도...`);
-
-      reconnectTimeoutRef.current = setTimeout(() => {
-        setReconnectAttempts((prev) => prev + 1);
-        connectSSE();
-      }, delay);
-    } else {
-      console.log("[ERROR] : 자동 재연결 포기");
-      setShowConnectionError(true);
-    }
-  }, [reconnectAttempts]);
-
-  // ✅ Native EventSource를 사용한 SSE 연결
-  const connectSSE = useCallback(() => {
-    // 중복 연결 방지
-    if (isConnectingRef.current || connectionStatus === "connected") {
-      console.log(`[INFO] : 연결 중복 방지 - isConnecting: ${isConnectingRef.current}, status: ${connectionStatus}`);
-      return;
-    }
-
-    console.log("[INFO] : SSE 연결 시작 - 상태 잠금");
-    isConnectingRef.current = true;
-    isManualDisconnectRef.current = false;
-    setConnectionStatus("connecting");
-    setShowConnectionError(false);
-
-    // 기존 연결 정리
-    if (eventSourceRef.current) {
-      console.log("[DEBUG] : 기존 EventSource 정리");
-      eventSourceRef.current.close();
-      eventSourceRef.current = null;
-    }
-
-    if (!token) {
-      console.log("[ERROR] : 토큰이 없습니다");
-      isConnectingRef.current = false;
-      setConnectionStatus("disconnected");
-      setShowConnectionError(true);
-      return;
-    }
-
-    try {
-      console.log("[INFO] : EventSource 생성 시작");
-      const url = `${API_BASE}/api/v1/chat/connect?token=${encodeURIComponent(token)}`;
-      console.log("[DEBUG] : 연결 URL:", url);
-
-      const eventSource = new EventSource(url);
-      eventSourceRef.current = eventSource;
-
-      // ✅ 연결 성공
-      eventSource.onopen = (event) => {
-        console.log('[SUCCESS] : SSE 연결 성공', event);
-        setConnectionStatus('connected');
-        setReconnectAttempts(0);
-        isConnectingRef.current = false;
-      };
-
-      // ✅ 메시지 수신
-      eventSource.onmessage = (event) => {
-        console.log(`[DEBUG] : 메시지 수신:`, event);
-        handleSSEMessage(event);
-      };
-
-      // ✅ 에러 발생
-      eventSource.onerror = (event) => {
-        console.log('[ERROR] : SSE 연결 오류:', event);
-        setConnectionStatus('disconnected');
-        isConnectingRef.current = false;
-        
-        // 연결이 닫힌 상태가 아니면 수동으로 닫기
-        if (eventSource.readyState !== EventSource.CLOSED) {
-          eventSource.close();
+          // 높이 변화가 없을 경우, 최소한의 스크롤 조정
+          messagesContainer.scrollTop = Math.max(
+            50,
+            messagesContainer.scrollTop,
+          );
         }
 
-        if (!isManualDisconnectRef.current) {
-          console.log('[INFO] : 자동 재연결 시도');
-          handleConnectionError();
-        }
-      };
-
-      // ✅ 연결별 이벤트 핸들러 등록
-      eventSource.addEventListener('connection', (event) => {
-        console.log('[INFO] : 연결 이벤트 수신:', event.data);
-      });
-
-      eventSource.addEventListener('new_message', (event) => {
-        console.log('[INFO] : 새 메시지 이벤트 수신:', event.data);
-        handleSSEMessage(event);
-      });
-
-      eventSource.addEventListener('notification', (event) => {
-        console.log('[INFO] : 알림 이벤트 수신:', event.data);
-        handleSSEMessage(event);
-      });
-
-    } catch (error) {
-      console.log(`[ERROR] : EventSource 생성 실패:`, error);
-      isConnectingRef.current = false;
-      setConnectionStatus('disconnected');
-      
-      if (!isManualDisconnectRef.current) {
-        handleConnectionError();
+        previousScrollHeightRef.current = 0;
+        isLoadingMoreRef.current = false;
       }
     }
-  }, [token, API_BASE, handleSSEMessage, handleConnectionError, connectionStatus]);
+  }, [isFetchingNextPage, roomMessages]);
 
   // 채팅방 생성 mutation
-  const {
-    mutateAsync: createChatRoomMutate,
-    isPending: isCreateChatRoomPending,
-  } = useMutation({
+  const { mutateAsync: createChatRoomMutate } = useMutation({
     mutationFn: (groupId: number) =>
       postCreateCustomerChatRoom({
         bodyParams: { groupId: groupId },
@@ -438,13 +260,45 @@ const CustomerChatDetail = () => {
     },
   });
 
+  // 메시지를 화면 끝으로 스크롤
+  const scrollToBottom = useCallback(() => {
+    console.log(`[SCROLL_TO_BOTTOM] 하단으로 스크롤`);
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView();
+    }
+  }, []);
+
   // 메시지 전송 mutation
   const sendMessageMutation = useMutation({
     mutationFn: postCustomerSendMessage,
     onSuccess: (data) => {
       if (data.success) {
-        setMessage("");
-        messagesRefetch();
+        setInputMessage("");
+        const message = data.data;
+        if (message) {
+          setApiMessages((prev) => {
+            const newMessage = {
+              id: message.id,
+              chatRoomId: currentRoomId,
+              senderId: message.senderId,
+              content: message.content,
+              contentType: CHAT_CONTENT_TYPE.TEXT,
+              messageType: CHAT_MESSAGE_TYPE.NORMAL,
+              createdAt: message.createdAt,
+            };
+
+            // 중복 체크
+            const isDuplicate = prev.some((msg) => msg.id === newMessage.id);
+            if (isDuplicate) {
+              console.log(`[COMPONENT] 중복 메시지 무시: ${newMessage.id}`);
+              return prev;
+            }
+            console.log(`[COMPONENT] 내가 보낸 메세지 추가: ${newMessage.id}`);
+            return [newMessage, ...prev];
+          });
+          setIsUserAtTop(false);
+          setTimeout(() => scrollToBottom(), 100);
+        }
       }
     },
     onError: (error) => {
@@ -456,47 +310,9 @@ const CustomerChatDetail = () => {
     },
   });
 
-  // 읽음 처리 mutation
-  const markAsReadMutation = useMutation({
-    mutationFn: putMarkAsRead,
-  });
-
-  // 메시지를 화면 끝으로 스크롤
-  const scrollToBottom = useCallback(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, []);
-
-  // 연결 종료
-  const disconnectSSE = useCallback(() => {
-    console.log("[INFO] : 연결 수동 종료");
-    isManualDisconnectRef.current = true;
-    isConnectingRef.current = false;
-
-    if (reconnectTimeoutRef.current) {
-      clearTimeout(reconnectTimeoutRef.current);
-      reconnectTimeoutRef.current = null;
-    }
-
-    if (eventSourceRef.current) {
-      eventSourceRef.current.close();
-      eventSourceRef.current = null;
-    }
-
-    setReconnectAttempts(0);
-    setConnectionStatus("disconnected");
-  }, []);
-
-  // 재연결
-  const reconnectSSE = useCallback(() => {
-    console.log("[INFO] : 수동 재연결 시도");
-    setReconnectAttempts(0);
-    setShowConnectionError(false);
-    connectSSE();
-  }, [connectSSE]);
-
   // 메시지 전송
   const handleSend = useCallback(async () => {
-    if (!message.trim()) return;
+    if (!inputMessage.trim()) return;
 
     if (groupIdFromUrl && !currentRoomId) {
       try {
@@ -507,7 +323,7 @@ const CustomerChatDetail = () => {
           sendMessageMutation.mutate({
             bodyParams: {
               chatRoomId: createChatResponse.data.id,
-              content: message.trim(),
+              content: inputMessage.trim(),
               contentType: CHAT_CONTENT_TYPE.TEXT,
               messageType: CHAT_MESSAGE_TYPE.NORMAL,
             },
@@ -520,14 +336,14 @@ const CustomerChatDetail = () => {
       sendMessageMutation.mutate({
         bodyParams: {
           chatRoomId: currentRoomId,
-          content: message.trim(),
+          content: inputMessage.trim(),
           contentType: CHAT_CONTENT_TYPE.TEXT,
           messageType: CHAT_MESSAGE_TYPE.NORMAL,
         },
       });
     }
   }, [
-    message,
+    inputMessage,
     currentRoomId,
     groupIdFromUrl,
     createChatRoomMutate,
@@ -545,88 +361,68 @@ const CustomerChatDetail = () => {
     [handleSend],
   );
 
-  // 메시지 변경 시 스크롤 (새 메시지에 대해서만)
-  useEffect(() => {
-    if (messages.length > 0) {
-      scrollToBottom();
-    }
-  }, [messages, scrollToBottom]);
+  // 새로운 메시지 컨텍스트를 사용한 메시지 병합
+  const allMessages = useMemo(() => {
+    const apiMsgs = apiMessages.map((msg) => ({
+      ...msg,
+      id: msg.id || `api-${msg.senderId}-${msg.createdAt}`,
+    }));
 
-  // 스크롤 이벤트 리스너 추가
-  useEffect(() => {
-    const messagesContainer = messagesRef.current;
-    if (messagesContainer) {
-      messagesContainer.addEventListener("scroll", handleScroll);
-      return () =>
-        messagesContainer.removeEventListener("scroll", handleScroll);
-    }
-  }, [handleScroll]);
+    console.log("apiMessages", apiMessages);
 
-  // 초기 연결 및 채팅방 ID 변경 시 연결 (중복 방지 강화)
-  useEffect(() => {
-    if (
-      currentRoomId &&
-      !isConnectingRef.current &&
-      connectionStatus === "disconnected"
-    ) {
-      console.log(`[INFO] : 채팅방 연결 조건 충족 - roomId: ${currentRoomId}, status: ${connectionStatus}`);
-      
-      // 100ms 지연으로 중복 요청 방지
-      const timeoutId = setTimeout(() => {
-        if (
-          currentRoomId &&
-          !isConnectingRef.current &&
-          connectionStatus === "disconnected"
-        ) {
-          console.log("[INFO] : 채팅방 연결 시작");
-          connectSSE();
-        } else {
-          console.log("[INFO] : 연결 조건 변경으로 취소");
-        }
-      }, 100);
+    // 새로운 컨텍스트에서 메시지 가져오기
+    const contextMessages = messageContext?.messages || [];
+    console.log(`[COMPONENT] 컨텍스트 메시지: ${contextMessages.length}개`);
 
-      return () => clearTimeout(timeoutId);
-    }
-  }, [currentRoomId, connectionStatus, connectSSE]);
+    // 컨텍스트 메시지를 기존 형식으로 변환
+    const hookMsgs = contextMessages.map((msg) => ({
+      ...msg,
+      senderId: msg.senderId,
+      createdAt: msg.createdAt,
+    }));
 
-  // 메시지 로드 결과 처리 (useInfiniteQuery 데이터 합치기)
-  useEffect(() => {
-    if (roomMessages?.pages) {
-      const allMessages = roomMessages.pages.flatMap((page) =>
-        page.success && page.data?.content ? page.data.content : [],
-      );
-      console.log(`[SUCCESS] : 메시지 로드 성공: ${allMessages.length}개`);
-      setMessages(allMessages);
-    }
-  }, [roomMessages]);
+    // API 메시지와 Hook 메시지를 합치고 중복 제거
+    const messageMap = new Map();
 
-  // 페이지 로드 후 스크롤 위치 조정
-  useEffect(() => {
-    if (isFetchingNextPage === false && scrollTopRef.current > 0) {
-      const messagesContainer = messagesRef.current;
-      if (messagesContainer) {
-        const newScrollTop =
-          messagesContainer.scrollHeight - scrollTopRef.current;
-        messagesContainer.scrollTop = newScrollTop;
-        scrollTopRef.current = 0;
+    // API 메시지 먼저 추가
+    apiMsgs.forEach((msg) => {
+      messageMap.set(msg.id, msg);
+    });
+
+    // Hook 메시지 추가 (중복되지 않는 것만)
+    hookMsgs.forEach((msg) => {
+      if (!messageMap.has(msg.id)) {
+        messageMap.set(msg.id, msg);
       }
-    }
-  }, [isFetchingNextPage]);
+    });
 
-  // 초기 로드 시 최하단으로 스크롤
-  useEffect(() => {
-    if (
-      isInitialScrollRef.current &&
-      messages.length > 0 &&
-      !isMessagesLoading
-    ) {
-      const messagesContainer = messagesRef.current;
-      if (messagesContainer) {
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
-        isInitialScrollRef.current = false;
-      }
+    // 시간순 정렬 (오래된 것부터)
+    return Array.from(messageMap.values()).sort(
+      (a, b) =>
+        new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+    );
+  }, [apiMessages, messageContext]);
+
+  const chatRoomName = useMemo(() => {
+    if (groupIdFromUrl) {
+      return getGroupById(parseInt(groupIdFromUrl))?.name || "-";
     }
-  }, [messages, isMessagesLoading]);
+    return "-";
+  }, [chatIdFromUrl, groupIdFromUrl, groups]);
+
+  // 헤더 업데이트
+  useEffect(() => {
+    setHeader({
+      showBack: true,
+      title: chatRoomName,
+      onBack: () => {
+        navigate("/customer/chat", { replace: true });
+        queryClient.refetchQueries({
+          queryKey: ["getCustomerRooms"],
+        });
+      },
+    });
+  }, [chatRoomName, queryClient, setHeader]);
 
   // 로딩 화면
   if (isMessagesLoading) {
@@ -659,7 +455,7 @@ const CustomerChatDetail = () => {
           >
             채팅 목록으로
           </Button>
-          <Button onClick={reconnectSSE} className="px-6">
+          <Button onClick={reconnect} className="px-6">
             다시 연결
           </Button>
         </div>
@@ -668,9 +464,12 @@ const CustomerChatDetail = () => {
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-white rounded-lg overflow-hidden">
+    <div
+      className="flex-1 flex flex-col h-full bg-white rounded-lg overflow-hidden"
+      style={{ height: "90vh" }}
+    >
       {/* 연결 상태 표시 */}
-      <div className={"fixed top-0 right-0 mt-12 w-full bg-white"}>
+      <div className="fixed top-0 right-0 mt-12 w-full bg-white">
         <div className="flex items-center justify-between p-3">
           <div className="flex items-center gap-2">
             {connectionStatus === "connected" ? (
@@ -697,7 +496,7 @@ const CustomerChatDetail = () => {
             <Button
               size="sm"
               variant="outline"
-              onClick={reconnectSSE}
+              onClick={reconnect}
               className="text-xs"
             >
               재연결
@@ -709,73 +508,102 @@ const CustomerChatDetail = () => {
       {/* Messages Container */}
       <div
         ref={messagesRef}
-        className="overflow-y-auto space-y-4 flex-1 mt-8 mb-14"
+        className="space-y-4 overflow-y-auto flex-1 pt-8 pb-14 h-full"
+        onScroll={handleScroll}
       >
         {/* 로딩 인디케이터 - 상단 */}
-        {isFetchingNextPage && (
-          <div className="flex justify-center py-4">
-            <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+        {/*{isFetchingNextPage && (*/}
+        {/*  <div className="flex justify-center py-4">*/}
+        {/*    <Loader2 className="h-4 w-4 animate-spin text-blue-500" />*/}
+        {/*  </div>*/}
+        {/*)}*/}
+
+        {allMessages.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full">
+            <Text size="lg" className="text-gray-500 mb-2">
+              아직 메시지가 없습니다
+            </Text>
+            <Text size="sm" className="text-gray-400">
+              첫 번째 메시지를 보내보세요!
+            </Text>
           </div>
-        )}
+        ) : (
+          allMessages.map((msg, index) => {
+            const isUser = msg.senderId === userId;
+            const time = new Date(msg.createdAt).toLocaleTimeString("ko-KR", {
+              hour: "2-digit",
+              minute: "2-digit",
+              hour12: false,
+            });
 
-        {[...messages].reverse().map((msg, index) => {
-          const isUser = msg.senderId === userId;
-          const time = new Date(msg.createdAt).toLocaleTimeString("ko-KR", {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-          });
+            return (
+              <div key={`${msg.id}-${index}`}>
+                <div
+                  className={`flex ${isUser ? "justify-end" : "justify-start"}`}
+                >
+                  <div className="flex items-end gap-2 max-w-[70%]">
+                    {isUser && (
+                      <div className="mb-1">
+                        <Text size="xs" className="text-gray-500">
+                          {time}
+                        </Text>
+                      </div>
+                    )}
 
-          return (
-            <div key={`${msg.id}-${index}`}>
-              <div
-                className={`flex ${isUser ? "justify-end" : "justify-start"}`}
-              >
-                <div className="flex items-end gap-2 max-w-[70%]">
-                  {isUser && (
-                    <div className="mb-1">
-                      <Text size="xs" className="text-gray-500">
-                        {time}
-                      </Text>
-                    </div>
-                  )}
-
-                  <div
-                    className={`px-3 py-2 rounded-2xl ${
-                      isUser
-                        ? "bg-blue-500 text-white rounded-t-lg rounded-bl-lg text-left"
-                        : "bg-gray-100 text-gray-800 rounded-t-lg rounded-br-lg text-left"
-                    }`}
-                  >
-                    <Text
-                      size="sm"
-                      className={isUser ? "text-white" : "text-gray-800"}
+                    <div
+                      className={`px-3 py-2 rounded-2xl ${
+                        isUser
+                          ? "bg-blue-500 text-white rounded-t-lg rounded-bl-lg text-left"
+                          : "bg-gray-100 text-gray-800 rounded-t-lg rounded-br-lg text-left"
+                      }`}
                     >
-                      {msg.content.split("\n").map((line, lineIndex) => (
-                        <React.Fragment key={lineIndex}>
-                          {line}
-                          {lineIndex < msg.content.split("\n").length - 1 && (
-                            <br />
-                          )}
-                        </React.Fragment>
-                      ))}
-                    </Text>
-                  </div>
-
-                  {!isUser && (
-                    <div className="mb-1">
-                      <Text size="xs" className="text-gray-500">
-                        {time}
+                      <Text
+                        size="sm"
+                        className={isUser ? "text-white" : "text-gray-800"}
+                      >
+                        {msg.content
+                          .split("\n")
+                          .map((line: string, lineIndex: number) => (
+                            <React.Fragment key={lineIndex}>
+                              {line}
+                              {lineIndex <
+                                msg.content.split("\n").length - 1 && <br />}
+                            </React.Fragment>
+                          ))}
                       </Text>
                     </div>
-                  )}
+
+                    {!isUser && (
+                      <div className="mb-1">
+                        <Text size="xs" className="text-gray-500">
+                          {time}
+                        </Text>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
         <div ref={messagesEndRef} />
       </div>
+
+      {/* 하단 이동 버튼 */}
+      {isUserAtTop && (
+        <div className="fixed right-4 z-10" style={{ bottom: "6rem" }}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setIsUserAtTop(false);
+              scrollToBottom();
+            }}
+            className="rounded-full p-4"
+          >
+            ↓
+          </Button>
+        </div>
+      )}
 
       {/* Input Area */}
       <div className="p-4 fixed w-full bottom-0 bg-white right-0">
@@ -783,8 +611,8 @@ const CustomerChatDetail = () => {
           <div className="flex-1">
             <TextArea
               placeholder="메세지를 입력하세요..."
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              value={inputMessage}
+              onChange={(e) => setInputMessage(e.target.value)}
               onKeyPress={handleKeyPress}
               className="bg-gray-100 focus:border-blue-500 rounded-xl resize-none"
               rows={3}
@@ -792,7 +620,7 @@ const CustomerChatDetail = () => {
           </div>
           <button
             onClick={handleSend}
-            disabled={!message.trim() || sendMessageMutation.isPending}
+            disabled={!inputMessage.trim() || sendMessageMutation.isPending}
             className="bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 text-white rounded-full h-12 w-12 flex items-center justify-center flex-shrink-0 transition-colors"
           >
             {sendMessageMutation.isPending ? (

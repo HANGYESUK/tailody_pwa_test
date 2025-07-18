@@ -1,69 +1,202 @@
-import React, { useEffect, useMemo, useState } from "react";
-import SearchLayout from "@/components/layout/SearchLayout.tsx";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import FunctionLayout from "@/components/layout/FunctionLayout.tsx";
+import { Button, Card, Select, Text, toastMessage } from "@repo/ui";
+import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import {
-  Button,
-  Card,
-  Select,
-  Text,
-  TextArea,
-  toastMessage,
-  Input,
-} from "@repo/ui";
-import useDataTableState from "@/hook/useDataTableState.ts";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import {
-  getAdminUseGroupRequest,
-  GetAdminUseGroupRequestContent,
-  getCustomerRooms,
+  CHAT_CONTENT_TYPE,
+  CHAT_MESSAGE_TYPE,
   getManagerRooms,
+  getMessages,
+  GetMessagesResponseContent,
   getUserListByGroupId,
   MEMBER_ROLE_ENUM,
-  putAdminUseGroupRequest,
-  USAGES_REQUEST_STATUS_ENUM,
+  postCreateManagerChatRoom,
+  putMarkAsRead,
 } from "@repo/api";
-import { useGroups } from "@/hook/useGroups.ts";
-import { useForm } from "react-hook-form";
-import { REQUEST_FORM_TYPE } from "@/pages/(manager)/requestManage/modal/RequestConfirmModal.tsx";
-import { Send } from "lucide-react";
-import { formatDate } from "@storybook/blocks";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import displayDateTime from "@/utils/displayDateTime.ts";
-import ManagerChatDetail from "@/pages/(manager)/chatManage/ChatRoom.tsx";
-
-const SKELETON_ARR = [0, 1, 2, 3, 4];
-
-export interface REQUEST_SEARCH_FORM_TYPE {
-  startDate?: string | null;
-  endDate?: string | null;
-  requesterId?: number | null;
-  status?: USAGES_REQUEST_STATUS_ENUM | null;
-  petId?: string | null;
-}
+import ManagerChatDetail from "@/pages/(manager)/chatManage/ChatDetail.tsx";
+import { ChatMessage } from "@/stores/connectionStore.ts";
+import { useRoomConnection } from "@/context/ConnectionContext.tsx";
 
 const ManagerChatManagePage = () => {
-  const { selectedGroup } = useGroups();
-  const [page, setPage] = useState(0);
-  const [size] = useState(10); // 페이지 크기 설정
-
+  const { selectedGroup } = useAllGroups();
   const [selectRoomId, setSelectRoomId] = useState<number | null>(null);
+  const [apiMessages, setApiMessages] = useState<ChatMessage[]>([]);
+  const [isFormVisible, setIsFormVisible] = useState(false);
+  const [isUserAtTop, setIsUserAtTop] = useState(false);
 
+  // 스크롤 감지를 위한 ref
+  const chatListRef = useRef<HTMLDivElement>(null);
+
+  const { getGroupById } = useAllGroups();
+
+  const chatRoomName = useMemo(() => {
+    if (selectedGroup?.id) {
+      return getGroupById(selectedGroup.id)?.name;
+    }
+    return "-";
+  }, [selectedGroup?.id, getGroupById]);
+
+  // useInfiniteQuery로 메시지 조회 (무한 스크롤)
   const {
-    data: managerChatRooms,
-    refetch: managerChatRoomRefetch,
-    isLoading: isManagerChatLoading,
-  } = useQuery({
-    queryKey: ["getManagerRooms"],
-    queryFn: () =>
-      getManagerRooms({
-        queryParams: {
-          groupId: selectedGroup?.id,
-          page: page,
-          size: 10,
-        },
-      }),
+    data: roomMessages,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading: isMessagesLoading,
+    refetch: messagesRefetch,
+  } = useInfiniteQuery({
+    queryKey: ["getChatMessages", selectRoomId],
+    queryFn: ({ pageParam = 0 }) => {
+      console.log(
+        `[API] 메시지 조회 - roomId: ${selectRoomId}, page: ${pageParam}`,
+      );
+      return getMessages({
+        pathParams: { roomId: selectRoomId },
+        queryParams: { page: pageParam, size: 20 },
+      });
+    },
+    enabled: !!selectRoomId,
+    retry: 3,
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) => {
+      if (lastPage.success && lastPage.data?.content) {
+        const currentPage = allPages.length - 1;
+        const hasMore = lastPage.data.content.length === 20;
+        console.log(
+          `[API] getNextPageParam - currentPage: ${currentPage}, hasMore: ${hasMore}`,
+        );
+        return hasMore ? currentPage + 1 : undefined;
+      }
+      return undefined;
+    },
   });
 
-  const [isFormVisible, setIsFormVisible] = useState(false);
+  // 채팅방 목록도 useInfiniteQuery로 변경
+  const {
+    data: managerChatRoomsData,
+    fetchNextPage: fetchNextChatRoomPage,
+    hasNextPage: hasNextChatRoomPage,
+    isFetchingNextPage: isFetchingNextChatRoomPage,
+    isLoading: isManagerChatLoading,
+    refetch: managerChatRoomRefetch,
+  } = useInfiniteQuery({
+    queryKey: ["getManagerRooms", selectedGroup?.id],
+    queryFn: ({ pageParam = 0 }) => {
+      console.log(
+        `[API] 채팅방 목록 조회 - groupId: ${selectedGroup?.id}, page: ${pageParam}`,
+      );
+      return getManagerRooms({
+        queryParams: {
+          groupId: selectedGroup?.id,
+          page: pageParam,
+          size: 10,
+        },
+      });
+    },
+    enabled: !!selectedGroup?.id,
+    retry: 3,
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) => {
+      if (lastPage.success && lastPage.data?.content) {
+        const currentPage = allPages.length - 1;
+        const hasMore = lastPage.data.content.length === 10;
+        console.log(
+          `[API] 채팅방 getNextPageParam - currentPage: ${currentPage}, hasMore: ${hasMore}`,
+        );
+        return hasMore ? currentPage + 1 : undefined;
+      }
+      return undefined;
+    },
+  });
+
+  // 채팅방 목록 데이터 평탄화
+  const managerChatRooms = useMemo(() => {
+    if (!managerChatRoomsData?.pages) return null;
+
+    const allContent = managerChatRoomsData.pages.flatMap((page) =>
+      page.success && page.data?.content ? page.data.content : [],
+    );
+
+    const firstPage = managerChatRoomsData.pages[0];
+    const totalElements =
+      firstPage?.success && firstPage.data ? firstPage.data.totalElements : 0;
+
+    return {
+      data: {
+        content: allContent,
+        totalElements,
+      },
+    };
+  }, [managerChatRoomsData]);
+
+  // Context를 통한 연결 관리 - useRoomConnection 사용
+  const { connectionStatus, showConnectionError, isConnected, reconnect } =
+    useRoomConnection({
+      roomId: selectRoomId,
+      onMessageReceived: useCallback(
+        async (message: ChatMessage) => {
+          console.log(`[COMPONENT] 새 메시지 수신:`, message);
+          console.log(`[COMPONENT] 현재 selectRoomId: ${selectRoomId}`);
+
+          // 채팅방 목록 새로고침 (항상 실행)
+          await managerChatRoomRefetch();
+
+          // 현재 방의 메시지인 경우 메시지 refetch
+          if (selectRoomId) {
+            console.log(`[COMPONENT] 현재 방의 메시지이므로 refetch 실행`);
+            setApiMessages((prev) => {
+              return [
+                ...prev,
+                {
+                  id: message.id,
+                  chatRoomId: selectRoomId,
+                  senderId: message.senderId,
+                  content: message.content,
+                  contentType: CHAT_CONTENT_TYPE.TEXT,
+                  messageType: CHAT_MESSAGE_TYPE.NORMAL,
+                  createdAt: message.createdAt,
+                },
+              ];
+            });
+            await putChatRead(selectRoomId);
+          } else {
+            console.log(`[COMPONENT] 다른 방의 메시지이므로 refetch 하지 않음`);
+          }
+        },
+        [selectRoomId, apiMessages, managerChatRoomRefetch],
+      ),
+    });
+
+  // 메시지 병합
+  const allMessages: ChatMessage[] = useMemo(() => {
+    const apiMsgs = apiMessages.map((msg) => ({
+      ...msg,
+      id: msg.id,
+    }));
+
+    console.log(`[COMPONENT] API 메시지: ${apiMsgs.length}개`);
+
+    const messageMap = new Map();
+    apiMsgs.forEach((msg) => {
+      messageMap.set(msg.id, msg);
+    });
+
+    const sortedMessages = Array.from(messageMap.values()).sort(
+      (a, b) =>
+        new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+    );
+
+    console.log(`[COMPONENT] 최종 메시지: ${sortedMessages.length}개`);
+    return sortedMessages;
+  }, [apiMessages]);
 
   // 폼 상태
   const [formData, setFormData] = useState({
@@ -72,84 +205,24 @@ const ManagerChatManagePage = () => {
   });
 
   // 폼 초기화
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
     setFormData({
       userId: "",
       message: "",
     });
-  };
-
-  // 검색 상태 관리
-  const [searchQuery, setSearchQuery] = useState<REQUEST_SEARCH_FORM_TYPE>({
-    status: USAGES_REQUEST_STATUS_ENUM.PENDING,
-  });
-
-  // react-hook-form 설정
-  const { handleSubmit, register, reset } = useForm<REQUEST_SEARCH_FORM_TYPE>({
-    mode: "onSubmit",
-    defaultValues: {
-      status: USAGES_REQUEST_STATUS_ENUM.PENDING,
-    },
-  });
+  }, []);
 
   const isChatVisible = useMemo(() => {
     return !!selectedGroup?.id && !!selectRoomId;
-  }, [selectedGroup, selectRoomId]);
+  }, [selectedGroup?.id, selectRoomId]);
 
-  const [message, setMessage] = useState("");
-  const [messages, setMessages] = useState([
-    {
-      id: 1,
-      text: "나는 무너 곰을 꾸는 무너!!! 무너는 바다로 가야 해",
-      time: "9:41",
-      isUser: false,
-    },
-    {
-      id: 2,
-      text: "나는 무너 곰을 꾸는 무너!!! 무너는 바다로 가야 해",
-      time: "9:41",
-      isUser: true,
-    },
-    {
-      id: 3,
-      text: "나는 무너 곰을 꾸는 무너!!! 무너는 바다로 가야 해",
-      time: "9:41",
-      isUser: false,
-    },
-    {
-      id: 4,
-      text: "나는 무너 곰을 꾸는 무너!!! 무너는 바다로 가야 해",
-      time: "9:41",
-      isUser: true,
-    },
-  ]);
-
-  const handleSend = () => {
-    if (message.trim()) {
-      const newMessage = {
-        id: messages.length + 1,
-        text: message,
-        time: new Date().toLocaleTimeString("ko-KR", {
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-        }),
-        isUser: true,
-      };
-      setMessages([...messages, newMessage]);
-      setMessage("");
-    }
-  };
-
-  // 검색 바
-  const [isSearchQueryOpen, setIsSearchQueryOpen] = useState(false);
-
+  // 사용자 목록 조회
   const {
     data: userList,
     refetch: userListRefetch,
     isLoading: isUserListLoading,
   } = useQuery({
-    queryKey: ["getUserListByGroupId", selectedGroup],
+    queryKey: ["getUserListByGroupId", selectedGroup?.id],
     queryFn: () =>
       getUserListByGroupId({
         pathParams: {
@@ -171,196 +244,172 @@ const ManagerChatManagePage = () => {
     );
   }, [userList]);
 
+  // 채팅방 생성 mutation
   const {
-    data: useGroupRequestList,
-    refetch: useGroupRequestRefetch,
-    isLoading: isUseGroupRequestLoading,
-  } = useQuery({
-    queryKey: [
-      "getUserListByGroupId",
-      selectedGroup?.id,
-      searchQuery,
-      page,
-      size,
-    ],
-    queryFn: () =>
-      getAdminUseGroupRequest({
-        pathParams: {
-          groupId: selectedGroup?.id || -1,
-        },
-        queryParams: {
-          page,
-          size,
-          ...searchQuery,
-        },
+    mutateAsync: createChatRoomMutate,
+    isPending: isCreateChatRoomPending,
+  } = useMutation({
+    mutationFn: ({
+      groupId,
+      customerId,
+    }: {
+      groupId: number;
+      customerId: string;
+    }) =>
+      postCreateManagerChatRoom({
+        bodyParams: { groupId: groupId, customerId },
       }),
-    enabled: selectedGroup?.id !== undefined,
+    onSuccess: (result) => {
+      if (result.success && result?.data?.id) {
+        setIsFormVisible(false);
+        setSelectRoomId(result.data.id);
+        managerChatRoomRefetch();
+      }
+    },
+    onError: (error) => {
+      console.error("채팅방 생성 실패:", error);
+      toastMessage({
+        message: "채팅방 생성에 실패했습니다.",
+        type: "error",
+      });
+    },
   });
 
-  // 안전한 데이터 처리
-  const safeUserData = useGroupRequestList?.data?.content || [];
-
-  const { paginatedData, handleResetSelected, getRowId, isDatTableLoading } =
-    useDataTableState<GetAdminUseGroupRequestContent & { id: string | number }>(
-      {
-        isLoading: isUseGroupRequestLoading,
-        tableData: safeUserData.map((row) => ({
-          ...row,
-        })),
-        usePagination: false, // 서버 사이드 페이지네이션 사용 시 false
+  // 채팅방 읽기
+  const { mutateAsync: putChatRead, isPending: isPutChatReadPending } =
+    useMutation({
+      mutationFn: (roomId: number) =>
+        putMarkAsRead({
+          pathParams: { roomId: roomId },
+        }),
+      onSuccess: (data) => {
+        if (data.success) {
+          managerChatRoomRefetch();
+        }
       },
-    );
+    });
 
   // 폼 저장
-  const handleSave = async () => {
-    if (!formData.userId || !formData.message) {
+  const handleSave = useCallback(async () => {
+    if (!formData.userId) {
       toastMessage({
-        message: "모든 필드를 입력해주세요",
+        message: "고객을 선택해주세요",
         type: "error",
       });
       return;
     }
-    // 추가
+
     try {
-      // await regCondition({
-      //   pathParams: {
-      //     nodeId: nodeId.toString(),
-      //   },
-      //   bodyParams: {
-      //     name: formData.name,
-      //     metricType: formData.type,
-      //     metadata: {
-      //       thresholdType: formData.condition,
-      //       thresholdValue: formData.threshold,
-      //       unit: unit,
-      //       severity: "HIGH", // 기본값 설정
-      //     },
-      //   },
-      // });
+      if (selectedGroup?.id && formData.userId) {
+        await createChatRoomMutate({
+          groupId: selectedGroup.id,
+          customerId: formData.userId,
+        });
+      }
     } catch (error) {
       console.error("Create failed:", error);
     }
-  };
+  }, [formData.userId, selectedGroup?.id, createChatRoomMutate]);
 
   // 취소
-  const handleCancel = () => {
+  const handleCancel = useCallback(() => {
     setIsFormVisible(false);
     resetForm();
-  };
-
-  const {
-    mutateAsync: putAdminUseGroupRequestMutate,
-    isPending: isPutAdminUseGroupRequestPending,
-  } = useMutation({
-    mutationFn: (reqData: REQUEST_FORM_TYPE) =>
-      putAdminUseGroupRequest({
-        pathParams: {
-          requestId: reqData?.id || -1,
-        },
-        bodyParams: {
-          approved: reqData?.approved || false,
-          rejectReason: reqData?.rejectReason,
-        },
-      }),
-    onSuccess: (data) => {
-      if (data.success) {
-        useGroupRequestRefetch();
-        toastMessage({
-          message: "요청 처리 성공",
-          type: "success",
-        });
-      } else {
-        toastMessage({
-          message: "요청 처리 실패",
-          type: "error",
-        });
-      }
-    },
-    onError: () => {
-      toastMessage({
-        message: "요청 처리 중 오류가 발생했습니다",
-        type: "error",
-      });
-    },
-  });
-
-  // 페이지 변경 시 선택 상태 초기화
-  useEffect(() => {
-    handleResetSelected();
-  }, [page, handleResetSelected]);
+  }, [resetForm]);
 
   // 추가 버튼 클릭
-  const handleAddClick = () => {
+  const handleAddClick = useCallback(() => {
     resetForm();
     setIsFormVisible(true);
-  };
+    setSelectRoomId(null);
+  }, [resetForm]);
 
-  // 채팅목록  클릭
-  const handleChatClick = (chatRoomId: number) => {
-    if (isFormVisible) {
-      setIsFormVisible(false);
+  // 채팅목록 클릭
+  const handleChatClick = useCallback(
+    async (chatRoomId: number, customerId: string) => {
+      console.log(
+        `[COMPONENT] 채팅방 클릭 - roomId: ${chatRoomId}, customerId: ${customerId}`,
+      );
+
+      if (isFormVisible) {
+        setIsFormVisible(false);
+      }
+      await putChatRead(chatRoomId);
+      setSelectRoomId(chatRoomId);
+    },
+    [isFormVisible, putChatRead],
+  );
+
+  // 메시지 API 결과 처리
+  useEffect(() => {
+    if (roomMessages?.pages) {
+      const allAPIMessages = roomMessages.pages.flatMap((page) =>
+        page.success && page.data?.content ? page.data.content : [],
+      );
+      console.log(
+        `[MESSAGES] API 메시지 로드: ${allAPIMessages.length}개, 페이지 수: ${roomMessages.pages.length}`,
+      );
+      setApiMessages(allAPIMessages);
     }
-    setSelectRoomId(chatRoomId);
-  };
+  }, [roomMessages]);
 
-  // 검색 제출 핸들러
-  const onSearchSubmit = (data: REQUEST_SEARCH_FORM_TYPE) => {
-    setSearchQuery(data);
-    setPage(0); // 검색 시 첫 페이지로 이동
-  };
+  // 채팅방 목록 스크롤 핸들러
+  const handleChatListScroll = useCallback(
+    (e: React.UIEvent<HTMLDivElement>) => {
+      const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
+      const scrollPercentage = (scrollTop + clientHeight) / scrollHeight;
 
-  // 검색 초기화 핸들러
-  const handleReset = () => {
-    reset({
-      startDate: null,
-      endDate: null,
-      requesterId: null,
-      status: null,
-      petId: null,
-    });
-    setSearchQuery({
-      startDate: null,
-      endDate: null,
-      requesterId: null,
-      status: null,
-      petId: null,
-    });
-    setPage(0); // 초기화 시 첫 페이지로 이동
-  };
+      console.log("[SCROLL] scrollTop:", scrollTop);
+
+      // 스크롤이 90% 이상일 때 다음 페이지 로드
+      if (
+        scrollPercentage > 0.9 &&
+        hasNextChatRoomPage &&
+        !isFetchingNextChatRoomPage
+      ) {
+        console.log("[CHAT_LIST_SCROLL] 다음 페이지 로드 시작");
+        fetchNextChatRoomPage();
+      }
+    },
+    [hasNextChatRoomPage, isFetchingNextChatRoomPage, fetchNextChatRoomPage],
+  );
 
   return (
     <div className={"min-h-screen"}>
       <FunctionLayout
-        title="문의 목록"
-        description={`총 ${useGroupRequestList?.data?.totalElements || 0}개`}
+        title="채팅 관리"
+        description={`총 ${managerChatRooms?.data?.totalElements || 0}개`}
       >
-        <div className={"flex gap-2"}>
-          <Button
-            variant={"ghost"}
-            className={"px-4 py-2 rounded-md bg-white"}
-            size={"sm"}
-            onClick={() => setIsSearchQueryOpen((prev) => !prev)}
-          >
-            검색필터
-          </Button>
+        <div className="flex items-center gap-2">
+          <div
+            className={`h-2 w-2 rounded-full ${
+              connectionStatus === "connected"
+                ? "bg-green-500"
+                : connectionStatus === "connecting"
+                  ? "bg-yellow-500"
+                  : "bg-red-500"
+            }`}
+          ></div>
+          <Text size="sm" className="text-gray-600">
+            {connectionStatus === "connected"
+              ? "실시간 연결됨"
+              : connectionStatus === "connecting"
+                ? "연결 중..."
+                : "연결 끊김"}
+          </Text>
+          {!isConnected && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={reconnect}
+              className="text-xs ml-2"
+            >
+              재연결
+            </Button>
+          )}
         </div>
       </FunctionLayout>
 
-      {isSearchQueryOpen && (
-        <SearchLayout
-          searchQueryProps={{
-            phone: {
-              label: "사용자 연락처",
-              type: "input",
-              config: {
-                ...register("requesterId"),
-              },
-            },
-          }}
-          onSubmit={handleSubmit(onSearchSubmit)}
-          onReset={handleReset}
-        />
-      )}
       <div className="flex h-full gap-6 p-6 text-left">
         {/* 좌측 목록 영역 */}
         <div className={isFormVisible || isChatVisible ? "flex-1" : "w-full"}>
@@ -383,49 +432,77 @@ const ManagerChatManagePage = () => {
               </div>
             </div>
 
-            <div className="space-y-4">
-              {managerChatRooms ? (
-                managerChatRooms.data?.content.map((item) => {
-                  return (
-                    <div
-                      key={item.id}
-                      className="flex items-center justify-between p-4 rounded-xl hover:bg-gray-50 transition-colors"
-                      onClick={() => handleChatClick(item.id)}
-                    >
-                      <div className="flex-1 flex flex-col justify-start items-start gap-2">
-                        <div>
-                          <Text variant="label">{item.customerId}</Text>
+            {/* 스크롤 가능한 채팅 목록 */}
+            <div
+              ref={chatListRef}
+              className="space-y-4 overflow-auto"
+              style={{ maxHeight: "50vh" }}
+              onScroll={handleChatListScroll}
+            >
+              {managerChatRooms?.data &&
+              managerChatRooms.data.content.length > 0 ? (
+                <>
+                  {managerChatRooms.data.content.map((item) => {
+                    const isSelected = item.id === selectRoomId;
+                    return (
+                      <div
+                        key={item.id}
+                        className={`flex items-center justify-between p-4 rounded-xl transition-colors cursor-pointer ${
+                          isSelected
+                            ? "bg-blue-50 border-2 border-blue-200"
+                            : "hover:bg-gray-50"
+                        }`}
+                        onClick={() =>
+                          handleChatClick(item.id, item.customerId)
+                        }
+                      >
+                        <div className="flex-1 flex flex-col justify-start items-start gap-2">
+                          <div>
+                            <Text variant="label">{item.customerId}</Text>
+                          </div>
+                          <div>
+                            <Text variant="secondary" className="font-medium">
+                              {`담당자 : ${item.managerId ? item.managerId : "미정"}`}
+                            </Text>
+                          </div>
                         </div>
-                        <div>
-                          <Text variant="secondary" className="font-medium">
-                            {`담당자 : ${item.managerId ? item.managerId : "미정"}`}
+
+                        <div className="flex-1">
+                          <Text variant="secondary" className="truncate">
+                            {item.lastMessageContent || "메시지 없음"}
                           </Text>
                         </div>
-                      </div>
 
-                      <div className="flex-1">
-                        <Text variant="secondary">메세지</Text>
-                      </div>
-
-                      <div className="flex-1">
-                        <Text variant="secondary">
-                          {displayDateTime(item.createdAt)}
-                        </Text>
-                      </div>
-
-                      {!!item.unreadCount && (
-                        <div className="flex items-center gap-4">
-                          <Button
-                            onClick={handleSend}
-                            className="bg-danger-500 hover:bg-danger-100 text-white rounded-full h-8 w-8 flex items-center justify-center flex-shrink-0 transition-colors"
-                          >
-                            {item.unreadCount}
-                          </Button>
+                        <div className="flex-1">
+                          <Text variant="secondary">
+                            {displayDateTime(item.createdAt)}
+                          </Text>
                         </div>
-                      )}
+
+                        {!!item.unreadCount && (
+                          <div className="flex items-center gap-4">
+                            <Button className="bg-danger-500 hover:bg-danger-100 text-white rounded-full h-8 w-8 flex items-center justify-center flex-shrink-0 transition-colors">
+                              {item.unreadCount}
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+
+                  {/* 로딩 인디케이터 */}
+                  {isFetchingNextChatRoomPage && (
+                    <div className="flex justify-center py-4">
+                      <Text variant="secondary" size="sm">
+                        채팅방 목록을 불러오는 중...
+                      </Text>
                     </div>
-                  );
-                })
+                  )}
+                </>
+              ) : isManagerChatLoading ? (
+                <div className="flex flex-col justify-center items-center h-full w-full">
+                  <Text variant="secondary">채팅방 목록을 불러오는 중...</Text>
+                </div>
               ) : (
                 <div className="flex flex-col justify-center items-center h-full w-full">
                   <div>
@@ -442,100 +519,24 @@ const ManagerChatManagePage = () => {
           </Card>
         </div>
 
+        {/* 채팅 상세 영역 */}
         {!!selectedGroup?.id && selectRoomId && (
           <ManagerChatDetail
-            groupId={selectedGroup?.id}
-            chatRoomId={selectRoomId}
+            chatRoomName={chatRoomName}
+            messages={allMessages}
+            onMessageUpdate={(chatData: ChatMessage) =>
+              setApiMessages((prev) => {
+                return [chatData, ...prev];
+              })
+            }
+            connectionStatus={connectionStatus}
+            showConnectionError={showConnectionError}
+            onReconnect={() => reconnect()}
+            isMessagesLoading={isMessagesLoading || isFetchingNextPage}
+            isMoreMessages={hasNextPage || false}
+            onFetchMessages={async () => await fetchNextPage()}
+            currentRoomId={selectRoomId}
           />
-          // <div
-          //   className={`flex-1 flex flex-col bg-white rounded-lg shadow-lg overflow-hidden`}
-          // >
-          //   {/* Header */}
-          //   <div className="px-4 py-3 border-b border-gray-200">
-          //     <Text size="lg" bold className="text-gray-800">
-          //       채팅
-          //     </Text>
-          //   </div>
-          //
-          //   {/* Messages Container */}
-          //   <div className="overflow-y-auto p-4 space-y-4 bg-blue-50 flex-1">
-          //     {messages.map((msg, index) => (
-          //       <div key={msg.id}>
-          //         <div
-          //           className={`flex ${msg.isUser ? "justify-end" : "justify-start"}`}
-          //         >
-          //           <div className="flex items-end gap-2 max-w-xs">
-          //             {/* 사용자가 아닐 때 시간을 왼쪽에 표시 */}
-          //             {msg.isUser && (
-          //               <div className="mt-4">
-          //                 <Text size="xs" className="text-gray-500">
-          //                   {msg.time}
-          //                 </Text>
-          //               </div>
-          //             )}
-          //
-          //             <div
-          //               className={`px-3 py-2 rounded-2xl text-left ${
-          //                 msg.isUser
-          //                   ? "bg-blue-500 text-white rounded-t-lg rounded-bl-lg"
-          //                   : "bg-white text-gray-800 rounded-t-lg rounded-br-lg"
-          //               }`}
-          //             >
-          //               <Text
-          //                 size="sm"
-          //                 className={
-          //                   msg.isUser ? "text-white" : "text-gray-800"
-          //                 }
-          //               >
-          //                 {msg.text}
-          //               </Text>
-          //             </div>
-          //
-          //             {/* 사용자일 때 시간을 오른쪽에 표시 */}
-          //             {!msg.isUser && (
-          //               <div className="mt-4">
-          //                 <Text size="xs" className="text-gray-500">
-          //                   {msg.time}
-          //                 </Text>
-          //               </div>
-          //             )}
-          //           </div>
-          //         </div>
-          //
-          //         {/* Date separator */}
-          //         {index === 1 && (
-          //           <div className="flex justify-center my-4">
-          //             <div className="bg-gray-100 px-3 py-1 rounded-full">
-          //               <Text size="xs" className="text-gray-500">
-          //                 2025.07.28
-          //               </Text>
-          //             </div>
-          //           </div>
-          //         )}
-          //       </div>
-          //     ))}
-          //   </div>
-          //
-          //   {/* Input Area */}
-          //   <div className="p-4 border-t border-gray-200 ">
-          //     <div className="flex items-center justify-center gap-2">
-          //       <div className="flex-1">
-          //         <TextArea
-          //           placeholder="메세지를 입력하세요..."
-          //           value={message}
-          //           onChange={(e) => setMessage(e.target.value)}
-          //           className="border-gray-300 focus:border-blue-500 rounded-full"
-          //         />
-          //       </div>
-          //       <Button
-          //         onClick={handleSend}
-          //         className="bg-blue-500 hover:bg-blue-600 text-white rounded-full h-10 w-10 flex items-center justify-center flex-shrink-0 transition-colors"
-          //       >
-          //         <Send size={20} className="text-white" />
-          //       </Button>
-          //     </div>
-          //   </div>
-          // </div>
         )}
 
         {/* 우측 폼 영역 */}
@@ -566,32 +567,14 @@ const ManagerChatManagePage = () => {
                   />
                 </div>
 
-                <div>
-                  <Text size="sm" className="text-gray-600 mb-2">
-                    채팅내용
-                  </Text>
-                  <TextArea
-                    rows={10}
-                    value={formData.message}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        message: e.target.value,
-                      }))
-                    }
-                    className="w-full h-full px-3"
-                    placeholder="채팅내용을 입력해주세요."
-                  />
-                </div>
-
                 <div className="flex gap-3 w-1/4">
                   <Button
                     onClick={handleSave}
                     variant={"light"}
                     className="flex-1"
-                    disabled={!formData.userId || !formData.message}
+                    disabled={!formData.userId || isCreateChatRoomPending}
                   >
-                    생성하기
+                    {isCreateChatRoomPending ? "생성 중..." : "생성하기"}
                   </Button>
                   <Button
                     onClick={handleCancel}
