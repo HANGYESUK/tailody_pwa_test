@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo } from "react";
-import { SidebarProvider, Header, Select, Text, DefaultLayout } from "@repo/ui";
+import React, { useMemo } from "react";
+import { DefaultLayout, Header, Select, SidebarProvider, Text } from "@repo/ui";
 import SideNavbar from "@/components/common/SideNavbar.tsx";
 import { useLocation } from "react-router";
-import { useGroups } from "@/hook/useGroups.ts";
 import getPageTitle from "@/utils/getPageTitle.ts";
 import { useUser } from "@/hook/useUser.ts";
+import { useMyGroups } from "@/hook/useMyGroups.ts";
 
 export default function ManagerContainer({
   children,
@@ -13,7 +13,8 @@ export default function ManagerContainer({
 }) {
   const location = useLocation();
 
-  const { groups, selectedGroup, setSelectedGroup, getGroupById } = useGroups();
+  const { groups, selectedGroup, setSelectedGroup, getGroupById } =
+    useMyGroups();
 
   const { user } = useUser();
 
@@ -22,7 +23,7 @@ export default function ManagerContainer({
       label: item.name,
       value: item.id.toString(),
     }));
-  }, [groups]);
+  }, [groups, location]);
 
   const handleGroupChange = (value: string) => {
     const group = getGroupById(Number(value));

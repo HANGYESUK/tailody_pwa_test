@@ -231,9 +231,9 @@ const ManagerUserRegModal: React.FC<UserRegModalProps> = ({
               <TextArea
                 {...field}
                 maxLength={255}
-                className="w-full px-3"
-                rows={20}
-                placeholder="단과, 무는 습성이 심해서요"
+                className="w-full px-3 h-20"
+                rows={5}
+                placeholder="고객의 특이사항을 입력해주세요."
               />
             )}
           />

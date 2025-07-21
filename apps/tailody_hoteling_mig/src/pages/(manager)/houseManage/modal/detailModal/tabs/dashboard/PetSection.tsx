@@ -21,6 +21,7 @@ const PetSection = ({
   usageIds,
   profileImageUrl,
   name,
+  breed,
   checkInTime,
   isLoading,
   onClickRightBtn,
@@ -177,7 +178,7 @@ const PetSection = ({
             <div className="flex-1 px-4 pb-2 min-h-0 overflow-y-auto">
               <div className="text-center">
                 <div className="relative mx-auto pb-4 flex items-center justify-start gap-2 border-b border-gray-100">
-                  <div className="bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center border-4 border-white shadow-lg flex-shrink-0">
+                  <div className="bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center border-4 border-white  flex-shrink-0">
                     <ImageCard
                       imageClassName="w-[115px] h-[115px]"
                       image={profileImageUrl}
@@ -191,7 +192,7 @@ const PetSection = ({
                     </div>
                     <div>
                       <Text variant="secondary" size="sm">
-                        {name}
+                        {breed.name}
                       </Text>
                     </div>
                     <Badge status={`${checkInTime ? "success" : "error"}`}>
@@ -214,7 +215,7 @@ const PetSection = ({
                         </Text>
                       </div>
                     </div>
-                    <div className="flex-col justify-start bg-blue-50 rounded-lg p-1">
+                    <div className="flex-col justify-start  rounded-lg p-1">
                       <div>
                         <Text size="xs" className="text-blue-600 mb-1">
                           이용 시간

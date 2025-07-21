@@ -10,7 +10,7 @@ import {
 import { useForm } from "react-hook-form";
 import { useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { postLogin } from "@repo/api";
+import { postEmailLogin } from "@repo/api";
 import { useNavigate } from "react-router";
 import useHeader from "@/hook/useHeader.ts";
 
@@ -41,7 +41,7 @@ const ManagerLoginPage = () => {
   }, []);
 
   const { mutateAsync: loginMutate } = useMutation({
-    mutationFn: postLogin,
+    mutationFn: postEmailLogin,
   });
 
   const onSubmit = async (data: LoginFormType) => {
@@ -51,6 +51,7 @@ const ManagerLoginPage = () => {
       });
 
       if (response.success && response?.data) {
+        localStorage.setItem("id", response.data.id);
         toastMessage({ message: "로그인 성공!" });
         navigate("/manager/home");
       } else {

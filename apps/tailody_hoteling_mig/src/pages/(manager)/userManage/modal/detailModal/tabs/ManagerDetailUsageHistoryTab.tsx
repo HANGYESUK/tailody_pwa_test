@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useQuery } from "@tanstack/react-query";
 import { getHouseUsagesHistory, GetHouseUsagesHistoryContent } from "@repo/api";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import useDataTableState from "@/hook/useDataTableState.ts";
 import DataTable, { Column } from "@/components/common/DataTable.tsx";
 import FunctionLayout from "@/components/layout/FunctionLayout.tsx";
@@ -24,7 +24,7 @@ const ManagerDetailUsageHistoryTab = ({ userId }: UsageHistoryTabProps) => {
   const [page, setPage] = useState(0);
   const [isSearchQueryOpen, setIsSearchQueryOpen] = useState(false);
 
-  const { selectedGroup } = useGroups();
+  const { selectedGroup } = useAllGroups();
 
   const {
     register,
@@ -165,7 +165,9 @@ const ManagerDetailUsageHistoryTab = ({ userId }: UsageHistoryTabProps) => {
       align: "left",
       render: (usageHistory) => (
         <div className="text-sm font-medium text-gray-900">
-          {displayDateTime(usageHistory.checkOutTime)}
+          {usageHistory.checkOutTime
+            ? displayDateTime(usageHistory.checkOutTime)
+            : "퇴실 전"}
         </div>
       ),
     },
@@ -178,7 +180,9 @@ const ManagerDetailUsageHistoryTab = ({ userId }: UsageHistoryTabProps) => {
         const checkoutTime = displayDateTime(usageHistory.checkOutTime);
         return (
           <div className="text-sm font-medium text-gray-900">
-            {calculateUsageTime(checkInTime, checkoutTime)}
+            {usageHistory.checkOutTime
+              ? calculateUsageTime(checkInTime, checkoutTime)
+              : "퇴실 전"}
           </div>
         );
       },

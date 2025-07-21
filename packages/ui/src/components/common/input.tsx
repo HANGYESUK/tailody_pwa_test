@@ -341,6 +341,65 @@ const TimeSelector = ({
     return true;
   };
 
+  // 시간 증가/감소 버튼 활성화 상태 체크 함수
+  const isHourButtonEnabled = (increment: boolean) => {
+    if (!selectedDate) return true;
+
+    const maxHour = is24Hour ? 23 : 12;
+    const minHour = is24Hour ? 0 : 1;
+
+    let targetDisplayHours = displayHours;
+    if (increment) {
+      targetDisplayHours =
+        targetDisplayHours >= maxHour ? minHour : targetDisplayHours + 1;
+    } else {
+      targetDisplayHours =
+        targetDisplayHours <= minHour ? maxHour : targetDisplayHours - 1;
+    }
+
+    let targetActualHours = targetDisplayHours;
+    if (!is24Hour) {
+      targetActualHours =
+        ampm === "PM" && targetDisplayHours !== 12
+          ? targetDisplayHours + 12
+          : ampm === "AM" && targetDisplayHours === 12
+            ? 0
+            : ampm === "PM" && targetDisplayHours === 12
+              ? 12
+              : targetDisplayHours;
+    }
+
+    return isTimeValid(targetActualHours, minutes, seconds);
+  };
+
+  // 분 증가/감소 버튼 활성화 상태 체크 함수
+  const isMinuteButtonEnabled = (increment: boolean) => {
+    if (!selectedDate) return true;
+
+    let targetMinutes = minutes;
+    if (increment) {
+      targetMinutes = targetMinutes >= 59 ? 0 : targetMinutes + 1;
+    } else {
+      targetMinutes = targetMinutes <= 0 ? 59 : targetMinutes - 1;
+    }
+
+    return isTimeValid(hours, targetMinutes, seconds);
+  };
+
+  // 초 증가/감소 버튼 활성화 상태 체크 함수
+  const isSecondButtonEnabled = (increment: boolean) => {
+    if (!selectedDate) return true;
+
+    let targetSeconds = seconds;
+    if (increment) {
+      targetSeconds = targetSeconds >= 59 ? 0 : targetSeconds + 1;
+    } else {
+      targetSeconds = targetSeconds <= 0 ? 59 : targetSeconds - 1;
+    }
+
+    return isTimeValid(hours, minutes, targetSeconds);
+  };
+
   // 시간 증가/감소 핸들러
   const handleHoursChange = (increment: boolean) => {
     const maxHour = is24Hour ? 23 : 12;
@@ -375,9 +434,51 @@ const TimeSelector = ({
     }
   };
 
+  // 분 증가/감소 핸들러
+  const handleMinutesChange = (increment: boolean) => {
+    let newMinutes = minutes;
+    if (increment) {
+      newMinutes = newMinutes >= 59 ? 0 : newMinutes + 1;
+    } else {
+      newMinutes = newMinutes <= 0 ? 59 : newMinutes - 1;
+    }
+
+    if (isTimeValid(hours, newMinutes, seconds)) {
+      onMinutesChange(newMinutes);
+    } else {
+      toastMessage({
+        message: "현재 시간보다 적습니다.",
+        type: "warning",
+      });
+    }
+  };
+
+  // 초 증가/감소 핸들러
+  const handleSecondsChange = (increment: boolean) => {
+    let newSeconds = seconds;
+    if (increment) {
+      newSeconds = newSeconds >= 59 ? 0 : newSeconds + 1;
+    } else {
+      newSeconds = newSeconds <= 0 ? 59 : newSeconds - 1;
+    }
+
+    if (isTimeValid(hours, minutes, newSeconds)) {
+      onSecondsChange(newSeconds);
+    } else {
+      toastMessage({
+        message: "현재 시간보다 적습니다.",
+        type: "warning",
+      });
+    }
+  };
+
   // 공통 버튼 스타일
   const buttonStyle =
     "w-6 h-6 flex items-center justify-center text-xs border border-border rounded hover:bg-accent hover:text-accent-foreground transition-colors";
+
+  // 비활성화된 버튼 스타일
+  const disabledButtonStyle =
+    "w-6 h-6 flex items-center justify-center text-xs border border-border rounded opacity-50 cursor-not-allowed bg-muted";
 
   // 시간 입력 컴포넌트
   const TimeInputWithButtons = ({
@@ -385,15 +486,24 @@ const TimeSelector = ({
     onIncrement,
     onDecrement,
     label,
+    incrementEnabled,
+    decrementEnabled,
   }: {
     value: number;
     onIncrement: () => void;
     onDecrement: () => void;
     label: string;
+    incrementEnabled?: boolean;
+    decrementEnabled?: boolean;
   }) => (
     <div className="flex flex-col items-center justify-center gap-1">
-      <Text className={buttonStyle} onClick={onIncrement}>
-        업
+      <Text
+        className={
+          incrementEnabled !== false ? buttonStyle : disabledButtonStyle
+        }
+        onClick={incrementEnabled !== false ? onIncrement : undefined}
+      >
+        +
       </Text>
       <div className="flex items-center gap-2">
         <div
@@ -406,8 +516,13 @@ const TimeSelector = ({
         </div>
         <label className="text-xs text-muted-foreground mt-1">{label}</label>
       </div>
-      <Text className={buttonStyle} onClick={onDecrement}>
-        다운
+      <Text
+        className={
+          decrementEnabled !== false ? buttonStyle : disabledButtonStyle
+        }
+        onClick={decrementEnabled !== false ? onDecrement : undefined}
+      >
+        -
       </Text>
     </div>
   );
@@ -422,6 +537,8 @@ const TimeSelector = ({
             onIncrement={() => handleHoursChange(true)}
             onDecrement={() => handleHoursChange(false)}
             label="시"
+            incrementEnabled={isHourButtonEnabled(true)}
+            decrementEnabled={isHourButtonEnabled(false)}
           />
         </div>
 
@@ -429,21 +546,49 @@ const TimeSelector = ({
 
         {/* 분 입력 */}
         <div className="flex items-center gap-2">
-          <input
-            type="number"
-            min={0}
-            max={59}
-            value={minutes}
-            onChange={(e) => {
-              const newValue = parseInt(e.target.value) || 0;
-              onMinutesChange(Math.max(0, Math.min(59, newValue)));
-            }}
-            className={cn(
-              "w-12 h-8 text-center text-sm font-mono border border-border rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-ring",
-              !isTimeValid(hours, minutes, seconds) && "border-red-500",
-            )}
-          />
-          <label className="text-xs text-muted-foreground mb-1">분</label>
+          <div className="flex flex-col items-center justify-center gap-1">
+            <Text
+              className={
+                isMinuteButtonEnabled(true) ? buttonStyle : disabledButtonStyle
+              }
+              onClick={
+                isMinuteButtonEnabled(true)
+                  ? () => handleMinutesChange(true)
+                  : undefined
+              }
+            >
+              +
+            </Text>
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                min={0}
+                max={59}
+                value={minutes}
+                onChange={(e) => {
+                  const newValue = parseInt(e.target.value) || 0;
+                  onMinutesChange(Math.max(0, Math.min(59, newValue)));
+                }}
+                className={cn(
+                  "w-12 h-8 text-center text-sm font-mono border border-border rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-ring",
+                  !isTimeValid(hours, minutes, seconds) && "border-red-500",
+                )}
+              />
+              <label className="text-xs text-muted-foreground mb-1">분</label>
+            </div>
+            <Text
+              className={
+                isMinuteButtonEnabled(false) ? buttonStyle : disabledButtonStyle
+              }
+              onClick={
+                isMinuteButtonEnabled(false)
+                  ? () => handleMinutesChange(false)
+                  : undefined
+              }
+            >
+              -
+            </Text>
+          </div>
         </div>
 
         {showSeconds && (
@@ -451,25 +596,59 @@ const TimeSelector = ({
             <span className="text-lg font-bold mt-4">:</span>
             {/* 초 입력 */}
             <div className="flex items-center gap-2">
-              <input
-                type="number"
-                min={0}
-                max={59}
-                value={seconds}
-                onChange={(e) => {
-                  const newValue = handleNumberInput(e.target.value, 0, 59);
-
-                  // 시간 유효성 검사
-                  if (isTimeValid(hours, minutes, newValue)) {
-                    onSecondsChange(newValue);
+              <div className="flex flex-col items-center justify-center gap-1">
+                <Text
+                  className={
+                    isSecondButtonEnabled(true)
+                      ? buttonStyle
+                      : disabledButtonStyle
                   }
-                }}
-                className={cn(
-                  "w-12 h-8 text-center text-sm font-mono border border-border rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-ring",
-                  !isTimeValid(hours, minutes, seconds) && "border-red-500",
-                )}
-              />
-              <label className="text-xs text-muted-foreground mb-1">초</label>
+                  onClick={
+                    isSecondButtonEnabled(true)
+                      ? () => handleSecondsChange(true)
+                      : undefined
+                  }
+                >
+                  +
+                </Text>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={0}
+                    max={59}
+                    value={seconds}
+                    onChange={(e) => {
+                      const newValue = handleNumberInput(e.target.value, 0, 59);
+
+                      // 시간 유효성 검사
+                      if (isTimeValid(hours, minutes, newValue)) {
+                        onSecondsChange(newValue);
+                      }
+                    }}
+                    className={cn(
+                      "w-12 h-8 text-center text-sm font-mono border border-border rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-ring",
+                      !isTimeValid(hours, minutes, seconds) && "border-red-500",
+                    )}
+                  />
+                  <label className="text-xs text-muted-foreground mb-1">
+                    초
+                  </label>
+                </div>
+                <Text
+                  className={
+                    isSecondButtonEnabled(false)
+                      ? buttonStyle
+                      : disabledButtonStyle
+                  }
+                  onClick={
+                    isSecondButtonEnabled(false)
+                      ? () => handleSecondsChange(false)
+                      : undefined
+                  }
+                >
+                  -
+                </Text>
+              </div>
             </div>
           </>
         )}
@@ -782,15 +961,15 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
                   maxDateTime={maxDate}
                   selectedDate={date}
                 />
-                <div className="border-t border-border p-3">
-                  <button
-                    type="button"
-                    className="w-full bg-primary text-primary-foreground py-2 px-4 rounded-md hover:bg-primary/90 transition-colors"
-                    onClick={handleConfirm}
-                  >
-                    확인
-                  </button>
-                </div>
+                {/*<div className="border-t border-border p-3">*/}
+                {/*  <button*/}
+                {/*    type="button"*/}
+                {/*    className="w-full bg-primary text-primary-foreground py-2 px-4 rounded-md hover:bg-primary/90 transition-colors"*/}
+                {/*    onClick={handleConfirm}*/}
+                {/*  >*/}
+                {/*    확인*/}
+                {/*  </button>*/}
+                {/*</div>*/}
               </>
             )}
           </PopoverContent>
@@ -858,15 +1037,15 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
                 maxDateTime={maxDate}
                 selectedDate={date}
               />
-              <div className="border-t border-border p-3">
-                <button
-                  type="button"
-                  className="w-full bg-primary text-primary-foreground py-2 px-4 rounded-md hover:bg-primary/90 transition-colors"
-                  onClick={handleConfirm}
-                >
-                  확인
-                </button>
-              </div>
+              {/*<div className="border-t border-border p-3">*/}
+              {/*  <button*/}
+              {/*    type="button"*/}
+              {/*    className="w-full bg-primary text-primary-foreground py-2 px-4 rounded-md hover:bg-primary/90 transition-colors"*/}
+              {/*    onClick={handleConfirm}*/}
+              {/*  >*/}
+              {/*    확인*/}
+              {/*  </button>*/}
+              {/*</div>*/}
             </>
           )}
         </PopoverContent>

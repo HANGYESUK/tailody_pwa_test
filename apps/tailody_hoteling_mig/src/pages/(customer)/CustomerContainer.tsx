@@ -17,7 +17,7 @@ export default function CustomerContainer({
     >
       <div className="flex flex-col w-full h-full">
         {isHeaderShow && <Header {...headerProps} variant={"mobile"} />}
-        <div className={`${isHeaderShow ? "" : "pt-4"} mx-6 my-4 h-full`}>
+        <div className={`${isHeaderShow ? "pt-12" : ""} mx-6 my-4 h-full`}>
           {children}
         </div>
       </div>

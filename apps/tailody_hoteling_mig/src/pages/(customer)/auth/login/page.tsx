@@ -10,7 +10,7 @@ import {
 import { useForm } from "react-hook-form";
 import { useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { postLogin } from "@repo/api";
+import { postPhoneLogin } from "@repo/api";
 import { useNavigate } from "react-router";
 import { Link } from "react-router-dom";
 import useHeader from "@/hook/useHeader.ts";
@@ -42,13 +42,13 @@ const CustomerLoginPage = () => {
   });
 
   const { mutateAsync: loginMutate } = useMutation({
-    mutationFn: postLogin,
+    mutationFn: postPhoneLogin,
   });
 
   const onSubmit = async (data: LoginFormType) => {
     try {
       const response = await loginMutate({
-        bodyParams: { email: data.phoneNumber, password: data.password },
+        bodyParams: { phone: data.phoneNumber, password: data.password },
       });
 
       if (response.success && response?.data) {
@@ -77,9 +77,9 @@ const CustomerLoginPage = () => {
   }, [setValue]);
 
   return (
-    <div>
+    <div className={"px-4"}>
       <form id="loginForm" noValidate onSubmit={handleSubmit(onSubmit)}>
-        <article className="h-full flex flex-1 flex-col items-center justify-center gap-10 px-4">
+        <article className="h-full flex flex-1 flex-col items-center justify-center gap-10">
           {/* 로고 섹션 */}
           <img
             src="/images/logo.png"
@@ -136,7 +136,7 @@ const CustomerLoginPage = () => {
             {/* 링크 섹션 */}
             <div className="flex w-full items-center justify-center gap-3">
               <Link
-                to="/find-password"
+                to="/customer/find-password"
                 className="text-sm font-medium text-[#6e6e6e]"
               >
                 비밀번호 찾기
@@ -149,7 +149,7 @@ const CustomerLoginPage = () => {
             primaryButton={<Button onClick={() => setOpen(false)}>확인</Button>}
           >
             <p>
-              이메일(아이디) 또는 비밀번호를
+              연락처 또는 비밀번호를
               <br />
               확인해주세요.
             </p>

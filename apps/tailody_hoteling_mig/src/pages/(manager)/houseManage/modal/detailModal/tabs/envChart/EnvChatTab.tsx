@@ -4,14 +4,14 @@ import EnvChart from "./EnvChart.tsx";
 import { METRIC_ENUM } from "@repo/api";
 import { useQuery } from "@tanstack/react-query";
 import { getNodeDetail, getNodeDetailByGroupId } from "@repo/api";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 
 interface EnvChatTabProps {
   nodeId: number;
 }
 
 const EnvChatTab = ({ nodeId }: EnvChatTabProps) => {
-  const { selectedGroup } = useGroups();
+  const { selectedGroup } = useAllGroups();
 
   const { data: nodeDetail, isLoading: isNodeDetailLoading } = useQuery({
     queryKey: ["getNodeDetailByGroupId", nodeId, selectedGroup],

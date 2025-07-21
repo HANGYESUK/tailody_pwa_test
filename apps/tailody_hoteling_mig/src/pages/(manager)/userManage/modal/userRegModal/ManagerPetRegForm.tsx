@@ -131,7 +131,7 @@ const ManagerPetRegForm: React.FC<PetRegModalProps> = ({
     <div
       className="fixed z-[500] w-full max-w-md"
       style={{
-        left: "calc(50% + 250px)", // UserRegModal 중앙에서 오른쪽으로 이동
+        left: "calc(50% + 180px)", // UserRegModal 중앙에서 오른쪽으로 이동
         top: "50%",
         transform: "translateY(-50%)",
       }}

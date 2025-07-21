@@ -13,19 +13,12 @@ export type GetMyGroupsContent = {
   endTime: string;
   timezone: string;
   memberRole: MEMBER_ROLE_ENUM;
+  nodeCount: number;
   createdAt: string;
   updatedAt: string;
 };
 
-export type GetMyGroupsResponse = {
-  content: GetMyGroupsContent[];
-  pageNumber: number;
-  pageSize: number;
-  totalPages: number;
-  totalElements: number;
-  first: boolean;
-  last: boolean;
-};
+export type GetMyGroupsResponse = GetMyGroupsContent[];
 
 export default async function getMyGroups(): Promise<
   APIResponse<GetMyGroupsResponse>

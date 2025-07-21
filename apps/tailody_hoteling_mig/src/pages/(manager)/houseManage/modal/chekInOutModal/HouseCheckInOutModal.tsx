@@ -3,7 +3,7 @@ import React, { ReactNode, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getAdminPetList, getUserListByGroupId } from "@repo/api";
 import { Controller, useForm } from "react-hook-form";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import { MEMBER_ROLE_ENUM } from "@repo/api";
 
 export interface UsageDetail {
@@ -66,7 +66,7 @@ const HouseCheckInOutModal = ({
     },
   });
 
-  const { selectedGroup } = useGroups();
+  const { selectedGroup } = useAllGroups();
 
   const watchedUserId = watch("userId");
 
