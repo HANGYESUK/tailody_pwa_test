@@ -55,9 +55,9 @@ const refreshTokenAsync = async (): Promise<string | null> => {
     );
 
     // @ts-ignore
-    const token = response?.data?.data?.tokenInfo.accessToken;
+    const token = response?.data?.data?.accessToken;
     // @ts-ignore
-    const refreshToken = response?.data?.data?.tokenInfo.refreshToken;
+    const refreshToken = response?.data?.data?.refreshToken;
 
     if (token) {
       localStorage.setItem("token", token);
@@ -150,6 +150,7 @@ export const setupWebManageInterceptors = (): InterceptorManager => {
             const newToken = await refreshTokenAsync();
 
             if (newToken) {
+              console.log("newToken", newToken);
               isRefreshing = false;
               originalRequest.headers.Authorization = `Bearer ${newToken}`;
               // 대기 중인 요청들에 새 토큰 전달
