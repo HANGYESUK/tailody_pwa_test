@@ -3,7 +3,7 @@ import { SidebarProvider, Header, Select, Text, DefaultLayout } from "@repo/ui";
 import { useHeaderStore } from "@/stores/headerStore.ts";
 import SideNavbar from "@/components/common/SideNavbar.tsx";
 import { useLocation } from "react-router";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import getPageTitle from "@/utils/getPageTitle.ts";
 import useHeader from "@/hook/useHeader.ts";
 
@@ -16,7 +16,7 @@ export default function MainLayout({
   const isHeaderShow = useHeaderStore((state) => state.isHeaderShow);
   const location = useLocation();
 
-  // const { groups, selectedGroup, setSelectedGroup, getGroupById } = useGroups();
+  // const { groups, selectedGroup, setSelectedGroup, getGroupById } = useAllGroups();
   //
   // useEffect(() => {
   //   if (groups.length > 0 && !selectedGroup) {

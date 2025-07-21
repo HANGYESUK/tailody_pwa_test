@@ -1,14 +1,14 @@
 import { apiClient } from "../httpsClient";
 import { APIResponse } from "@api/@types";
 
-export interface PostLoginParams {
+export interface PostEmailLoginParams {
   bodyParams: {
     email: string;
     password: string;
   };
 }
 
-export interface PostLoginResponse {
+export interface PostEmailLoginResponse {
   id: string;
   email: string;
   name: string;
@@ -17,10 +17,10 @@ export interface PostLoginResponse {
   locale: string;
 }
 
-export default async function postLogin({
+export default async function postEmailLogin({
   bodyParams,
-}: PostLoginParams): Promise<APIResponse<PostLoginResponse>> {
-  return apiClient.post<PostLoginResponse>(`/api/v1/auth/login`, {
+}: PostEmailLoginParams): Promise<APIResponse<PostEmailLoginResponse>> {
+  return apiClient.post<PostEmailLoginResponse>(`/api/v1/auth/login`, {
     ...bodyParams,
   });
 }

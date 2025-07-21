@@ -11,7 +11,7 @@ import {
   putAdminUseGroupRequest,
   USAGES_REQUEST_STATUS_ENUM,
 } from "@repo/api";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import { useForm } from "react-hook-form";
 import displayDateTime from "@/utils/displayDateTime.ts";
 import RequestConfirmModal, {
@@ -26,7 +26,7 @@ export interface REQUEST_SEARCH_FORM_TYPE {
   petId?: string | null;
 }
 const ManagerRequestManagePage = () => {
-  const { selectedGroup } = useGroups();
+  const { selectedGroup } = useAllGroups();
   const [page, setPage] = useState(0);
   const [size] = useState(10); // 페이지 크기 설정
 
@@ -50,6 +50,7 @@ const ManagerRequestManagePage = () => {
   const [isApproveModal, setIsApproveModal] = useState(false);
   const [isRejectModal, setIsRejectModal] = useState(false);
   const [selectReq, setSelectReq] = useState<REQUEST_FORM_TYPE>();
+  const [rejectReason, setRejectReason] = useState<string>("");
 
   const {
     data: useGroupRequestList,
@@ -161,6 +162,7 @@ const ManagerRequestManagePage = () => {
       if (data.success) {
         useGroupRequestRefetch();
         setIsApproveModal(false);
+        setIsRejectModal(false);
         toastMessage({
           message: "요청 처리 성공",
           type: "success",
@@ -436,13 +438,21 @@ const ManagerRequestManagePage = () => {
               open={isRejectModal}
               requestData={selectReq}
               isLoading={isPutAdminUseGroupRequestPending}
+              onChangeRejectReason={(newRejectReason: string) => {
+                setRejectReason(newRejectReason);
+              }}
               rightBtn={
                 <Button
                   variant={"destructive"}
                   className="w-full"
                   size={"sm"}
                   disabled={isPutAdminUseGroupRequestPending}
-                  onClick={() => handleRequestConfirm(selectReq)}
+                  onClick={() =>
+                    handleRequestConfirm({
+                      ...selectReq,
+                      rejectReason: rejectReason,
+                    })
+                  }
                 >
                   반려
                 </Button>

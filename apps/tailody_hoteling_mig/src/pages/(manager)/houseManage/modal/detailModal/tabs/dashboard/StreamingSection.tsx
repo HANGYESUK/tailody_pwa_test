@@ -481,12 +481,12 @@ const StreamingSection = ({ isLoading, streamUrl }: StreamingSectionProps) => {
             </div>
             <div>
               <Text size="sm" bold className="mb-1 text-gray-600">
-                입실 상태가 아닙니다
+                스트리밍 상태가 아닙니다
               </Text>
             </div>
             <div>
               <Text size="xs" className="text-gray-400">
-                입실을 진행해주세요
+                스트리밍을 진행해주세요
               </Text>
             </div>
           </div>
@@ -604,7 +604,7 @@ const StreamingSection = ({ isLoading, streamUrl }: StreamingSectionProps) => {
     if (!streamUrl) {
       return {
         color: "bg-blue-500",
-        text: "입실이 필요합니다",
+        text: "스트리밍 진행이 필요합니다",
         animate: false,
       };
     }
@@ -652,10 +652,6 @@ const StreamingSection = ({ isLoading, streamUrl }: StreamingSectionProps) => {
 
         {/* 컨트롤 영역 */}
         <div className="flex justify-between items-center flex-shrink-0">
-          <Button variant="light" size="sm" className="min-w-fit">
-            상세 보기
-          </Button>
-
           <div className="flex gap-2">
             {/* streamUrl이 없으면 버튼을 표시하지 않음 */}
             {streamUrl && (

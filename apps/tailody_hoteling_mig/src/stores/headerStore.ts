@@ -7,6 +7,7 @@ export interface HeaderStore {
   showBack?: boolean;
   onBack?: () => void;
   rightButton?: React.ReactNode;
+  fixed?: boolean;
 }
 
 const initialState: HeaderStore = {
@@ -14,6 +15,7 @@ const initialState: HeaderStore = {
   showBack: undefined,
   title: undefined,
   subTitle: undefined,
+  fixed: true,
 };
 
 interface HeaderState {

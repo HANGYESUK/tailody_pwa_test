@@ -131,7 +131,7 @@ const Header: React.FC<HeaderProps> = ({
 
   // 기본 헤더 클래스
   const baseHeaderClasses = `
-    ${fixed ? "fixed top-0 left-0 right-0 z-50" : "relative"}
+    ${fixed ? "fixed top-0 left-0 right-0 z-999" : "relative"}
     ${themeClasses[theme]}
     border-b
     transition-all duration-200

@@ -5,7 +5,7 @@ import DataTable, { Column } from "@/components/common/DataTable.tsx";
 import useDataTableState from "@/hook/useDataTableState.ts";
 import FunctionLayout from "@/components/layout/FunctionLayout.tsx";
 import SearchLayout from "@/components/layout/SearchLayout.tsx";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import { useQuery } from "@tanstack/react-query";
 import { GetHouseUsagesHistoryContent, getHouseUsagesHistory } from "@repo/api";
 
@@ -23,7 +23,7 @@ const UsageHistoryTab = ({ houseId }: UsageHistoryTabProps) => {
   const [page, setPage] = useState(0);
   const [isSearchQueryOpen, setIsSearchQueryOpen] = useState(false);
 
-  const { selectedGroup } = useGroups();
+  const { selectedGroup } = useAllGroups();
 
   // react-hook-form 설정
   const {

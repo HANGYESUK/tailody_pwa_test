@@ -1,11 +1,15 @@
 import { Card, Text } from "@repo/ui";
 import React, { useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getMyUseGroupRequests, USAGES_REQUEST_STATUS_ENUM } from "@repo/api";
+import {
+  getGroups,
+  getMyUseGroupRequests,
+  USAGES_REQUEST_STATUS_ENUM,
+} from "@repo/api";
 import useHeader from "@/hook/useHeader.ts";
 import { House } from "lucide-react";
 import { useNavigate } from "react-router";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 
 const SKELETON_ARR = [0, 1, 2, 3, 4];
 
@@ -13,8 +17,6 @@ const CustomerForUsePage = () => {
   useHeader({ showBack: true, title: "이용 신청하기" });
 
   const navigate = useNavigate();
-
-  const { groups, isLoading } = useGroups();
 
   const {
     data: myUseGroupRequests,
@@ -30,17 +32,19 @@ const CustomerForUsePage = () => {
       }),
   });
 
+  const { groups, isLoading } = useAllGroups();
+
   // 각 그룹의 disabled 상태를 결정하는 로직
   const groupsWithDisabledState = useMemo(() => {
     if (!myUseGroupRequests?.data) {
-      return groups.map((group) => ({ ...group, disabled: false }));
+      return groups?.map((group) => ({ ...group, disabled: false }));
     }
 
     const pendingGroupIds = new Set(
       myUseGroupRequests.data.map((request) => request.groupId),
     );
 
-    return groups.map((group) => ({
+    return groups?.map((group) => ({
       ...group,
       disabled: pendingGroupIds.has(group.id),
     }));

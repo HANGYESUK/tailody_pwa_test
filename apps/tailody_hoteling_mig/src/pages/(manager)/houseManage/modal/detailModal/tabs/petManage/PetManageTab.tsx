@@ -1,17 +1,18 @@
 import { Badge, Button, Card, Checkbox, Text, toastMessage } from "@repo/ui";
 import React, { useMemo, useState } from "react";
 import ImageCard from "@/components/common/ImageCard.tsx";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getNodeDetailByGroupId, postHouseCheckout } from "@repo/api";
 import { useNavigate } from "react-router";
+import StreamingSection from "@/pages/(manager)/houseManage/modal/detailModal/tabs/petManage/StreamingSection.tsx";
 
 interface PetManageTabProps {
   nodeId: number;
 }
 
 const PetManageTab = ({ nodeId }: PetManageTabProps) => {
-  const { selectedGroup } = useGroups();
+  const { selectedGroup } = useAllGroups();
 
   const [isCheckoutConfirmed, setIsCheckoutConfirmed] = useState(false);
   const navigate = useNavigate();
@@ -87,6 +88,12 @@ const PetManageTab = ({ nodeId }: PetManageTabProps) => {
     // 체크박스가 체크되어 있을 때만 API 호출
     if (isCheckoutConfirmed) {
       postHouseCheckoutMutate();
+    }
+  };
+
+  const handleGoUserManage = (userId?: string) => {
+    if (userId) {
+      navigate(`/manager/user-manage/detail?userId=${userId}`);
     }
   };
 
@@ -185,11 +192,14 @@ const PetManageTab = ({ nodeId }: PetManageTabProps) => {
                     현재 입실 반려동물
                   </Text>
                 </div>
-                <div>
-                  <Button variant="secondary" size="sm">
-                    하우스 변경
-                  </Button>
-                </div>
+                {/*TODO 사용자 관리 > 상세보기 > 입실 현황 탭 추가 및 하우스 변경 기능 추가 필요 25.07.11*/}
+                {/*{nodeDetail?.data?.usageInfo !== null && (*/}
+                {/*  <div>*/}
+                {/*    <Button variant="secondary" size="sm">*/}
+                {/*      하우스 변경*/}
+                {/*    </Button>*/}
+                {/*  </div>*/}
+                {/*)}*/}
               </div>
 
               {isUsaged ? (
@@ -243,7 +253,7 @@ const PetManageTab = ({ nodeId }: PetManageTabProps) => {
                             </Text>
                           </div>
                         </div>
-                        <div className="flex-col justify-start bg-blue-50 rounded-lg p-1">
+                        <div className="flex-col justify-start  rounded-lg p-1">
                           <div>
                             <Text size="xs" className="text-blue-600 mb-1">
                               이용 시간
@@ -293,44 +303,48 @@ const PetManageTab = ({ nodeId }: PetManageTabProps) => {
                 </div>
               )}
             </div>
-            <div className={"flex-1 flex flex-col items-stretch"}>
-              <div className="flex justify-end items-center mb-4">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                  <Text size="sm" className="text-gray-500">
-                    데이터 업데이트 - 1분전
-                  </Text>
-                </div>
-              </div>
+            <StreamingSection
+              isLoading={isNodeDetailLoading}
+              streamUrl={nodeDetail?.data?.streamingUrl}
+            />
+            {/*<div className={"flex-1 flex flex-col items-stretch"}>*/}
+            {/*  <div className="flex justify-end items-center mb-4">*/}
+            {/*    <div className="flex items-center gap-2">*/}
+            {/*      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>*/}
+            {/*      <Text size="sm" className="text-gray-500">*/}
+            {/*        데이터 업데이트 - 1분전*/}
+            {/*      </Text>*/}
+            {/*    </div>*/}
+            {/*  </div>*/}
 
-              <div className="flex-1 bg-gray-300 rounded-xl flex items-center justify-center">
-                <div className="text-center text-gray-500">
-                  <div className="w-16 h-16 bg-gray-500 rounded-full mx-auto mb-4 flex items-center justify-center">
-                    <svg
-                      className="w-8 h-8 text-gray-400"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 002 2v8a2 2 0 002 2z"
-                      />
-                    </svg>
-                  </div>
-                  <div>
-                    <Text size="sm" bold className="mb-1">
-                      네트워크 연결 오류
-                    </Text>
-                  </div>
-                  <div>
-                    <Text size="xs">동영상이 로딩되지 않습니다</Text>
-                  </div>
-                </div>
-              </div>
-            </div>
+            {/*  <div className="flex-1 bg-gray-300 rounded-xl flex items-center justify-center">*/}
+            {/*    <div className="text-center text-gray-500">*/}
+            {/*      <div className="w-16 h-16 bg-gray-500 rounded-full mx-auto mb-4 flex items-center justify-center">*/}
+            {/*        <svg*/}
+            {/*          className="w-8 h-8 text-gray-400"*/}
+            {/*          fill="none"*/}
+            {/*          stroke="currentColor"*/}
+            {/*          viewBox="0 0 24 24"*/}
+            {/*        >*/}
+            {/*          <path*/}
+            {/*            strokeLinecap="round"*/}
+            {/*            strokeLinejoin="round"*/}
+            {/*            strokeWidth={2}*/}
+            {/*            d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 002 2v8a2 2 0 002 2z"*/}
+            {/*          />*/}
+            {/*        </svg>*/}
+            {/*      </div>*/}
+            {/*      <div>*/}
+            {/*        <Text size="sm" bold className="mb-1">*/}
+            {/*          네트워크 연결 오류*/}
+            {/*        </Text>*/}
+            {/*      </div>*/}
+            {/*      <div>*/}
+            {/*        <Text size="xs">동영상이 로딩되지 않습니다</Text>*/}
+            {/*      </div>*/}
+            {/*    </div>*/}
+            {/*  </div>*/}
+            {/*</div>*/}
           </div>
         </Card>
       </div>
@@ -347,11 +361,19 @@ const PetManageTab = ({ nodeId }: PetManageTabProps) => {
                 사용자 정보
               </Text>
             </div>
-            <div>
-              <Button variant="secondary" size="sm">
-                사용자 관리로 이동
-              </Button>
-            </div>
+            {nodeDetail?.data?.usageInfo !== null && (
+              <div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() =>
+                    handleGoUserManage(nodeDetail?.data?.usageInfo?.userInfo.id)
+                  }
+                >
+                  사용자 관리로 이동
+                </Button>
+              </div>
+            )}
           </div>
 
           <div className="h-full">
@@ -421,11 +443,19 @@ const PetManageTab = ({ nodeId }: PetManageTabProps) => {
                 보관 물품
               </Text>
             </div>
-            <div>
-              <Button variant="secondary" size="sm">
-                사용자 관리로 이동
-              </Button>
-            </div>
+            {nodeDetail?.data?.usageInfo !== null && (
+              <div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() =>
+                    handleGoUserManage(nodeDetail?.data?.usageInfo?.userInfo.id)
+                  }
+                >
+                  사용자 관리로 이동
+                </Button>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center justify-center h-full w-full">

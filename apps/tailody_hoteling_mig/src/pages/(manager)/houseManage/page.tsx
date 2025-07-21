@@ -17,7 +17,7 @@ import {
   postRegNode,
   putUpdateNode,
 } from "@repo/api";
-import { useGroups } from "@/hook/useGroups.ts";
+import { useAllGroups } from "@/hook/useAllGroups.ts";
 import { UsageInfo, HOUSE_STATUS_ENUM } from "@repo/api";
 import { useForm } from "react-hook-form";
 import HouseProductModal, {
@@ -29,7 +29,7 @@ import HouseCheckInOutModal, {
 import HouseDetailModal from "@/pages/(manager)/houseManage/modal/detailModal/HouseDetailModal.tsx";
 
 const ManagerHouseManagePage = () => {
-  const { selectedGroup } = useGroups();
+  const { selectedGroup } = useAllGroups();
   const location = useLocation();
   const navigate = useNavigate();
   const { tab } = useParams<{ tab?: string }>();
@@ -79,6 +79,7 @@ const ManagerHouseManagePage = () => {
   const [selectCheckedData, setSelectCheckedData] = useState<UsageInfo>();
   const [selectHouseSerialNum, setSelectHouseSerialNum] = useState<string>();
   const [selectNodeId, setSelectNodeId] = useState<number>(-1);
+  const [selectHouseId, setSelectHouseId] = useState<number>(-1);
 
   const {
     data: houseList,
@@ -149,7 +150,7 @@ const ManagerHouseManagePage = () => {
           groupId: selectedGroup?.id || -1,
         },
         bodyParams: {
-          houseId: selectNodeId,
+          houseId: selectHouseId,
           petIds: userData.petIds,
           userId: userData.userId,
           checkInTime: new Date().toISOString(),
@@ -320,6 +321,7 @@ const ManagerHouseManagePage = () => {
   useEffect(() => {
     if (nodeIdFromUrl && houseIdFromUrl) {
       setSelectNodeId(parseInt(nodeIdFromUrl));
+      setSelectHouseId(parseInt(houseIdFromUrl));
     }
   }, [nodeIdFromUrl, houseIdFromUrl]);
 
@@ -511,9 +513,11 @@ const ManagerHouseManagePage = () => {
                 setIsCheckinModal(true);
                 setSelectHouseSerialNum(data.serialNumber);
                 setSelectNodeId(data.id);
+                setSelectHouseId(data.house.id);
               } else if (data.usageInfo) {
                 prepareCheckout(data.serialNumber, data.usageInfo);
                 setSelectNodeId(data.id);
+                setSelectHouseId(data.house.id);
               }
             }}
           >

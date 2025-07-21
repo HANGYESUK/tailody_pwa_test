@@ -7,6 +7,7 @@ import EnvChatTab from "@/pages/(manager)/houseManage/modal/detailModal/tabs/env
 import PetManageTab from "@/pages/(manager)/houseManage/modal/detailModal/tabs/petManage/PetManageTab.tsx";
 import AlertManageTab from "@/pages/(manager)/houseManage/modal/detailModal/tabs/alertManage/AlertManageTab.tsx";
 import UsageHistoryTab from "@/pages/(manager)/houseManage/modal/detailModal/tabs/usageHistory/UsageHistoryTab.tsx";
+import ControlManageTab from "@/pages/(manager)/houseManage/modal/detailModal/tabs/controlManage/ControlManageTab.tsx";
 
 export interface HouseDetailModalProps {
   open: boolean;
@@ -70,6 +71,7 @@ const HouseDetailModal = ({
       "pet-manage": "petManage",
       "alert-manage": "alertManage",
       "usage-history": "usageHistory",
+      "house-control": "houseControl",
     };
 
     const urlSegment = tabToUrlMapping[tabValue] || "dashboard";
@@ -106,11 +108,11 @@ const HouseDetailModal = ({
       label: "알림 설정",
       content: <AlertManageTab nodeId={nodeId} />,
     },
-    // {
-    //   value: "house-manage",
-    //   label: "하우스 제어",
-    //   content: <ControlManageTab />,
-    // },
+    {
+      value: "house-control",
+      label: "제어 설정",
+      content: <ControlManageTab nodeId={nodeId} />,
+    },
     {
       value: "usage-history",
       label: "이용내역",

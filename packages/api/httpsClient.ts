@@ -65,7 +65,6 @@ export class HttpClient {
       ...HttpClient.DEFAULT_CONFIG,
       ...config,
     };
-
     this.instance = axios.create({
       baseURL,
       timeout: this.config.timeout,
