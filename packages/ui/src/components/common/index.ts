@@ -5,6 +5,7 @@ export * from "./card";
 export * from "./checkbox";
 export * from "./dialog";
 export * from "./drawer";
+export * from "./dropDown-menu";
 export * from "./input";
 export * from "./text";
 export * from "./popover";

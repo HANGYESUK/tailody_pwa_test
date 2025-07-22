@@ -1,9 +1,10 @@
-import { Button, Card, Input, Text, toastMessage } from "@repo/ui";
+import { Card, Input, Text, toastMessage } from "@repo/ui";
 import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { getAdminUserDetail, putAdminUserUpdate } from "@repo/api";
-import { USER_ROLE_ENUM, USER_STATUS_ENUM } from "@repo/api";
+import { useQuery } from "@tanstack/react-query";
+import { getGroupMemberDetail } from "@repo/api";
+import { useMyGroups } from "@/hook/useMyGroups.ts";
+import { Copy } from "lucide-react";
 
 type USER_MANAGE_FORM_TYPE = {
   name: string;
@@ -16,13 +17,23 @@ type USER_MANAGE_FORM_TYPE = {
 export interface UserManageTabProps {
   userId: string;
   onUpdateSuccess?: () => void;
+  isInputDisabled?: boolean;
 }
 
 const ManagerDetailUserManageTab = ({
   userId,
   onUpdateSuccess,
+  isInputDisabled = true,
 }: UserManageTabProps) => {
-  const { register, handleSubmit, reset } = useForm<USER_MANAGE_FORM_TYPE>({
+  const { selectedGroup } = useMyGroups();
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    watch,
+    formState: { isDirty },
+  } = useForm<USER_MANAGE_FORM_TYPE>({
     defaultValues: {
       name: "",
       password: "",
@@ -33,16 +44,20 @@ const ManagerDetailUserManageTab = ({
     mode: "onChange",
   });
 
+  // 현재 form 값들을 watch로 가져오기
+  const formValues = watch();
+
   // API 호출
   const { data: userDetail } = useQuery({
-    queryKey: ["getAdminUserDetail", userId],
+    queryKey: ["getGroupMemberDetail", userId],
     queryFn: () =>
-      getAdminUserDetail({
+      getGroupMemberDetail({
         pathParams: {
-          userId: userId,
+          groupId: selectedGroup?.id || -1,
+          memberId: userId,
         },
       }),
-    enabled: !!userId,
+    enabled: !!userId || !!selectedGroup?.id,
   });
 
   useEffect(() => {
@@ -56,45 +71,41 @@ const ManagerDetailUserManageTab = ({
     }
   }, [userId, userDetail]);
 
-  const { mutateAsync: updateUser, isPending: isUpdateUserPending } =
-    useMutation({
-      mutationFn: (data: USER_MANAGE_FORM_TYPE) =>
-        putAdminUserUpdate({
-          pathParams: {
-            userId: userId,
-          },
-          bodyParams: {
-            ...data,
-            role: USER_ROLE_ENUM.USER,
-            status: USER_STATUS_ENUM.ACTIVE,
-          },
-        }),
-      onSuccess: (data) => {
-        if (data.success) {
-          toastMessage({
-            message: "사용자 정보가 수정되었습니다.",
-            type: "success",
-          });
-          if (onUpdateSuccess) {
-            onUpdateSuccess();
-          }
-        } else {
-          toastMessage({
-            message: `사용자 수정 실패: ${data.message}`,
-            type: "error",
-          });
-        }
-      },
-      onError: () => {
-        toastMessage({
-          message: "사용자 수정 중 오류가 발생했습니다",
-          type: "error",
-        });
-      },
-    });
+  // 클립보드 복사 함수
+  const copyToClipboard = async (value?: string) => {
+    if (!value || value.trim() === "") {
+      toastMessage({
+        message: "복사할 내용이 없습니다.",
+        type: "error",
+      });
+      return;
+    }
 
-  const onSubmit = (data: USER_MANAGE_FORM_TYPE) => {
-    updateUser(data);
+    try {
+      await navigator.clipboard.writeText(value);
+      toastMessage({
+        message: "클립보드에 복사되었습니다.",
+        type: "success",
+      });
+    } catch (err) {
+      console.error("클립보드 복사 실패:", err);
+      toastMessage({
+        message: "복사에 실패했습니다.",
+        type: "error",
+      });
+    }
+  };
+
+  // 복사 아이콘 컴포넌트
+  const CopyBtn = ({ value }: { value?: string }) => {
+    return (
+      <Copy
+        className={"cursor-pointer"}
+        width={18}
+        height={18}
+        onClick={() => copyToClipboard(value)}
+      />
+    );
   };
 
   return (
@@ -111,75 +122,64 @@ const ManagerDetailUserManageTab = ({
             <Text size="sm" className="text-gray-600 mb-2">
               이름
             </Text>
-            <Input
-              type="text"
-              disabled={isUpdateUserPending}
-              {...register("name")}
-              className="w-full h-12 px-3 border border-gray-100 rounded-xl focus:outline-none focus:ring-0"
-              placeholder="알림 이름을 입력하세요."
-            />
+            <div className="flex items-center gap-2">
+              <Input
+                type="text"
+                disabled={isInputDisabled}
+                {...register("name")}
+                className="flex-1 h-12 px-3 border border-gray-100 rounded-xl focus:outline-none focus:ring-0"
+                placeholder="이름이 없습니다."
+              />
+              <CopyBtn value={formValues.name} />
+            </div>
           </div>
 
           <div>
             <Text size="sm" className="text-gray-600 mb-2">
               연락처
             </Text>
-            <Input
-              type="text"
-              disabled={isUpdateUserPending}
-              {...register("phoneNumber")}
-              className="w-full h-12 px-3 border border-gray-100 rounded-xl focus:outline-none focus:ring-0"
-              placeholder="연락처를 입력하세요."
-            />
-          </div>
-
-          <div>
-            <Text size="sm" className="text-gray-600 mb-2">
-              비밀번호
-            </Text>
-            <Input
-              type="password"
-              disabled={isUpdateUserPending}
-              {...register("password")}
-              className="w-full h-12 px-3 border border-gray-100 rounded-xl focus:outline-none focus:ring-0"
-              placeholder="비밀번호를 입력하세요."
-            />
+            <div className="flex items-center gap-2">
+              <Input
+                type="text"
+                disabled={isInputDisabled}
+                {...register("phoneNumber")}
+                className="flex-1 h-12 px-3 border border-gray-100 rounded-xl focus:outline-none focus:ring-0"
+                placeholder="연락처가 없습니다."
+              />
+              <CopyBtn value={formValues.phoneNumber} />
+            </div>
           </div>
 
           <div>
             <Text size="sm" className="text-gray-600 mb-2">
               비상연락망
             </Text>
-            <Input
-              type="text"
-              disabled={isUpdateUserPending}
-              {...register("emergencyContact")}
-              className="w-full h-12 px-3 border border-gray-100 rounded-xl focus:outline-none focus:ring-0"
-              placeholder="비상연락망 입력하세요."
-            />
+            <div className="flex items-center gap-2">
+              <Input
+                type="text"
+                disabled={isInputDisabled}
+                {...register("emergencyContact")}
+                className="flex-1 h-12 px-3 border border-gray-100 rounded-xl focus:outline-none focus:ring-0"
+                placeholder="비상연락망이 없습니다."
+              />
+              <CopyBtn value={formValues.emergencyContact} />
+            </div>
           </div>
 
           <div>
             <Text size="sm" className="text-gray-600 mb-2">
               특이사항
             </Text>
-            <Input
-              type="text"
-              disabled={isUpdateUserPending}
-              {...register("note")}
-              className="w-full h-12 px-3 border border-gray-100 rounded-xl focus:outline-none focus:ring-0"
-              placeholder="특이사항을 입력하세요."
-            />
-          </div>
-          <div className="flex gap-3">
-            <Button
-              onClick={handleSubmit(onSubmit)}
-              size={"sm"}
-              className="w-[150px]"
-              isLoading={isUpdateUserPending}
-            >
-              수정하기
-            </Button>
+            <div className="flex items-center gap-2">
+              <Input
+                type="text"
+                disabled={isInputDisabled}
+                {...register("note")}
+                className="flex-1 h-12 px-3 border border-gray-100 rounded-xl focus:outline-none focus:ring-0"
+                placeholder="특이사항이 없습니다."
+              />
+              <CopyBtn value={formValues.note} />
+            </div>
           </div>
         </div>
       </Card>

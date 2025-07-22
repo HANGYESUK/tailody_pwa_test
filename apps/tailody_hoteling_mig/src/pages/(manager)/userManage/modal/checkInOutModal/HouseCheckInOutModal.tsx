@@ -2,10 +2,9 @@ import { Button, Input, Modal, Option, Select, Text, TextArea } from "@repo/ui";
 import React, { ReactNode, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  getAdminPetList,
+  getGroupMemberPets,
   getHouseList,
   getHouseUsageDetailByGroupId,
-  getNodesByGroupId,
 } from "@repo/api";
 import { Controller, useForm } from "react-hook-form";
 import { useAllGroups } from "@/hook/useAllGroups.ts";
@@ -130,19 +129,25 @@ const HouseCheckInOutModal = ({
   const watchedUserId = watch("userId");
 
   // 반려동물 목록 조회
-  const { data: petList, isLoading: isPetListLoading } = useQuery({
-    queryKey: ["getAdminPetList", watchedUserId],
+  const {
+    data: petList,
+    refetch: petListRefetch,
+    isLoading: isPetListLoading,
+  } = useQuery({
+    queryKey: ["getGroupMemberPets", watchedUserId, selectedGroup?.id],
     queryFn: () =>
-      getAdminPetList({
+      getGroupMemberPets({
+        pathParams: {
+          groupId: selectedGroup?.id || -1,
+          memberId: watchedUserId || "",
+        },
         queryParams: {
-          ownerId: watchedUserId || "",
           page: 0,
           size: 100,
         },
       }),
     enabled: !!watchedUserId,
   });
-
   // 반려동물 선택 옵션
   const petSelectOption = useMemo(() => {
     return (
@@ -364,7 +369,7 @@ const HouseCheckInOutModal = ({
               <Select
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder={
-                  petList?.data && petList.data.content?.length > 0
+                  petList?.data && petList.data?.content.length > 0
                     ? isCheckoutMode
                       ? "퇴실할 반려동물"
                       : "반려동물을 선택해주세요."

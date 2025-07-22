@@ -4,7 +4,7 @@ import useHeader from "@/hook/useHeader.ts";
 import { useEffect } from "react";
 import { CircleCheck } from "lucide-react";
 
-const SignUpComplete = () => {
+const CustomerSignUpComplete = () => {
   const navigate = useNavigate();
 
   const { updateHeaderShow } = useHeader();
@@ -53,4 +53,4 @@ const SignUpComplete = () => {
   );
 };
 
-export default SignUpComplete;
+export default CustomerSignUpComplete;

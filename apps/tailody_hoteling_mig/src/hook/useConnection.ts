@@ -354,6 +354,10 @@ export const useConnection = ({
           console.log("[HOOK] : 토큰 갱신 실패, 로그아웃 처리");
           return;
         }
+      } else if (status === 500) {
+        console.log("[HOOK] : 서버 에러 감지");
+        handleLogout();
+        return;
       }
       // 재연결 시도
       else if (

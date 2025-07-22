@@ -585,7 +585,6 @@ const StreamingSection = ({ isLoading, streamUrl }: StreamingSectionProps) => {
             </div>
           </div>
         )}
-
         {/* 버퍼 상태 표시 (개발 환경) */}
         {process.env.NODE_ENV === "development" &&
           streamStatus === "playing" && (
@@ -631,7 +630,7 @@ const StreamingSection = ({ isLoading, streamUrl }: StreamingSectionProps) => {
     <div className={"flex-1 flex flex-col items-stretch"}>
       <div className="p-4 pb-2 flex-shrink-0 h-full flex flex-col gap-2">
         {/* 비디오 영역 */}
-        <div className="flex-1 bg-black rounded-xl overflow-hidden min-h-[200px]">
+        <div className="flex-1 bg-black rounded-xl overflow-hidden min-h-[200px] relative">
           {renderVideoContent()}
         </div>
 
