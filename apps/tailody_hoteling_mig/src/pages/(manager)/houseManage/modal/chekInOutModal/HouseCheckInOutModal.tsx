@@ -1,10 +1,13 @@
 import { Button, Input, Modal, Select, Text, TextArea } from "@repo/ui";
 import React, { ReactNode, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getAdminPetList, getUserListByGroupId } from "@repo/api";
+import {
+  getGroupMemberPets,
+  getUserListByGroupId,
+  MEMBER_ROLE_ENUM,
+} from "@repo/api";
 import { Controller, useForm } from "react-hook-form";
 import { useAllGroups } from "@/hook/useAllGroups.ts";
-import { MEMBER_ROLE_ENUM } from "@repo/api";
 
 export interface UsageDetail {
   label: string;
@@ -101,11 +104,14 @@ const HouseCheckInOutModal = ({
     refetch: petListRefetch,
     isLoading: isPetListLoading,
   } = useQuery({
-    queryKey: ["getAdminPetList", watchedUserId],
+    queryKey: ["getGroupMemberPets", watchedUserId, selectedGroup?.id],
     queryFn: () =>
-      getAdminPetList({
+      getGroupMemberPets({
+        pathParams: {
+          groupId: selectedGroup?.id || -1,
+          memberId: watchedUserId || "",
+        },
         queryParams: {
-          ownerId: watchedUserId || "",
           page: 0,
           size: 100,
         },

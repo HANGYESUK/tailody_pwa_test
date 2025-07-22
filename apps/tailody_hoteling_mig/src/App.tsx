@@ -31,6 +31,8 @@ import CustomerChatDetail from "@/pages/(customer)/user/chat/components/Customer
 import CustomerSignUpPage from "@/pages/(customer)/auth/signup/page.tsx";
 import CustomerFindPassword from "@/pages/(customer)/auth/login/FindPassword.tsx";
 import { ConnectionProvider } from "@/context/ConnectionContext.tsx";
+import CustomerSignupPetRegister from "@/pages/(customer)/auth/signup/pet-register/page.tsx";
+import CustomerSignUpComplete from "@/pages/(customer)/auth/signup/SignupComplete.tsx";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -70,17 +72,39 @@ function App() {
 
           {/* Customer 라우트들 */}
           <Route path="/customer/login" element={<CustomerLoginPage />} />
+
+          <Route
+            path={"/"}
+            element={
+              <CustomerContainer>
+                <Routes>
+                  <Route
+                    path="customer/find-password"
+                    element={<CustomerFindPassword />}
+                  />
+                  <Route
+                    path="customer/signup"
+                    element={<CustomerSignUpPage />}
+                  />
+                  <Route
+                    path="customer/signup-petRegister"
+                    element={<CustomerSignupPetRegister />}
+                  />
+                  <Route
+                    path="customer/signup_complete"
+                    element={<CustomerSignUpComplete />}
+                  />
+                </Routes>
+              </CustomerContainer>
+            }
+          />
+
           <Route
             path="/customer/*"
             element={
               <ConnectionProvider>
                 <CustomerContainer>
                   <Routes>
-                    <Route
-                      path="find-password"
-                      element={<CustomerFindPassword />}
-                    />
-                    <Route path="signup" element={<CustomerSignUpPage />} />
                     <Route path="home" element={<CustomerHomePage />} />
                     <Route path="alert" element={<CustomerAlertListPage />} />
                     <Route

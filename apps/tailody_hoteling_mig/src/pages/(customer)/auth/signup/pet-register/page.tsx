@@ -11,7 +11,7 @@ import PetForm, {
 
 const SKELETON_ARR = [0, 1, 2, 3, 4];
 
-export default function SignupPetRegister() {
+export default function CustomerSignupPetRegister() {
   const [isPetModal, setIsPetModal] = useState<{
     type?: "register" | "modified";
     isOpen: boolean;

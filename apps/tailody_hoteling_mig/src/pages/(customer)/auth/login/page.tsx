@@ -77,7 +77,7 @@ const CustomerLoginPage = () => {
   }, [setValue]);
 
   return (
-    <div className={"px-4"}>
+    <div className={"px-6"}>
       <form id="loginForm" noValidate onSubmit={handleSubmit(onSubmit)}>
         <article className="h-full flex flex-1 flex-col items-center justify-center gap-10">
           {/* 로고 섹션 */}
@@ -128,7 +128,7 @@ const CustomerLoginPage = () => {
             <Button
               size={"lg"}
               variant={"outline"}
-              onClick={() => navigate("/signup")}
+              onClick={() => navigate("/customer/signup")}
             >
               회원가입
             </Button>
