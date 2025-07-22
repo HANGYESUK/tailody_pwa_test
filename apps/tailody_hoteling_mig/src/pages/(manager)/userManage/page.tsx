@@ -9,26 +9,19 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   deleteNode,
   getMemberDetailsByGroupId,
-  postAdminUserCustomer,
+  GetMemberDetailsByGroupIdContent,
+  MEMBER_ROLE_ENUM,
   postHouseCheckin,
   postHouseCheckout,
-  putUpdateNode,
+  RESIDENCE_STATUS_ENUM,
 } from "@repo/api";
 import { useAllGroups } from "@/hook/useAllGroups.ts";
 import { useForm } from "react-hook-form";
-import {
-  RESIDENCE_STATUS_ENUM,
-  MEMBER_ROLE_ENUM,
-  GetMemberDetailsByGroupIdContent,
-} from "@repo/api";
 import displayDateTime from "@/utils/displayDateTime.ts";
 import { HOUSE_FORM_TYPE } from "@/pages/(manager)/houseManage/modal/HouseProductModal.tsx";
 import HouseCheckInOutModal, {
   CHECKINOUT_FORM_TYPE,
 } from "@/pages/(manager)/userManage/modal/checkInOutModal/HouseCheckInOutModal.tsx";
-import ManagerUserRegModal, {
-  UserFormType,
-} from "@/pages/(manager)/userManage/modal/userRegModal/UserRegModal.tsx";
 import ManagerUserDetailModal from "@/pages/(manager)/userManage/modal/detailModal/ManagerUserDetailModal.tsx";
 
 type UserManageSearchQuery = {
@@ -227,78 +220,6 @@ const ManagerUserManagePage = () => {
       });
     },
   });
-
-  const { mutateAsync: postRegUserMutate, isPending: isRegUserPending } =
-    useMutation({
-      mutationFn: (userData: UserFormType) =>
-        postAdminUserCustomer({
-          bodyParams: {
-            groupId: selectedGroup?.id || -1,
-            name: userData.name,
-            phone: userData.phone,
-            password: userData.password || "",
-            groupRole: MEMBER_ROLE_ENUM.CUSTOMER,
-            email: userData.email || "",
-            emergencyContact: userData.emergencyContact,
-          },
-        }),
-      onSuccess: (data) => {
-        if (data.success) {
-          userListRefetch();
-          setIsAddHouseModalOpen(false);
-          toastMessage({
-            message: "사용자 등록 성공",
-            type: "success",
-          });
-        } else {
-          toastMessage({
-            message: "사용자 등록 실패",
-            type: "error",
-          });
-        }
-      },
-      onError: () => {
-        toastMessage({
-          message: "사용자 등록 중 오류가 발생했습니다",
-          type: "error",
-        });
-      },
-    });
-
-  const { mutateAsync: updateNode, isPending: isUpdateNodePending } =
-    useMutation({
-      mutationFn: (house: HOUSE_FORM_TYPE) =>
-        putUpdateNode({
-          pathParams: {
-            nodeId: selectUserId,
-          },
-          bodyParams: {
-            groupId: selectedGroup?.id || -1,
-            displayName: house.name,
-          },
-        }),
-      onSuccess: (data) => {
-        if (data.success) {
-          userListRefetch();
-          setIsEditHouseModalOpen(false);
-          toastMessage({
-            message: "하우스 수정 성공",
-            type: "success",
-          });
-        } else {
-          toastMessage({
-            message: "하우스 수정 실패",
-            type: "error",
-          });
-        }
-      },
-      onError: () => {
-        toastMessage({
-          message: "하우스 수정 중 오류가 발생했습니다",
-          type: "error",
-        });
-      },
-    });
 
   const { mutateAsync: nodeDelete, isPending: isNodeDelPending } = useMutation({
     mutationFn: () =>
@@ -518,14 +439,6 @@ const ManagerUserManagePage = () => {
           >
             검색필터
           </Button>
-          <Button
-            className={"px-4 py-2 rounded-md"}
-            size={"sm"}
-            disabled={isRegUserPending}
-            onClick={() => setIsAddHouseModalOpen(true)}
-          >
-            {isRegUserPending ? "등록중..." : "사용자 등록"}
-          </Button>
         </div>
       </FunctionLayout>
 
@@ -603,15 +516,6 @@ const ManagerUserManagePage = () => {
           defaultTab={tab}
         />
       )}
-
-      <ManagerUserRegModal
-        onClose={() => setIsAddHouseModalOpen(false)}
-        onSubmit={(data) => {
-          postRegUserMutate(data);
-        }}
-        open={isAddHouseModalOpen}
-        title={"사용자 등록"}
-      />
     </div>
   );
 };

@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Card, TabItem } from "@repo/ui";
-import { CustomTabs, Modal } from "@repo/ui";
+import { Card, CustomTabs, Modal, TabItem } from "@repo/ui";
 import { useQuery } from "@tanstack/react-query";
-import { getAdminUserDetail } from "@repo/api";
+import { getGroupMemberDetail } from "@repo/api";
 import ManagerDetailUserManageTab from "@/pages/(manager)/userManage/modal/detailModal/tabs/ManagerDetailUserManageTab.tsx";
 import ManagerDetailPetManageTab from "@/pages/(manager)/userManage/modal/detailModal/tabs/ManagerDetailPetManageTab.tsx";
 import ManagerDetailUsageHistoryTab from "@/pages/(manager)/userManage/modal/detailModal/tabs/ManagerDetailUsageHistoryTab.tsx";
+import { useMyGroups } from "@/hook/useMyGroups.ts";
 
 const SKELETON_ARR = [0, 1, 2, 3, 4];
 
@@ -24,17 +24,19 @@ const ManagerUserDetailModal = ({
 }: UserDetailModalProps) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { selectedGroup } = useMyGroups();
 
   // API 호출
-  const { data: userDetail, isLoading: isUserDetailLoading } = useQuery({
-    queryKey: ["getAdminUserDetail", userId],
+  const { data: userDetail, isLoading: isGroupMemberDetailLoading } = useQuery({
+    queryKey: ["getGroupMemberDetail", userId],
     queryFn: () =>
-      getAdminUserDetail({
+      getGroupMemberDetail({
         pathParams: {
-          userId: userId,
+          groupId: selectedGroup?.id || -1,
+          memberId: userId,
         },
       }),
-    enabled: !!userId,
+    enabled: !!userId || !!selectedGroup?.id,
   });
 
   // 역방향 매핑 (URL에서 탭으로)
@@ -120,7 +122,7 @@ const ManagerUserDetailModal = ({
       disableBackdropClick={true}
       contentClassName={"overflow-auto px-4"}
     >
-      {isUserDetailLoading ? (
+      {isGroupMemberDetailLoading ? (
         SKELETON_ARR.map((item) => (
           <Card key={item} className={"w-full"} isLoading={true} />
         ))

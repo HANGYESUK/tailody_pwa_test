@@ -3,17 +3,12 @@ import FunctionLayout from "@/components/layout/FunctionLayout.tsx";
 import { Button, Card, Input, Text, toastMessage } from "@repo/ui";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
-  BREED_ENUM,
-  GENDER_ENUM,
-  getAdminPetList,
   getGroupDetail,
   GetGroupDetailResponse,
   getHouseAssignment,
-  putAdminPetUpdate,
   putGroupDetail,
 } from "@repo/api";
 import { useForm } from "react-hook-form";
-import { calculateAge } from "@/utils/calculateAge.ts";
 import { useAllGroups } from "@/hook/useAllGroups.ts";
 
 const SKELETON_ARR = [0, 1, 2, 3, 4];
