@@ -1,7 +1,20 @@
 import React, { useMemo } from "react";
-import { DefaultLayout, Header, Select, SidebarProvider, Text } from "@repo/ui";
+import {
+  DefaultLayout,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Header,
+  Select,
+  SidebarProvider,
+  Text,
+} from "@repo/ui";
+import { LogOut } from "lucide-react";
 import SideNavbar from "@/components/common/SideNavbar.tsx";
-import { useLocation } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import getPageTitle from "@/utils/getPageTitle.ts";
 import { useUser } from "@/hook/useUser.ts";
 import { useMyGroups } from "@/hook/useMyGroups.ts";
@@ -12,6 +25,7 @@ export default function ManagerContainer({
   children: React.ReactNode;
 }) {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const { groups, selectedGroup, setSelectedGroup, getGroupById } =
     useMyGroups();
@@ -40,6 +54,17 @@ export default function ManagerContainer({
 
   const headerTitle = getPageTitle(isManager, pathName);
 
+  // 로그아웃 처리
+  const handleLogout = () => {
+    // 토큰 제거
+    localStorage.removeItem("token");
+    localStorage.removeItem("refreshToken");
+    localStorage.removeItem("id");
+    localStorage.removeItem("selectedGroup");
+    // 로그인 페이지로 리다이렉트
+    navigate("/");
+  };
+
   return (
     <DefaultLayout>
       <SidebarProvider>
@@ -58,11 +83,48 @@ export default function ManagerContainer({
                     onValueChange={handleGroupChange}
                   />
                 </div>
-                <div>
-                  <Text variant={"label"} className={"text-sm"}>
-                    {user?.name}
-                  </Text>
-                </div>
+
+                {/* DropdownMenu 컴포넌트 사용 */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <div className={"cursor-pointer "}>
+                      <Text variant={"label"} className={"text-sm"}>
+                        {user?.name}
+                      </Text>
+                    </div>
+                  </DropdownMenuTrigger>
+
+                  <DropdownMenuContent className="w-56" align="end">
+                    {/* 사용자 정보 섹션 */}
+                    <DropdownMenuLabel className="pb-2">
+                      <div className="flex flex-col space-y-1">
+                        <Text
+                          variant="label"
+                          size="sm"
+                          className="font-semibold"
+                        >
+                          {user?.name}
+                        </Text>
+                        {user?.email && (
+                          <Text variant="secondary" size="xs">
+                            {user.email}
+                          </Text>
+                        )}
+                      </div>
+                    </DropdownMenuLabel>
+
+                    <DropdownMenuSeparator />
+
+                    {/* 로그아웃 메뉴 아이템 */}
+                    <DropdownMenuItem
+                      onClick={handleLogout}
+                      className="text-red-600 focus:text-red-700 focus:bg-red-50 cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4 mr-2" />
+                      <span>로그아웃</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             }
           />
