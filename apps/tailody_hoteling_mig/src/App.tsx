@@ -74,24 +74,21 @@ function App() {
           <Route path="/customer/login" element={<CustomerLoginPage />} />
 
           <Route
-            path={"/"}
+            path={"/customer/auth/*"}
             element={
               <CustomerContainer>
                 <Routes>
                   <Route
-                    path="customer/find-password"
+                    path="find-password"
                     element={<CustomerFindPassword />}
                   />
+                  <Route path="signup" element={<CustomerSignUpPage />} />
                   <Route
-                    path="customer/signup"
-                    element={<CustomerSignUpPage />}
-                  />
-                  <Route
-                    path="customer/signup-petRegister"
+                    path="signup-petRegister"
                     element={<CustomerSignupPetRegister />}
                   />
                   <Route
-                    path="customer/signup_complete"
+                    path="signup-complete"
                     element={<CustomerSignUpComplete />}
                   />
                 </Routes>
