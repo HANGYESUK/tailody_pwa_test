@@ -139,9 +139,9 @@ export default function CustomerSignUpPage() {
       });
 
       if (loginResult.success) {
-        navigate("/signup-petRegister");
+        navigate("/customer/signup-petRegister");
       } else {
-        navigate("/signup_complete");
+        navigate("/customer/signup_complete");
       }
     } else if (result.error) {
       // API 응답이 success: false인 경우 message를 에러로 설정
