@@ -477,7 +477,7 @@ const ManagerHouseManagePage = () => {
     },
     {
       key: "ownerInfo",
-      title: "소유자 정보",
+      title: "이용자 정보",
       render: (data) => (
         <div className={"flex flex-col items-start"}>
           <Text variant={"label"}>
@@ -507,7 +507,7 @@ const ManagerHouseManagePage = () => {
           <Button
             variant={`${isUseabled ? "default" : "outline"}`}
             size={"sm"}
-            disabled={isLoading}
+            disabled={isLoading || !data.house}
             onClick={() => {
               if (isUseabled) {
                 setIsCheckinModal(true);
@@ -521,7 +521,13 @@ const ManagerHouseManagePage = () => {
               }
             }}
           >
-            {isLoading ? "처리중..." : isUseabled ? "입실 처리" : "퇴실 처리"}
+            {isLoading
+              ? "처리중..."
+              : !data.house
+                ? "입/퇴실 불가"
+                : isUseabled
+                  ? "입실 처리"
+                  : "퇴실 처리"}
           </Button>
         );
       },
