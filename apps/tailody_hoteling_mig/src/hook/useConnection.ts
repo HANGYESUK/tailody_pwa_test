@@ -356,7 +356,6 @@ export const useConnection = ({
         }
       } else if (status === 500) {
         console.log("[HOOK] : 서버 에러 감지");
-        handleLogout();
         return;
       }
       // 재연결 시도
