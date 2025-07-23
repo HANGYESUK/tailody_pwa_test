@@ -9,7 +9,6 @@ import {
   Humidity,
   Noise,
   Paw,
-  Select,
   Temperature,
   Text,
 } from "@repo/ui";
@@ -22,8 +21,10 @@ import {
   GetNodesStatusSummaryResponse,
   getNotifications,
   GetNotificationsContent,
+  HOUSE_SIZE_ENUM,
   METRIC_ENUM,
   NOTICE_ENUM,
+  PRODUCT_TYPE_ENUM,
 } from "@repo/api";
 import { useAllGroups } from "@/hook/useAllGroups.ts";
 import displayDateTime from "@/utils/displayDateTime.ts";
@@ -46,11 +47,6 @@ type STATUS_CHART_TYPE = {
 type ChartDataByMetric = {
   [key in METRIC_ENUM]?: STATUS_CHART_TYPE[];
 };
-
-const house_type_options = [
-  { label: "프리미엄", value: "PREMIUM" },
-  { label: "스퀘어", value: "SQUARE" },
-];
 
 // 차트 컴포넌트
 const StatusChart = ({
@@ -349,7 +345,6 @@ const transformStatusSummaryToChartFormat = (
 
 // 메인 대시보드 컴포넌트
 const ManagerDashboardPage = () => {
-  const [selectHouseType, setSelectHouseType] = useState("PREMIUM");
   const [metricStatus, setMetricStatus] = useState<ChartDataByMetric>({});
   const [statusSummaryChartData, setStatusSummaryChartData] = useState<
     STATUS_CHART_TYPE[]
@@ -632,19 +627,40 @@ const ManagerDashboardPage = () => {
                         활성화된 하우스만 표시됩니다.
                       </Text>
                     </div>
-                    <Select
-                      className={"flex-1"}
-                      value={selectHouseType}
-                      onValueChange={setSelectHouseType}
-                      options={house_type_options}
-                    />
                   </div>
-                  <div className="space-y-4 w-full">
+                  <div
+                    className="space-y-4 w-full overflow-auto"
+                    style={{ maxHeight: "400px" }}
+                  >
                     {(() => {
                       // 먼저 필터링된 데이터를 변수에 할당
-                      const filteredHouses = houseAssignment?.data?.filter(
-                        (item) => item.productSpec.type === selectHouseType,
-                      );
+                      const filteredHouses = houseAssignment?.data;
+
+                      const parsedProductName = (type: PRODUCT_TYPE_ENUM) => {
+                        switch (type) {
+                          case PRODUCT_TYPE_ENUM.PREMIUM:
+                            return "프리미엄";
+                          case PRODUCT_TYPE_ENUM.SQUARE:
+                            return "스퀘어";
+                          default:
+                            return "알수 없음";
+                        }
+                      };
+
+                      const parsedProductSize = (size: HOUSE_SIZE_ENUM) => {
+                        switch (size) {
+                          case HOUSE_SIZE_ENUM.SM:
+                            return "SM";
+                          case HOUSE_SIZE_ENUM.MD:
+                            return "MD";
+                          case HOUSE_SIZE_ENUM.LG:
+                            return "LG";
+                          case HOUSE_SIZE_ENUM.CUSTOM:
+                            return "CUSTOM SIZE";
+                          default:
+                            return "NONE";
+                        }
+                      };
 
                       // 필터링된 데이터가 없거나 로딩 중인 경우 처리
                       if (!filteredHouses || filteredHouses.length === 0) {
@@ -662,7 +678,7 @@ const ManagerDashboardPage = () => {
                         <div key={index} className="space-y-2">
                           <div className="flex justify-between items-center">
                             <Text variant={"label"} className="text-gray-700">
-                              {house.productSpec.description}
+                              {`${parsedProductName(house.productSpec.type)} - ${parsedProductSize(house.productSpec.size)}`}
                             </Text>
                             <Text className="text-gray-900 font-semibold">
                               사용중인 하우스 : {house.stats.assigned}대
