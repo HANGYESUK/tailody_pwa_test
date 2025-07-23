@@ -11,6 +11,7 @@ export type CalendarProps = React.ComponentProps<typeof DayPicker> & {
   yearRange?: number;
   multiSelect?: boolean;
   numberOfMonths?: number;
+  startYear?: number;
   minDate?: Date; // 최소 선택 가능 날짜
   maxDate?: Date; // 최대 선택 가능 날짜
 };
@@ -20,9 +21,10 @@ function Calendar({
   classNames,
   showOutsideDays = true,
   showMonthYearDropdowns = true,
-  yearRange = 10,
+  yearRange = 100,
   multiSelect = false,
   numberOfMonths = 1,
+  startYear = 1900,
   minDate,
   maxDate,
   ...props
@@ -39,17 +41,20 @@ function Calendar({
     defaultSelected: props.selected || today,
   };
 
-  // 년도 선택 옵션 생성 (현재 년도 기준으로 설정된 범위만큼)
+  // 년도 선택 옵션 생성 (넓은 범위의 년도 제공)
   const currentYear = today.getFullYear();
+  const endYear = currentYear + 50; // 현재 년도로부터 50년 후까지
+
   const years = Array.from(
-    { length: yearRange * 2 + 1 },
-    (_, i) => currentYear - yearRange + i,
+    { length: endYear - startYear + 1 },
+    (_, i) => startYear + i,
   );
 
   // minDate와 maxDate를 고려한 필터링된 년도 옵션
   const filteredYears = years.filter((year) => {
     if (minDate && year < minDate.getFullYear()) return false;
     if (maxDate && year > maxDate.getFullYear()) return false;
+    if (!maxDate && year > currentYear) return false;
     return true;
   });
 

@@ -128,7 +128,7 @@ const CustomerLoginPage = () => {
             <Button
               size={"lg"}
               variant={"outline"}
-              onClick={() => navigate("/customer/signup")}
+              onClick={() => navigate("/customer/auth/signup")}
             >
               회원가입
             </Button>
