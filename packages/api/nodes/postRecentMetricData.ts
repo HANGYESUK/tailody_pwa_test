@@ -4,7 +4,7 @@ import { APIResponse } from "@api/@types";
 
 export interface PostRecentMetricDataParams {
   pathParams: {
-    nodeId: string;
+    nodeId: number;
     command: COMMAND_ENUM;
   };
 }

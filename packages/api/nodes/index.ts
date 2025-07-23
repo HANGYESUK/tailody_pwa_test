@@ -41,6 +41,8 @@ export type {
   PostControlNodeResponse,
   PostControlNodeBodyParams,
   PostControlNodePathParams,
+  PostControlNodeActiveCurrentMetricContent,
+  PostControlNodeActiveFanContent,
 } from "./postControlNode";
 export type {
   PostRecentMetricDataParams,

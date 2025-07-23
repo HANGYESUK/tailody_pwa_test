@@ -9,13 +9,19 @@ import {
   Text,
   toastMessage,
 } from "@repo/ui";
-import { METRIC_ENUM, COMMAND_ENUM } from "@repo/api";
+import {
+  COMMAND_ENUM,
+  CONTROL_ENUM,
+  getNodeDetailByGroupId,
+  getNodeSpecificData,
+  METRIC_ENUM,
+  postControlNode,
+} from "@repo/api";
 import * as React from "react";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getNodeSpecificData, postRecentMetricData } from "@repo/api";
 import { RefreshCw } from "lucide-react";
-import { SENSOR_MOCK_DATA } from "@/constants/house/SENSOR_MOCK_DATA.ts";
+import { useMyGroups } from "@/hook/useMyGroups.ts";
 
 interface EnvSectionProps {
   nodeId: number;
@@ -35,11 +41,22 @@ type NodeDataType = {
 
 const EnvSection = ({ nodeId, onClickBottomBtn }: EnvSectionProps) => {
   const queryClient = useQueryClient();
-  const [refreshing, setRefreshing] = useState(false);
+
+  const { selectedGroup } = useMyGroups();
+
+  const { data: nodeDetail, isLoading: isNodeDetailLoading } = useQuery({
+    queryKey: ["getNodeDetailByGroupId", nodeId, selectedGroup],
+    queryFn: () =>
+      getNodeDetailByGroupId({
+        pathParams: { nodeId },
+        queryParams: { groupId: selectedGroup?.id || -1 },
+      }),
+    enabled: selectedGroup?.id !== undefined,
+  });
 
   // 센서 데이터 및 에러 상태 관리
   const [nodeData, setNodeData] = useState<NodeDataType>({
-    nodeId: -1,
+    nodeId: nodeId,
     envData: {
       [METRIC_ENUM.TEMPERATURE]: {
         value: 0,
@@ -92,92 +109,20 @@ const EnvSection = ({ nodeId, onClickBottomBtn }: EnvSectionProps) => {
       onSuccess: (data) => {
         // 받아온 데이터 처리
         if (data?.data) {
-          const metricData = data.data;
+          const metricData = data.data.data.metrics;
           let hasErrors = false;
 
-          // 온도 데이터 업데이트
-          if (metricData.temperature !== undefined) {
-            if (
-              metricData.temperature.value !== null &&
-              metricData.temperature.value !== undefined
-            ) {
+          metricData.forEach((metric) => {
+            if (metric.stat_type === "avg") {
               updateNodeData({
-                metricType: METRIC_ENUM.TEMPERATURE,
-                isError: false,
-                value: metricData.temperature.value,
+                metricType: metric.type,
+                isError: !!data?.data?.errorMessage,
+                value: metricData.value,
               });
-            } else {
-              // 값이 없으면 에러 상태로 설정
-              updateNodeData({
-                metricType: METRIC_ENUM.TEMPERATURE,
-                isError: true,
-              });
+            } else if (!metric.value) {
               hasErrors = true;
             }
-          }
-
-          // 습도 데이터 업데이트
-          if (metricData.humidity !== undefined) {
-            if (
-              metricData.humidity.value !== null &&
-              metricData.humidity.value !== undefined
-            ) {
-              updateNodeData({
-                metricType: METRIC_ENUM.HUMIDITY,
-                isError: false,
-                value: metricData.humidity.value,
-              });
-            } else {
-              // 값이 없으면 에러 상태로 설정
-              updateNodeData({
-                metricType: METRIC_ENUM.HUMIDITY,
-                isError: true,
-              });
-              hasErrors = true;
-            }
-          }
-
-          // 미세먼지 데이터 업데이트
-          if (metricData.dust !== undefined) {
-            if (
-              metricData.dust.value !== null &&
-              metricData.dust.value !== undefined
-            ) {
-              updateNodeData({
-                metricType: METRIC_ENUM.DUST,
-                isError: false,
-                value: metricData.dust.value,
-              });
-            } else {
-              // 값이 없으면 에러 상태로 설정
-              updateNodeData({
-                metricType: METRIC_ENUM.DUST,
-                isError: true,
-              });
-              hasErrors = true;
-            }
-          }
-
-          // 소음 데이터 업데이트
-          if (metricData.noise !== undefined) {
-            if (
-              metricData.noise.value !== null &&
-              metricData.noise.value !== undefined
-            ) {
-              updateNodeData({
-                metricType: METRIC_ENUM.NOISE,
-                isError: false,
-                value: metricData.noise.value,
-              });
-            } else {
-              // 값이 없으면 에러 상태로 설정
-              updateNodeData({
-                metricType: METRIC_ENUM.NOISE,
-                isError: true,
-              });
-              hasErrors = true;
-            }
-          }
+          });
           toastMessage({
             message: hasErrors
               ? "일부 센서 데이터 업데이트에 실패했습니다."
@@ -193,9 +138,13 @@ const EnvSection = ({ nodeId, onClickBottomBtn }: EnvSectionProps) => {
         nodeId,
         command,
       }: {
-        nodeId: string;
+        nodeId: number;
         command: COMMAND_ENUM;
-      }) => postRecentMetricData({ pathParams: { nodeId, command } }),
+      }) =>
+        postControlNode({
+          pathParams: { nodeId },
+          bodyParams: { controlType: CONTROL_ENUM.CURRENT_METRICS },
+        }),
       onError: () => {
         // 오류 발생 시 처리
         handleDataError();
@@ -204,16 +153,6 @@ const EnvSection = ({ nodeId, onClickBottomBtn }: EnvSectionProps) => {
 
   // 데이터 에러 처리를 위한 함수
   const handleDataError = () => {
-    Object.values(METRIC_ENUM).forEach((metricType) => {
-      updateNodeData({
-        metricType: metricType,
-        isError: true,
-      });
-    });
-
-    // getNodeSpecificData 자동 갱신 비활성화
-    setEnableNodeSpecificDataRefresh(false);
-
     toastMessage({
       message: "데이터 최신화에 실패했습니다.",
       type: "error",
@@ -222,9 +161,7 @@ const EnvSection = ({ nodeId, onClickBottomBtn }: EnvSectionProps) => {
 
   // 환경 데이터 새로고침 함수 (사용자 요청 시)
   const refreshEnvironmentData = async () => {
-    if (refreshing || !nodeData.nodeId) return;
-
-    setRefreshing(true);
+    if (isRefreshPending || !nodeData.nodeId) return;
 
     try {
       // 현재 활성화된 모든 getNodeSpecificData 쿼리를 일시 중지하기 위해
@@ -239,16 +176,10 @@ const EnvSection = ({ nodeId, onClickBottomBtn }: EnvSectionProps) => {
 
       // getRecentMetricData 호출하여 현재 노드의 데이터만 업데이트
       await getRecentMetricData({
-        nodeId: nodeData.nodeId.toString(),
+        nodeId: nodeData.nodeId,
         command: COMMAND_ENUM.CURRENT_METRICS,
       });
-
-      // 최소 시각적 피드백을 위한 타이머 - refreshing 상태 제어
-      setTimeout(() => {
-        setRefreshing(false);
-      }, 1000);
     } catch (error) {
-      setRefreshing(false);
       handleDataError();
       throw error;
     }
@@ -277,11 +208,11 @@ const EnvSection = ({ nodeId, onClickBottomBtn }: EnvSectionProps) => {
                 variant="ghost"
                 size="sm"
                 onClick={refreshEnvironmentData}
-                disabled={refreshing}
+                disabled={isRefreshPending}
                 className="w-3.5 p-2"
               >
                 <RefreshCw
-                  className={`w-5 h-5 text-gray-600 ${refreshing ? "animate-spin" : ""}`}
+                  className={`w-5 h-5 text-gray-600 ${isRefreshPending ? "animate-spin" : ""}`}
                 />
               </Button>
             </div>
@@ -291,39 +222,44 @@ const EnvSection = ({ nodeId, onClickBottomBtn }: EnvSectionProps) => {
 
       <div className="flex-1 px-4 pb-2 min-h-0 flex flex-col">
         <div className="grid grid-cols-2 gap-4 mb-4 flex-1">
-          {SENSOR_MOCK_DATA.sort((a, b) => {
-            const order: Record<METRIC_ENUM, number> = {
-              [METRIC_ENUM.TEMPERATURE]: 1,
-              [METRIC_ENUM.HUMIDITY]: 2,
-              [METRIC_ENUM.DUST]: 3,
-              [METRIC_ENUM.NOISE]: 4,
-            };
-            return (
-              order[a.metricType as METRIC_ENUM] -
-              order[b.metricType as METRIC_ENUM]
-            );
-          }).map((sensor) => (
-            <EnvCard
-              key={sensor.metricType}
-              nodeId={nodeId}
-              status={
-                nodeData.envData[sensor.metricType as METRIC_ENUM].error
-                  ? "error"
-                  : sensor.connected
-                    ? "success"
-                    : "error"
-              }
-              metricType={sensor.metricType as METRIC_ENUM}
-              onUpdateMetricData={updateNodeData}
-              envData={parsedValue(sensor.metricType as METRIC_ENUM)}
-              isLoading={refreshing || isRefreshPending}
-              isActive={true} // 활성화된 슬라이드인지 여부 전달
-              hasError={
-                nodeData.envData[sensor.metricType as METRIC_ENUM].error
-              }
-              enableNodeSpecificDataRefresh={enableNodeSpecificDataRefresh}
-            />
-          ))}
+          {nodeDetail?.data?.sensors
+            .sort((a, b) => {
+              const order: Record<METRIC_ENUM, number> = {
+                [METRIC_ENUM.TEMPERATURE]: 1,
+                [METRIC_ENUM.HUMIDITY]: 2,
+                [METRIC_ENUM.DUST]: 3,
+                [METRIC_ENUM.NOISE]: 4,
+              };
+              return (
+                order[a.metricType as METRIC_ENUM] -
+                order[b.metricType as METRIC_ENUM]
+              );
+            })
+            .map((sensor) => {
+              console.log("[ENV DATA]", nodeData.envData);
+              return (
+                <EnvCard
+                  key={sensor.metricType}
+                  nodeId={nodeId}
+                  status={
+                    nodeData.envData[sensor.metricType as METRIC_ENUM].error
+                      ? "error"
+                      : sensor.connected
+                        ? "success"
+                        : "error"
+                  }
+                  metricType={sensor.metricType as METRIC_ENUM}
+                  onUpdateMetricData={updateNodeData}
+                  envData={parsedValue(sensor.metricType as METRIC_ENUM)}
+                  isLoading={isRefreshPending}
+                  isActive={true} // 활성화된 슬라이드인지 여부 전달
+                  hasError={
+                    nodeData.envData[sensor.metricType as METRIC_ENUM].error
+                  }
+                  enableNodeSpecificDataRefresh={enableNodeSpecificDataRefresh}
+                />
+              );
+            })}
         </div>
 
         <div className="flex justify-start flex-shrink-0">
@@ -475,7 +411,9 @@ const EnvCard = ({
               size="xs"
               className="font-semibold text-wrap"
             >
-              {isSuccess ? getMetricValue(envData) : "센서 에러"}
+              {isSuccess
+                ? getMetricValue(nodeSpecificData?.data?.value)
+                : "센서 에러"}
             </Text>
           </div>
           <div>
