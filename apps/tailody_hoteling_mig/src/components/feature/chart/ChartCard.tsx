@@ -84,14 +84,7 @@ const ChartCard = ({
 
   // 선택한 환경에 따라 데이터 필터링 및 날짜 범위 적용
   useEffect(() => {
-    if (
-      // metricsList &&
-      // metricsList.data &&
-      // metricsList.data.data &&
-      // metricsList.data.data.result.length > 0 &&
-      // metricsList.data.data.result[0].values.length > 0 &&
-      filterData
-    ) {
+    if (filterData && filterData.length > 0) {
       // 날짜 범위에 맞게 데이터 필터링
       const filteredByDate = filterData.filter((item) => {
         const itemDate = item.dateObj;
@@ -103,12 +96,12 @@ const ChartCard = ({
 
       // X축 눈금은 데이터의 시작과 끝을 기준으로 7개 포인트로 균등 분할
       const ticks = generateTicksFromDateRange(filteredByDate, 7);
-
       setXAxisTicks(ticks);
     } else {
-      return setFilteredData([]);
+      setFilteredData([]);
+      setXAxisTicks([]);
     }
-  }, [filteredData, startDate, endDate]);
+  }, [filterData, startDate, endDate]);
 
   if (isLoading) {
     return (
@@ -127,7 +120,9 @@ const ChartCard = ({
       <Card className="bg-white border border-gray-200 rounded-xl shadow-sm w-full">
         <CardContent className="p-4">
           <div className="flex items-center justify-center h-64">
-            <div className="text-red-500">{error.message}</div>
+            <Text variant={"label"} className="text-red-500">
+              {error.message}
+            </Text>
           </div>
         </CardContent>
       </Card>

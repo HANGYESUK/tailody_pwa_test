@@ -18,12 +18,12 @@ function InfoRow({ label, value, unit, icon, button }: InfoRowProps) {
     <div className="flex h-[46px] items-center justify-between rounded-xl border border-neutral-50 bg-white px-3 py-2">
       <div className="flex items-center gap-0.5">
         {icon}
-        <Text>{label}</Text>
+        <Text size={"xs"}>{label}</Text>
       </div>
 
       {button ?? (
         <div className="flex items-center gap-0.5">
-          <Text variant={"secondary"} size={"sm"}>
+          <Text variant={"secondary"} size={"xs"}>
             {value || "- "}
           </Text>
           {unit && <span className="text-xs">{unit}</span>}
@@ -77,13 +77,21 @@ const PetCard = ({
             <InfoRow
               label="종류"
               value={race}
-              icon={<Paws className="h-5 w-5 text-neutral-400" />}
+              icon={
+                <Paws width={24} height={24} className="text-neutral-400" />
+              }
             />
 
             <InfoRow
               label="성별"
               value={parsedGender(gender)}
-              icon={<AiFillHeart className="h-5 w-5 text-neutral-400" />}
+              icon={
+                <AiFillHeart
+                  width={24}
+                  height={24}
+                  className="text-neutral-400"
+                />
+              }
             />
 
             <Button variant={"outline"} size={"sm"} onClick={onClickBtn}>
