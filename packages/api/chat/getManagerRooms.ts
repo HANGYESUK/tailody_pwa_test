@@ -1,5 +1,5 @@
 import { apiClient } from "../httpsClient";
-import { APIResponse, RequestParamsType } from "@api/@types";
+import { APIResponse, RequestParamsType, USER_STATUS_ENUM } from "@api/@types";
 
 export type GetManagerRoomsQueryParams = {
   groupId?: number;
@@ -9,8 +9,28 @@ export type GetManagerRoomsQueryParams = {
 
 export type GetManagerRoomsResponseContent = {
   id: number;
-  managerId: string;
-  customerId: string;
+  manager: {
+    id: string;
+    email: string;
+    phoneNumber: string;
+    name: string;
+    emergencyContact: string;
+    note: string;
+    profileImageUrl: string;
+    status: USER_STATUS_ENUM;
+    deleted: boolean;
+  };
+  customer: {
+    id: string;
+    email: string;
+    phoneNumber: string;
+    name: string;
+    emergencyContact: string;
+    note: string;
+    profileImageUrl: string;
+    status: USER_STATUS_ENUM;
+    deleted: boolean;
+  };
   groupId: number;
   lastMessageContent: string;
   lastMessageAt: string;
@@ -19,8 +39,6 @@ export type GetManagerRoomsResponseContent = {
   unreadCount: number;
   createdAt: string;
   updatedAt: string;
-  participantName: string | null;
-  participantEmail: string | null;
 };
 
 export type GetManagerRoomsResponse = {
