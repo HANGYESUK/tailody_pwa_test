@@ -4,6 +4,7 @@ import { APIResponse } from "@api/@types";
 export type PatchMyInfoParams = {
   bodyParams: {
     name: string;
+    emergencyContact: string;
     profileImageUrl?: string;
   };
 };

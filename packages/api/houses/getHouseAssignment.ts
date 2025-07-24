@@ -1,5 +1,10 @@
 import { apiClient } from "../httpsClient";
-import { APIResponse, RequestParamsType } from "@api/@types";
+import {
+  APIResponse,
+  HOUSE_SIZE_ENUM,
+  PRODUCT_TYPE_ENUM,
+  RequestParamsType,
+} from "@api/@types";
 
 export type GetHouseAssignmentPathParams = {
   groupId: number;
@@ -8,8 +13,8 @@ export type GetHouseAssignmentPathParams = {
 export type GetHouseAssignmentResponse = {
   productSpec: {
     id: number;
-    type: string;
-    size: string;
+    type: PRODUCT_TYPE_ENUM;
+    size: HOUSE_SIZE_ENUM;
     description: string;
     version: number;
   };

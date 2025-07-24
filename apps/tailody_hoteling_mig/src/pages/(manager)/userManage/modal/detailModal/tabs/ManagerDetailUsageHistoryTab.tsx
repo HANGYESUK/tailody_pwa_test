@@ -13,7 +13,7 @@ import displayDateTime from "@/utils/displayDateTime.ts";
 // 검색 폼 타입 정의
 interface SearchFormData {
   managerName?: string | null;
-  houseSirialNumber?: string | null;
+  houseId?: number | null;
 }
 
 export interface UsageHistoryTabProps {
@@ -34,14 +34,13 @@ const ManagerDetailUsageHistoryTab = ({ userId }: UsageHistoryTabProps) => {
     handleSubmit,
   } = useForm<SearchFormData>({
     defaultValues: {
-      houseSirialNumber: null,
+      houseId: null,
       managerName: null,
     },
     mode: "onChange",
   });
 
   const [searchQuery, setSearchQuery] = useState<SearchFormData>({
-    houseSirialNumber: "",
     managerName: "",
   });
 
@@ -62,15 +61,15 @@ const ManagerDetailUsageHistoryTab = ({ userId }: UsageHistoryTabProps) => {
     ],
     queryFn: () =>
       getHouseUsagesHistory({
-        pathParams: { groupId: selectedGroup?.id || -1, nodeId: -1 },
+        pathParams: { groupId: selectedGroup?.id ? selectedGroup?.id : -1 },
         queryParams: {
           page: page,
           size: 10,
-          userId: userId,
+          houseId: searchFormData.houseId,
           managerName: searchFormData.managerName,
         },
       }),
-    enabled: selectedGroup?.id !== undefined || !userId,
+    enabled: selectedGroup?.id !== undefined,
   });
 
   const {
@@ -85,6 +84,9 @@ const ManagerDetailUsageHistoryTab = ({ userId }: UsageHistoryTabProps) => {
     isDatTableLoading,
   } = useDataTableState<GetHouseUsagesHistoryContent>({
     page: page,
+    onClickNextPage: () => setPage((prev) => prev + 1),
+    onClickPrevPage: () => setPage((prev) => prev - 1),
+    onClickPageNum: (newPage) => setPage(newPage),
     isLoading: ishouseUsageHistroyLoading,
     tableData: houseUsageHistroy?.data?.content || [],
   });
@@ -142,10 +144,10 @@ const ManagerDetailUsageHistoryTab = ({ userId }: UsageHistoryTabProps) => {
   const columns: Column<GetHouseUsagesHistoryContent>[] = [
     {
       key: "userName",
-      title: "사용 하우스",
+      title: "사용 하우스(하우스 번호)",
       render: (usageHistory) => (
         <div className="text-sm font-medium text-gray-900">
-          {usageHistory.user.name}
+          {usageHistory.house.id}
         </div>
       ),
     },
@@ -218,14 +220,14 @@ const ManagerDetailUsageHistoryTab = ({ userId }: UsageHistoryTabProps) => {
 
     reset({
       managerName: null,
-      houseSirialNumber: null,
+      houseId: null,
     });
 
     setPage(0);
 
     setSearchQuery({
       managerName: null,
-      houseSirialNumber: null,
+      houseId: null,
     });
   };
 
@@ -276,12 +278,12 @@ const ManagerDetailUsageHistoryTab = ({ userId }: UsageHistoryTabProps) => {
                 placeholder: "담당자명을 입력하세요",
               },
             },
-            houseSirialNumber: {
-              label: "사용자명",
+            houseId: {
+              label: "사용 하우스(하우스 번호)",
               type: "input",
               config: {
-                ...register("houseSirialNumber"),
-                placeholder: "사용자명을 입력하세요",
+                ...register("houseId"),
+                placeholder: "하우스 번호를 입력하세요",
               },
             },
           }}

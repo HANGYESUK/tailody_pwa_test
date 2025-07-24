@@ -119,7 +119,10 @@ export default function CustomerSignupPetRegister() {
             )}
           </div>
           <div className="fixed bottom-0 left-0 right-0 p-4 max-w-md mx-auto ">
-            <Button size={"lg"} onClick={() => navigate("/signup-complete")}>
+            <Button
+              size={"lg"}
+              onClick={() => navigate("/customer/auth/signup-complete")}
+            >
               {petList.length > 0 ? "완료" : "나중에 하기"}
             </Button>
           </div>
