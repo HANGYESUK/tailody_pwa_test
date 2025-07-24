@@ -1,7 +1,7 @@
 import {
   APIResponse,
-  COMMAND_ENUM,
   CONTROL_ENUM,
+  METRIC_ENUM,
   RequestParamsType,
 } from "@api/@types";
 import { apiClient } from "@api/httpsClient";
@@ -17,12 +17,38 @@ export interface PostControlNodeBodyParams {
   };
 }
 
+export interface PostControlNodeActiveFanContent {
+  fanStatus: boolean;
+  currentSpeed: number;
+  timestamp: number;
+}
+
+export interface PostControlNodeActiveCurrentMetricContent {
+  metrics: {
+    type: METRIC_ENUM;
+    unit: string;
+    stat_type: string;
+    value: number;
+  }[];
+  controlStatus: {
+    ACTIVATE_FAN: boolean;
+    ACTIVATE_LED: boolean;
+    DIMMING_LED: number;
+    DIMMING_FAN: number;
+  };
+  timestamp: number;
+  nodeId: number;
+  serialNumber: string;
+  term: string;
+}
+
 export type PostControlNodeResponse = {
   commandId: number;
   controlType: CONTROL_ENUM;
   status: string;
-  result: {};
-  errorMessage: string;
+  data: PostControlNodeActiveFanContent &
+    PostControlNodeActiveCurrentMetricContent;
+  errorMessage?: string;
   executedAt: string;
 };
 
