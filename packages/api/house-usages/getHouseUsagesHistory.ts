@@ -4,15 +4,14 @@ import { HOUSE_SIZE_ENUM, PRODUCT_TYPE_ENUM } from "@api/@types/nodes";
 
 export type GetHouseUsagesHistoryPathParams = {
   groupId: number;
-  nodeId: number;
 };
 
 export type GetHouseUsagesHistoryQueryParams = {
-  houseId?: number;
-  userId?: string;
-  userName?: string;
-  userPhone?: string;
-  petName?: string;
+  houseId?: number | null;
+  userId?: string | null;
+  userName?: string | null;
+  userPhone?: string | null;
+  petName?: string | null;
   managerName?: string | null;
   page: number;
   size: number;

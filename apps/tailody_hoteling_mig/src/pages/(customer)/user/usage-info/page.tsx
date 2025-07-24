@@ -59,7 +59,17 @@ const CustomerUsageInfoPage = () => {
     useMutation({
       mutationFn: patchMyInfo,
       onSuccess: () => {
+        toastMessage({
+          message: "내 정보 수정 완료",
+          type: "success",
+        });
         myInfoRefetch();
+      },
+      onError: (error) => {
+        toastMessage({
+          message: "내 정보 수정 실패.",
+          type: "error",
+        });
       },
     });
 
@@ -127,26 +137,21 @@ const CustomerUsageInfoPage = () => {
     register,
     setValue,
     watch,
-    formState: { errors, isValid },
+    formState: { errors, isDirty },
     reset,
     handleSubmit,
   } = useForm<FormData>({
     mode: "all",
-    defaultValues: {
-      name: "",
-      phoneNumber: "",
-      emergencyContact: "",
-      joinDate: "",
-      usageTime: "",
-    },
   });
+
+  console.log("isDirty", isDirty);
 
   useEffect(() => {
     if (myInfo?.success && myInfo.data) {
       reset({
         name: myInfo.data?.name,
         phoneNumber: myInfo.data.phoneNumber,
-        emergencyContact: myInfo.data.phoneNumber,
+        emergencyContact: myInfo.data.emergencyContact,
         joinDate: "-",
         usageTime: "-",
       });
@@ -157,9 +162,13 @@ const CustomerUsageInfoPage = () => {
     formError: errors,
   });
 
-  const handleSave = (data: FormData) => {
-    console.log("저장된 데이터:", data);
-    // API 호출 또는 저장 로직 구현
+  const handleSave = async (data: FormData) => {
+    await modifiedMyinfo({
+      bodyParams: {
+        name: data.name,
+        emergencyContact: data.emergencyContact,
+      },
+    });
   };
 
   const handleModify = () => {
@@ -183,7 +192,6 @@ const CustomerUsageInfoPage = () => {
               })}
               status={getInputError("name")}
               placeholder="이름을 입력해 주세요"
-              onChange={(e) => setValue("name", e.target.value)}
             />
           </div>
 
@@ -199,9 +207,9 @@ const CustomerUsageInfoPage = () => {
                   message: "올바른 휴대전화 번호를 입력해주세요.",
                 },
               })}
+              disabled={true}
               status={getInputError("phoneNumber")}
               placeholder="휴대전화 번호를 입력해 주세요"
-              onChange={(e) => setValue("phoneNumber", e.target.value)}
             />
           </div>
 
@@ -218,27 +226,25 @@ const CustomerUsageInfoPage = () => {
               })}
               status={getInputError("emergencyContact")}
               placeholder="비상연락망을 입력해 주세요"
-              onChange={(e) => setValue("emergencyContact", e.target.value)}
             />
           </div>
 
-          <div className="mt-4 w-1/4">
+          <div className="mt-2 w-1/4">
             <Button
               onClick={handleSubmit(handleSave)}
               variant={"light"}
-              disabled={!isValid}
+              disabled={!isDirty}
             >
               수정하기
             </Button>
           </div>
           <div>
-            <Button
-              variant="ghost"
-              className="w-full mt-2 border-red-500 text-red-500 rounded-xl py-3"
+            <div
+              className="w-full text-center font-bold border-red-500 text-red-500 rounded-xl"
               onClick={async () => await logout()}
             >
               로그아웃
-            </Button>
+            </div>
           </div>
         </div>
       ),
@@ -256,7 +262,7 @@ const CustomerUsageInfoPage = () => {
 
             <div className="flex flex-col gap-6 pb-4 px-4">
               <div className="flex justify-between items-center">
-                <Text variant={"secondary"} size={"xl"} bold>
+                <Text variant={"secondary"} size={"lg"} bold>
                   입실시간
                 </Text>
                 <Text
@@ -269,10 +275,10 @@ const CustomerUsageInfoPage = () => {
               </div>
 
               <div className="flex justify-between items-center">
-                <Text size={"xl"} className="text-blue-500" bold>
+                <Text size={"lg"} className="text-blue-500" bold>
                   이용시간
                 </Text>
-                <Text size={"xl"} className="text-blue-500" bold>
+                <Text size={"lg"} className="text-blue-500" bold>
                   {watch("usageTime")}
                 </Text>
               </div>

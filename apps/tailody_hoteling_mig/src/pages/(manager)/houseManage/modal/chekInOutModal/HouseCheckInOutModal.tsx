@@ -178,6 +178,11 @@ const HouseCheckInOutModal = ({
     <Modal
       open={open}
       onOpenChange={onClose}
+      customSize={true}
+      width="40vw"
+      height="80vh"
+      maxWidth="1200px"
+      maxHeight="900px"
       title={title}
       showCloseIcon={false}
       primaryButton={

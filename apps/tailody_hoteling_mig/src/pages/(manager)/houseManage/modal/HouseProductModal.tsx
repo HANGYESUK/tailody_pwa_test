@@ -84,8 +84,7 @@ const HouseProductModal = ({
   const formValues = watch();
 
   // 저장 버튼 활성화 조건
-  const isSaveDisabled =
-    !formValues.serialNumber || !formValues.name || !isValid;
+  const isSaveDisabled = !formValues.serialNumber || !isValid;
 
   return (
     <Modal
@@ -157,17 +156,6 @@ const HouseProductModal = ({
             <Controller
               name="name"
               control={control}
-              rules={{
-                required: "하우스 이름은 필수입니다",
-                minLength: {
-                  value: 2,
-                  message: "하우스 이름은 최소 2자 이상이어야 합니다",
-                },
-                maxLength: {
-                  value: 50,
-                  message: "하우스 이름은 최대 50자까지 입력 가능합니다",
-                },
-              }}
               render={({ field }) => (
                 <Input
                   {...field}

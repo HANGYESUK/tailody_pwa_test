@@ -13,6 +13,7 @@ import { useMutation } from "@tanstack/react-query";
 import { postEmailLogin } from "@repo/api";
 import { useNavigate } from "react-router";
 import useHeader from "@/hook/useHeader.ts";
+import { Loader2 } from "lucide-react";
 
 interface LoginFormType {
   isSavedId: boolean;
@@ -40,7 +41,7 @@ const ManagerLoginPage = () => {
     updateHeaderShow(false);
   }, []);
 
-  const { mutateAsync: loginMutate } = useMutation({
+  const { mutateAsync: loginMutate, isPending } = useMutation({
     mutationFn: postEmailLogin,
   });
 
@@ -113,8 +114,8 @@ const ManagerLoginPage = () => {
               />
             </div>
 
-            <Button type="submit" form={"loginForm"}>
-              로그인
+            <Button type="submit" form={"loginForm"} disabled={isPending}>
+              {isPending ? <Loader2 className={"animate-spin"} /> : "로그인"}
             </Button>
           </section>
           <Modal

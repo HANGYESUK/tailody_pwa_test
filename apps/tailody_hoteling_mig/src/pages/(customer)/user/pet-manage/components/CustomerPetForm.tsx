@@ -159,7 +159,7 @@ const CustomerPetForm = ({
         message: "반려동물이 삭제 되었습니다.",
         type: "success",
       });
-      onClose();
+      navigate("/customer/pets-manage", { replace: true });
     },
   });
 

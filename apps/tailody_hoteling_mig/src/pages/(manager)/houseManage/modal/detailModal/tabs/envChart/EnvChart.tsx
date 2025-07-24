@@ -283,19 +283,8 @@ const EnvChart = ({ envType, nodeId }: EnvChartProps) => {
       </Card>
     );
   }
-
-  if (!filteredData || filteredData.length === 0) {
-    return (
-      <div className="flex items-center justify-center h-full w-full min-h-64">
-        <Text className="text-gray-500" bold>
-          데이터가 없습니다.
-        </Text>
-      </div>
-    );
-  }
-
   return (
-    <div>
+    <div className={"h-full"}>
       <div className={"flex justify-between items-center gap-4 mb-2"}>
         <div>
           <Text size="xs" className="text-gray-500">
@@ -323,128 +312,138 @@ const EnvChart = ({ envType, nodeId }: EnvChartProps) => {
           </div>
         </div>
       </div>
-      <Card className="bg-white border border-gray-200 rounded-xl shadow-sm w-full">
-        <CardHeader className="pt-4 pb-0 px-4">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-sm font-medium">
-              {parsedEnvName(envType)}
-            </CardTitle>
+      <div className={"flex justify-between items-center gap-4 mb-2"}>
+        {!filteredData || filteredData.length === 0 ? (
+          <div className="flex items-center justify-center h-full w-full">
+            <Text className="text-gray-500" bold>
+              데이터가 없습니다.
+            </Text>
           </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          {/* 차트 영역 */}
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height={250}>
-              <AreaChart
-                data={filteredData}
-                margin={{ top: 10, right: 30, left: 20, bottom: 60 }}
-              >
-                <defs>
-                  <linearGradient
-                    id={`colorValue-${envType}`}
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="1"
+        ) : (
+          <Card className="bg-white border border-gray-200 rounded-xl shadow-sm w-full">
+            <CardHeader className="pt-4 pb-0 px-4">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm font-medium">
+                  {parsedEnvName(envType)}
+                </CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              {/* 차트 영역 */}
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height={250}>
+                  <AreaChart
+                    data={filteredData}
+                    margin={{ top: 20, right: 30, left: -15, bottom: 60 }}
                   >
-                    <stop
-                      offset="5%"
-                      stopColor={colors.gradientStart}
-                      stopOpacity={0.8}
+                    <defs>
+                      <linearGradient
+                        id={`colorValue-${envType}`}
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop
+                          offset="5%"
+                          stopColor={colors.gradientStart}
+                          stopOpacity={0.8}
+                        />
+                        <stop
+                          offset="95%"
+                          stopColor={colors.gradientEnd}
+                          stopOpacity={0.1}
+                        />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      horizontal={true}
+                      vertical={false}
+                      stroke="#f0f0f0"
                     />
-                    <stop
-                      offset="95%"
-                      stopColor={colors.gradientEnd}
-                      stopOpacity={0.1}
+                    <XAxis
+                      dataKey="timestamp"
+                      axisLine={true}
+                      tickLine={true}
+                      tick={{ fontSize: 10 }}
+                      ticks={xAxisTicks}
+                      tickFormatter={(value) => formatTimestamp(value, "date")}
+                      angle={-30}
+                      textAnchor="end"
+                      height={10}
+                      type="number"
+                      domain={["dataMin", "dataMax"]}
+                      allowDataOverflow={false}
                     />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  horizontal={true}
-                  vertical={false}
-                  stroke="#f0f0f0"
-                />
-                <XAxis
-                  dataKey="timestamp"
-                  axisLine={true}
-                  tickLine={true}
-                  tick={{ fontSize: 10 }}
-                  ticks={xAxisTicks}
-                  tickFormatter={(value) => formatTimestamp(value, "date")}
-                  angle={-30}
-                  textAnchor="end"
-                  height={60}
-                  type="number"
-                  domain={["dataMin", "dataMax"]}
-                  allowDataOverflow={false}
-                />
 
-                <YAxis
-                  axisLine={true}
-                  tickLine={false}
-                  tick={{ fontSize: 10 }}
-                />
-                <Tooltip
-                  content={({ active, payload }) => {
-                    if (active && payload && payload.length) {
-                      return (
-                        <div
-                          className="custom-tooltip"
-                          style={{
-                            backgroundColor: "white",
-                            padding: "10px",
-                            border: "1px solid #ccc",
-                            borderRadius: "4px",
-                            boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-                          }}
-                        >
-                          <p className="date">{`날짜: ${payload[0].payload.datetime || payload[0].payload.date}`}</p>
-                          <p className="value">{`값: ${payload[0].value}`}</p>
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="value"
-                  stroke={colors.stroke}
-                  fillOpacity={1}
-                  fill={`url(#colorValue-${envType})`}
-                  strokeWidth={2}
-                />
-
-                {conditionList?.data
-                  ?.filter((item) => item.metricType === envType)
-                  .map((item) => {
-                    return (
-                      <ReferenceLine
-                        y={item.metadata.thresholdValue}
-                        label={{
-                          position: "insideTopLeft",
-                          fill:
-                            item.metadata.thresholdType === "UPPER_BOUND"
-                              ? "red"
-                              : "blue",
-                          fontSize: 12,
-                        }}
-                        stroke={
-                          item.metadata.thresholdType === "UPPER_BOUND"
-                            ? "red"
-                            : "blue"
+                    <YAxis
+                      axisLine={true}
+                      tickLine={false}
+                      tick={{ fontSize: 10 }}
+                    />
+                    <Tooltip
+                      content={({ active, payload }) => {
+                        if (active && payload && payload.length) {
+                          return (
+                            <div
+                              className="custom-tooltip"
+                              style={{
+                                backgroundColor: "white",
+                                padding: "10px",
+                                border: "1px solid #ccc",
+                                borderRadius: "4px",
+                                boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                              }}
+                            >
+                              <p className="date">{`날짜: ${payload[0].payload.datetime || payload[0].payload.date}`}</p>
+                              <p className="value">{`값: ${payload[0].value}`}</p>
+                            </div>
+                          );
                         }
-                        strokeDasharray="3 3"
-                        ifOverflow="extendDomain"
-                      />
-                    );
-                  })}
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </CardContent>
-      </Card>
+                        return null;
+                      }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="value"
+                      stroke={colors.stroke}
+                      fillOpacity={1}
+                      fill={`url(#colorValue-${envType})`}
+                      strokeWidth={2}
+                    />
+
+                    {conditionList?.data
+                      ?.filter((item) => item.metricType === envType)
+                      .map((item) => {
+                        return (
+                          <ReferenceLine
+                            y={item.metadata.thresholdValue}
+                            label={{
+                              position: "insideTopLeft",
+                              fill:
+                                item.metadata.thresholdType === "UPPER_BOUND"
+                                  ? "red"
+                                  : "blue",
+                              fontSize: 12,
+                            }}
+                            stroke={
+                              item.metadata.thresholdType === "UPPER_BOUND"
+                                ? "red"
+                                : "blue"
+                            }
+                            strokeDasharray="3 3"
+                            ifOverflow="extendDomain"
+                          />
+                        );
+                      })}
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
     </div>
   );
 };
