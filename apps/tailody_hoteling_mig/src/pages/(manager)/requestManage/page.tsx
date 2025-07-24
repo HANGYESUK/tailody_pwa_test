@@ -31,9 +31,7 @@ const ManagerRequestManagePage = () => {
   const [size] = useState(10); // 페이지 크기 설정
 
   // 검색 상태 관리
-  const [searchQuery, setSearchQuery] = useState<REQUEST_SEARCH_FORM_TYPE>({
-    status: USAGES_REQUEST_STATUS_ENUM.PENDING,
-  });
+  const [searchQuery, setSearchQuery] = useState<REQUEST_SEARCH_FORM_TYPE>({});
 
   // react-hook-form 설정
   const { handleSubmit, register, reset } = useForm<REQUEST_SEARCH_FORM_TYPE>({
@@ -261,58 +259,85 @@ const ManagerRequestManagePage = () => {
     },
     {
       key: "requestConfirm",
-      title: "",
+      title: ``,
       render: (data) => {
         const isLoading = isPutAdminUseGroupRequestPending;
 
-        return (
-          <div className={"flex gap-2 w-1/2"}>
-            <Button
-              size={"sm"}
-              disabled={isLoading}
-              onClick={() => {
-                setSelectReq({
-                  id: data.id,
-                  name: data.requesterName || "",
-                  userId: data.requesterId,
-                  usageTime: calculateTimeDifference(
-                    data.usageStartAt,
-                    data.usageEndAt,
-                  ),
-                  petIds: data.petIds,
-                  phoneNumber: "",
-                  requestAt: data.createdAt || "",
-                  approved: true,
-                });
-                setIsApproveModal(true);
-              }}
-            >
-              수락
-            </Button>
-            <Button
-              size={"sm"}
-              variant={"destructive"}
-              onClick={() => {
-                setSelectReq({
-                  id: data.id,
-                  name: data.requesterName || "",
-                  userId: data.requesterId,
-                  usageTime: calculateTimeDifference(
-                    data.usageStartAt,
-                    data.usageEndAt,
-                  ),
-                  petIds: data.petIds,
-                  phoneNumber: "",
-                  requestAt: data.createdAt || "",
-                  approved: false,
-                });
-                setIsRejectModal(true);
-              }}
-            >
-              반려
-            </Button>
-          </div>
-        );
+        // 상태별 렌더링
+        switch (data.status) {
+          case USAGES_REQUEST_STATUS_ENUM.PENDING:
+            // PENDING 상태: 수락, 반려 버튼 표시
+            return (
+              <div className={"flex gap-2 w-1/2"}>
+                <Button
+                  size={"sm"}
+                  disabled={isLoading}
+                  onClick={() => {
+                    setSelectReq({
+                      id: data.id,
+                      name: data.requesterName || "",
+                      userId: data.requesterId,
+                      usageTime: calculateTimeDifference(
+                        data.usageStartAt,
+                        data.usageEndAt,
+                      ),
+                      petIds: data.petIds,
+                      phoneNumber: "",
+                      requestAt: data.createdAt || "",
+                      approved: true,
+                    });
+                    setIsApproveModal(true);
+                  }}
+                >
+                  수락
+                </Button>
+                <Button
+                  size={"sm"}
+                  variant={"destructive"}
+                  onClick={() => {
+                    setSelectReq({
+                      id: data.id,
+                      name: data.requesterName || "",
+                      userId: data.requesterId,
+                      usageTime: calculateTimeDifference(
+                        data.usageStartAt,
+                        data.usageEndAt,
+                      ),
+                      petIds: data.petIds,
+                      phoneNumber: "",
+                      requestAt: data.createdAt || "",
+                      approved: false,
+                    });
+                    setIsRejectModal(true);
+                  }}
+                >
+                  반려
+                </Button>
+              </div>
+            );
+
+          case USAGES_REQUEST_STATUS_ENUM.APPROVED:
+            // APPROVED 상태: 파란색 "수락" 텍스트
+            return (
+              <div className="text-blue-600 font-medium text-sm">수락</div>
+            );
+
+          case USAGES_REQUEST_STATUS_ENUM.REJECTED:
+            // REJECTED 상태: 빨간색 "반려" 텍스트
+            return <div className="text-red-600 font-medium text-sm">반려</div>;
+
+          case USAGES_REQUEST_STATUS_ENUM.CANCELED:
+            // CANCELED 상태: 회색 "사용자 취소" 텍스트
+            return (
+              <div className="text-gray-500 font-medium text-sm">
+                사용자 취소
+              </div>
+            );
+
+          default:
+            // 예상치 못한 상태의 경우 빈 div 반환
+            return <div></div>;
+        }
       },
     },
   ];
@@ -364,7 +389,7 @@ const ManagerRequestManagePage = () => {
         <SearchLayout
           searchQueryProps={{
             phone: {
-              label: "사용자 아이디",
+              label: "사용자 휴대전화",
               type: "input",
               config: {
                 ...register("requesterId"),
