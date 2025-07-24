@@ -62,7 +62,7 @@ const UsageHistoryTab = ({ houseId }: UsageHistoryTabProps) => {
     ],
     queryFn: () =>
       getHouseUsagesHistory({
-        pathParams: { groupId: selectedGroup?.id || -1, nodeId: houseId },
+        pathParams: { groupId: selectedGroup?.id || -1 },
         queryParams: {
           page: page,
           size: 10,
