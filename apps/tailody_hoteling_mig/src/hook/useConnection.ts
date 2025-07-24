@@ -43,6 +43,7 @@ export const useConnection = ({
   const isManualDisconnectRef = useRef(false);
   const isConnectingRef = useRef(false);
   const isRefreshingTokenRef = useRef(false);
+  const isServerErrorStoppedRef = useRef(false); // 500 에러로 인한 중단 상태
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const maxReconnectAttempts = 10;
 
@@ -115,6 +116,7 @@ export const useConnection = ({
     localStorage.removeItem("refreshToken");
     isManualDisconnectRef.current = true;
     isConnectingRef.current = false;
+    isServerErrorStoppedRef.current = false; // 로그아웃 시 서버 에러 상태 초기화
 
     if (reconnectTimeoutRef.current) {
       clearTimeout(reconnectTimeoutRef.current);
@@ -324,8 +326,51 @@ export const useConnection = ({
       }
     }, [refreshTokenAsync, handleLogout, actions]);
 
+  // 서버 에러 처리 함수
+  const handleServerError = useCallback(
+    (status: number) => {
+      console.log(`[HOOK] : 서버 에러 처리 - 상태 코드: ${status}`);
+
+      // 서버 에러 상태로 설정
+      isServerErrorStoppedRef.current = true;
+      isConnectingRef.current = false;
+      isManualDisconnectRef.current = true; // 재연결 시도 방지
+
+      // 진행 중인 재연결 타이머 정리
+      if (reconnectTimeoutRef.current) {
+        clearTimeout(reconnectTimeoutRef.current);
+        reconnectTimeoutRef.current = null;
+      }
+
+      // EventSource 정리
+      if (eventSource) {
+        eventSource.close();
+        actions.setEventSource(null);
+      }
+
+      actions.setConnectionStatus("disconnected");
+      actions.setShowConnectionError(true);
+
+      // 서버 에러 토스트 메시지
+      toastMessage({
+        type: "error",
+        message:
+          "서버에 일시적인 문제가 발생했습니다. 새로고침을 시도해주세요.",
+      });
+
+      console.log("[HOOK] : 서버 에러로 인해 모든 연결 시도가 중단되었습니다");
+    },
+    [eventSource, actions],
+  );
+
   // 연결 오류 처리
   const handleConnectionError = useCallback(async () => {
+    // 이미 서버 에러로 중단된 상태라면 더 이상 처리하지 않음
+    if (isServerErrorStoppedRef.current) {
+      console.log("[HOOK] : 서버 에러로 중단된 상태, 연결 오류 처리 건너뜀");
+      return;
+    }
+
     console.log("[HOOK] : 연결 오류 발생");
     actions.setConnectionStatus("disconnected");
 
@@ -345,7 +390,10 @@ export const useConnection = ({
         if (tokenRefreshSuccess) {
           console.log("[HOOK] : 토큰 갱신 성공, 즉시 재연결");
           setTimeout(() => {
-            if (!isManualDisconnectRef.current) {
+            if (
+              !isManualDisconnectRef.current &&
+              !isServerErrorStoppedRef.current
+            ) {
               connectInternal();
             }
           }, 500);
@@ -354,14 +402,17 @@ export const useConnection = ({
           console.log("[HOOK] : 토큰 갱신 실패, 로그아웃 처리");
           return;
         }
-      } else if (status === 500) {
-        console.log("[HOOK] : 서버 에러 감지");
+      } else if (status === 500 || status >= 500) {
+        // 500번대 서버 에러 처리 - 완전히 중단
+        console.log("[HOOK] : 서버 에러 감지, 모든 연결 시도 중단");
+        handleServerError(status);
         return;
       }
       // 재연결 시도
       else if (
         reconnectAttempts < maxReconnectAttempts &&
-        !isManualDisconnectRef.current
+        !isManualDisconnectRef.current &&
+        !isServerErrorStoppedRef.current
       ) {
         const delay = Math.min(1000 * Math.pow(2, reconnectAttempts), 30000);
         console.log(
@@ -370,10 +421,16 @@ export const useConnection = ({
 
         reconnectTimeoutRef.current = setTimeout(() => {
           actions.setReconnectAttempts(reconnectAttempts + 1);
-          if (!isManualDisconnectRef.current) {
+          if (
+            !isManualDisconnectRef.current &&
+            !isServerErrorStoppedRef.current
+          ) {
             connectInternal();
           }
         }, delay);
+      } else if (reconnectAttempts >= maxReconnectAttempts) {
+        console.log("[HOOK] : 최대 재연결 시도 횟수 초과");
+        actions.setShowConnectionError(true);
       }
     } else {
       console.log("[HOOK] : 자동 재연결 포기");
@@ -383,12 +440,19 @@ export const useConnection = ({
     API_BASE,
     checkEventSourceStatus,
     handleTokenRefreshAndReconnect,
+    handleServerError,
     actions,
     reconnectAttempts,
   ]);
 
   // 내부 연결 함수
   const connectInternal = useCallback(() => {
+    // 서버 에러로 중단된 상태라면 연결 시도하지 않음
+    if (isServerErrorStoppedRef.current) {
+      console.log("[HOOK] : 서버 에러로 중단된 상태, 연결 시도 건너뜀");
+      return;
+    }
+
     if (isConnectingRef.current || connectionStatus === "connected") {
       console.log(
         `[HOOK] : 연결 중복 방지 - isConnecting: ${isConnectingRef.current}, status: ${connectionStatus}`,
@@ -430,6 +494,8 @@ export const useConnection = ({
         actions.setConnectionStatus("connected");
         actions.setReconnectAttempts(0);
         isConnectingRef.current = false;
+        // 연결 성공 시 서버 에러 상태 해제
+        isServerErrorStoppedRef.current = false;
 
         if (onConnectionStatusChangeRef.current) {
           onConnectionStatusChangeRef.current("connected");
@@ -454,7 +520,10 @@ export const useConnection = ({
           onConnectionStatusChangeRef.current("disconnected");
         }
 
-        if (!isManualDisconnectRef.current) {
+        if (
+          !isManualDisconnectRef.current &&
+          !isServerErrorStoppedRef.current
+        ) {
           handleConnectionError();
         }
       };
@@ -478,7 +547,7 @@ export const useConnection = ({
       isConnectingRef.current = false;
       actions.setConnectionStatus("disconnected");
 
-      if (!isManualDisconnectRef.current) {
+      if (!isManualDisconnectRef.current && !isServerErrorStoppedRef.current) {
         handleConnectionError();
       }
     }
@@ -493,6 +562,8 @@ export const useConnection = ({
 
   // 외부 연결 함수
   const connect = useCallback(() => {
+    // 서버 에러 상태 초기화 후 연결 시도
+    isServerErrorStoppedRef.current = false;
     connectInternal();
   }, [connectInternal]);
 
@@ -501,6 +572,7 @@ export const useConnection = ({
     console.log("[HOOK] : 연결 수동 종료");
     isManualDisconnectRef.current = true;
     isConnectingRef.current = false;
+    isServerErrorStoppedRef.current = false; // 수동 종료 시 서버 에러 상태 초기화
 
     if (reconnectTimeoutRef.current) {
       clearTimeout(reconnectTimeoutRef.current);
@@ -525,6 +597,8 @@ export const useConnection = ({
     console.log("[HOOK] : 수동 재연결 시도");
     actions.setReconnectAttempts(reconnectAttempts + 1);
     actions.setShowConnectionError(false);
+    // 수동 재연결 시 서버 에러 상태 초기화
+    isServerErrorStoppedRef.current = false;
     connectInternal();
   }, [connectInternal, actions, reconnectAttempts]);
 
@@ -533,7 +607,8 @@ export const useConnection = ({
     if (
       connectionStatus === "disconnected" &&
       !isConnectingRef.current &&
-      !isManualDisconnectRef.current
+      !isManualDisconnectRef.current &&
+      !isServerErrorStoppedRef.current // 서버 에러 상태가 아닐 때만 자동 연결
     ) {
       console.log("[HOOK] : 자동 연결 시도");
       const timer = setTimeout(() => {
@@ -576,5 +651,8 @@ export const useConnection = ({
       [actions, roomId],
     ),
     isConnected: connectionStatus === "connected",
+
+    // 서버 에러 상태 확인 (필요시 사용)
+    isServerErrorStopped: isServerErrorStoppedRef.current,
   };
 };
