@@ -539,70 +539,71 @@ const ManagerDashboardPage = () => {
         <div className="flex gap-6 h-full">
           {/* 왼쪽 패널 */}
           <div className="w-1/2 space-y-6 flex flex-col gap-2">
+            {/*TODO 하우스 압실현황과 성격이 비슷하여 데모 전 숨김 처리 후 UI 변경 예정 25.07.24 */}
             {/* 활성화 현황 */}
-            <div className="w-1/2">
-              <Card
-                className="bg-white border-0 shadow-sm"
-                isLoading={isNodesStatusSummaryLoading}
-              >
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <Text
-                      variant={"label"}
-                      className="text-gray-700 text-center"
-                    >
-                      활성화 현황
-                    </Text>
-                    <div
-                      className={`w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0`}
-                    >
-                      <Home className="w-5 h-5" />
-                    </div>
-                  </div>
-                  <div className="relative h-40">
-                    {statusSummaryChartData.length > 0 ? (
-                      <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                          <Pie
-                            data={statusSummaryChartData}
-                            cx="40%"
-                            cy="50%"
-                            innerRadius={30}
-                            outerRadius={55}
-                            startAngle={90}
-                            endAngle={450}
-                            dataKey="value"
-                          >
-                            {statusSummaryChartData.map((entry, index) => (
-                              <Cell key={`cell-${index}`} fill={entry.color} />
-                            ))}
-                          </Pie>
-                          <Legend
-                            verticalAlign="middle"
-                            align="right"
-                            layout="vertical"
-                            iconType="circle"
-                            iconSize={8}
-                            formatter={(value, entry) => (
-                              <span className="text-xs text-gray-600">
-                                {value} : {entry?.payload?.value}
-                              </span>
-                            )}
-                            wrapperStyle={{
-                              right: "0px",
-                            }}
-                          />
-                        </PieChart>
-                      </ResponsiveContainer>
-                    ) : (
-                      <div className="flex items-center justify-center h-full">
-                        <Text className="text-gray-400">데이터가 없습니다</Text>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+            {/*<div className="w-1/2">*/}
+            {/*  <Card*/}
+            {/*    className="bg-white border-0 shadow-sm"*/}
+            {/*    isLoading={isNodesStatusSummaryLoading}*/}
+            {/*  >*/}
+            {/*    <CardContent className="p-6">*/}
+            {/*      <div className="flex items-center justify-between mb-4">*/}
+            {/*        <Text*/}
+            {/*          variant={"label"}*/}
+            {/*          className="text-gray-700 text-center"*/}
+            {/*        >*/}
+            {/*          활성화 현황*/}
+            {/*        </Text>*/}
+            {/*        <div*/}
+            {/*          className={`w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0`}*/}
+            {/*        >*/}
+            {/*          <Home className="w-5 h-5" />*/}
+            {/*        </div>*/}
+            {/*      </div>*/}
+            {/*      <div className="relative h-40">*/}
+            {/*        {statusSummaryChartData.length > 0 ? (*/}
+            {/*          <ResponsiveContainer width="100%" height="100%">*/}
+            {/*            <PieChart>*/}
+            {/*              <Pie*/}
+            {/*                data={statusSummaryChartData}*/}
+            {/*                cx="40%"*/}
+            {/*                cy="50%"*/}
+            {/*                innerRadius={30}*/}
+            {/*                outerRadius={55}*/}
+            {/*                startAngle={90}*/}
+            {/*                endAngle={450}*/}
+            {/*                dataKey="value"*/}
+            {/*              >*/}
+            {/*                {statusSummaryChartData.map((entry, index) => (*/}
+            {/*                  <Cell key={`cell-${index}`} fill={entry.color} />*/}
+            {/*                ))}*/}
+            {/*              </Pie>*/}
+            {/*              <Legend*/}
+            {/*                verticalAlign="middle"*/}
+            {/*                align="right"*/}
+            {/*                layout="vertical"*/}
+            {/*                iconType="circle"*/}
+            {/*                iconSize={8}*/}
+            {/*                formatter={(value, entry) => (*/}
+            {/*                  <span className="text-xs text-gray-600">*/}
+            {/*                    {value} : {entry?.payload?.value}*/}
+            {/*                  </span>*/}
+            {/*                )}*/}
+            {/*                wrapperStyle={{*/}
+            {/*                  right: "0px",*/}
+            {/*                }}*/}
+            {/*              />*/}
+            {/*            </PieChart>*/}
+            {/*          </ResponsiveContainer>*/}
+            {/*        ) : (*/}
+            {/*          <div className="flex items-center justify-center h-full">*/}
+            {/*            <Text className="text-gray-400">데이터가 없습니다</Text>*/}
+            {/*          </div>*/}
+            {/*        )}*/}
+            {/*      </div>*/}
+            {/*    </CardContent>*/}
+            {/*  </Card>*/}
+            {/*</div>*/}
 
             {/* 하우스 입실 현황 */}
             <div>
