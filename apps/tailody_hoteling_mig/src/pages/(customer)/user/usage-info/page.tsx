@@ -11,11 +11,15 @@ import {
   deleteUseGroupRequest,
   getMyInfo,
   getMyUseGroupRequests,
+  getNodeCustomerUsing,
+  getNodeCustomerUsingDetail,
   patchMyInfo,
   postLogout,
   USAGES_REQUEST_STATUS_ENUM,
 } from "@repo/api";
 import { House, XIcon } from "lucide-react";
+import { calculateDuration } from "@/utils/calculageDuration.ts";
+import displayDateTime from "@/utils/displayDateTime.ts";
 
 interface UserInfoForm {
   name: string;
@@ -44,16 +48,33 @@ const CustomerUsageInfoPage = () => {
     showBack: false,
   });
 
-  const navigate = useNavigate();
+  const [nodeId, setNodeId] = useState<number | null>(null);
 
   const {
-    data: myInfo,
-    refetch: myInfoRefetch,
-    isLoading: isMyInfoLoading,
+    data: nodeList,
+    refetch: nodeListRefetch,
+    isLoading: isNodeListLoading,
   } = useQuery({
-    queryKey: ["getMyInfo"],
-    queryFn: getMyInfo,
+    queryKey: ["getNodeCustomerUsing"],
+    queryFn: () => getNodeCustomerUsing(),
   });
+
+  const {
+    data: nodeDetail,
+    refetch: nodeDetailRefetch,
+    isLoading: isNodeDetailoading,
+  } = useQuery({
+    queryKey: ["getNodeCustomerUsing", nodeId],
+    queryFn: () =>
+      getNodeCustomerUsingDetail({
+        pathParams: {
+          nodeId: nodeId || -1,
+        },
+      }),
+    enabled: !!nodeId,
+  });
+
+  const navigate = useNavigate();
 
   const { mutateAsync: modifiedMyinfo, isPending: isModifiPending } =
     useMutation({
@@ -63,7 +84,6 @@ const CustomerUsageInfoPage = () => {
           message: "내 정보 수정 완료",
           type: "success",
         });
-        myInfoRefetch();
       },
       onError: (error) => {
         toastMessage({
@@ -142,21 +162,11 @@ const CustomerUsageInfoPage = () => {
     handleSubmit,
   } = useForm<FormData>({
     mode: "all",
+    defaultValues: {
+      joinDate: "-",
+      usageTime: "-",
+    },
   });
-
-  console.log("isDirty", isDirty);
-
-  useEffect(() => {
-    if (myInfo?.success && myInfo.data) {
-      reset({
-        name: myInfo.data?.name,
-        phoneNumber: myInfo.data.phoneNumber,
-        emergencyContact: myInfo.data.emergencyContact,
-        joinDate: "-",
-        usageTime: "-",
-      });
-    }
-  }, [myInfo]);
 
   const { getInputError } = useInputError<FormData>({
     formError: errors,
@@ -171,10 +181,23 @@ const CustomerUsageInfoPage = () => {
     });
   };
 
-  const handleModify = () => {
-    console.log("수정하기 클릭");
-    // 수정 모드 활성화 로직
-  };
+  useEffect(() => {
+    if (nodeDetail?.success && nodeDetail.data) {
+      reset({
+        name: nodeDetail.data?.usageInfo.userInfo.name,
+        phoneNumber: nodeDetail.data.usageInfo.userInfo.phoneNumber,
+        emergencyContact: nodeDetail.data.usageInfo.userInfo.phoneNumber,
+        joinDate: displayDateTime(nodeDetail.data.usageInfo.checkInTime),
+        usageTime: calculateDuration(nodeDetail.data.usageInfo.checkInTime),
+      });
+    }
+  }, [nodeDetail]);
+
+  useEffect(() => {
+    if (nodeList?.data && nodeList.data[0] && nodeList.data[0].id) {
+      setNodeId(nodeList.data[0].id);
+    }
+  }, [nodeList]);
 
   const tabItems: TabItem[] = [
     {
