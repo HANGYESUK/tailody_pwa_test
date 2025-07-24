@@ -5,6 +5,12 @@ export enum METRIC_ENUM {
   DUST = "DUST",
 }
 
+export enum METRIC_STAT_ENUM {
+  AVG = "AVG",
+  MIN = "MIN",
+  MAX = "MAX",
+}
+
 export enum CONDITION_OPTION_TYPE {
   UPPER_BOUND = "UPPER_BOUND",
   LOWER_BOUND = "LOWER_BOUND",

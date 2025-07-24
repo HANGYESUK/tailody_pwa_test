@@ -109,15 +109,15 @@ const EnvSection = ({ nodeId, onClickBottomBtn }: EnvSectionProps) => {
       onSuccess: (data) => {
         // 받아온 데이터 처리
         if (data?.data) {
-          const metricData = data.data.data.metrics;
+          const metricDataArr = data.data.data.metrics;
           let hasErrors = false;
 
-          metricData.forEach((metric) => {
+          metricDataArr.forEach((metric) => {
             if (metric.stat_type === "avg") {
               updateNodeData({
                 metricType: metric.type,
                 isError: !!data?.data?.errorMessage,
-                value: metricData.value,
+                value: metric.value,
               });
             } else if (!metric.value) {
               hasErrors = true;
