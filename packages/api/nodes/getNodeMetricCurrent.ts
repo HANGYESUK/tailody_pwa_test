@@ -8,13 +8,10 @@ export interface GetNodeMetricCurrentPathParams {
 
 export interface GetNodeMetricCurrentResponse {
   metrics: {
+    stat_type: METRIC_STAT_ENUM;
     type: METRIC_ENUM;
     unit: string;
-    values: {
-      stat_type: METRIC_STAT_ENUM;
-      value: number;
-      timestamp: number;
-    }[];
+    value: number;
   }[];
   controlStatus: {
     ACTIVATE_FAN: boolean;
