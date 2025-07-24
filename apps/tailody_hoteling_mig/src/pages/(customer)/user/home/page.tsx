@@ -1,44 +1,63 @@
 import {
+  AirQuality,
   Button,
   Card,
   CustomTabs,
-  DogAction,
+  Humidity,
+  LoadingComponent,
+  Noise,
   TabItem,
+  Temperature,
   Text,
   User,
 } from "@repo/ui";
 import * as React from "react";
 import { ReactNode, useEffect, useState } from "react";
-import {
-  Bell,
-  ChevronRight,
-  Droplets,
-  Laugh,
-  Thermometer,
-  VolumeX,
-  Wind,
-} from "lucide-react";
+import { Bell, ChevronRight } from "lucide-react";
 import useHeader from "@/hook/useHeader.ts";
 import PetCard from "@/components/common/PetCard.tsx";
 import {
-  BREED_ENUM,
   GENDER_ENUM,
   getMyInfo,
-  HOUSE_STATUS_ENUM,
+  getNodeCustomerUsing,
+  getNodeCustomerUsingDetail,
+  getNodeSpecificData,
+  getPetDetail,
   METRIC_ENUM,
 } from "@repo/api";
 import { useNavigate } from "react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import CustomerMetricDrawer from "@/pages/(customer)/user/home/components/CustomerMetricDrawer.tsx";
+import CustomerHomeStreamingSection from "@/pages/(customer)/user/home/components/StreamSection.tsx";
+import displayDateTime from "@/utils/displayDateTime.ts";
+import { calculateDuration } from "@/utils/calculageDuration.ts";
 
 interface MetricCardProps {
-  title: string;
+  metricType: METRIC_ENUM;
+  nodeId?: number;
   Icon: ReactNode;
-  status?: HOUSE_STATUS_ENUM;
+  isError: boolean;
   onClickCard?: () => void;
 }
 
-const MetricCard = ({ title, Icon, status, onClickCard }: MetricCardProps) => {
+const MetricCard = ({
+  metricType,
+  nodeId,
+  Icon,
+  isError,
+  onClickCard,
+}: MetricCardProps) => {
+  const { data: nodeSpecificData, isLoading: isNodeSpecifiDataLoading } =
+    useQuery({
+      queryKey: ["nodeSpecificData", metricType, nodeId],
+      refetchInterval: 30000, // 30초마다 업데이트
+      queryFn: () =>
+        getNodeSpecificData({
+          pathParams: { nodeId: nodeId || -1, metricType },
+        }),
+      enabled: !!metricType && !!nodeId,
+    });
+
   return (
     <div
       className="flex items-center justify-between p-3 rounded-lg border-0"
@@ -50,16 +69,15 @@ const MetricCard = ({ title, Icon, status, onClickCard }: MetricCardProps) => {
     >
       <div className="flex items-center gap-2">
         <div>{Icon}</div>
-        <Text className="text-sm text-muted-foreground">{title}</Text>
+        <Text className="text-sm text-muted-foreground">
+          {nodeSpecificData?.data?.value.toFixed(1) || "-"}
+        </Text>
       </div>
       <div className="flex items-center gap-2">
-        <div>
-          <div
-            className={`p-1 rounded-lg ${status === HOUSE_STATUS_ENUM.NORMAL ? "bg-success-500" : "bg-danger-500"}`}
-          />
-        </div>
         <div className="flex items-center gap-2">
-          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+          <div
+            className={`p-1 rounded-lg ${!nodeSpecificData?.success ? "bg-danger-500" : "bg-success-500"}`}
+          />
           <ChevronRight
             width={20}
             height={20}
@@ -72,57 +90,50 @@ const MetricCard = ({ title, Icon, status, onClickCard }: MetricCardProps) => {
 };
 
 interface DeviceViewProps {
-  data: boolean;
-  onClickDevice: (selectMetricType: METRIC_ENUM) => void;
+  streamingUrl?: string;
+  houseName?: string;
+  isLoading: boolean;
+  children?: ReactNode;
 }
 
-const DeviceView = ({ data, onClickDevice }: DeviceViewProps) => {
+const DeviceView = ({
+  streamingUrl,
+  houseName,
+  isLoading,
+  children,
+}: DeviceViewProps) => {
   const navigate = useNavigate();
+
+  if (isLoading) {
+    return <LoadingComponent />;
+  }
 
   return (
     <div className="space-y-6">
-      {data ? (
+      {streamingUrl ? (
         <Card className="p-4">
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-semibold text-foreground">
-              프리미엄 하우스 3호(HGS_0905)
+              {houseName}
             </h3>
           </div>
 
           {/* 이미지 */}
-          <div className="w-full h-48 bg-muted rounded-lg mb-4 overflow-hidden">
-            <img
-              src="/api/placeholder/300/200"
-              alt="반려동물"
-              className="w-full h-full object-cover"
-            />
-          </div>
+          <CustomerHomeStreamingSection
+            isLoading={isLoading}
+            streamUrl={streamingUrl}
+          />
 
           {/* 센서 데이터 */}
-          <div className="grid grid-cols-2 gap-4">
-            <MetricCard
-              title={"24°C"}
-              Icon={<Thermometer className="w-4 h-4 text-muted-foreground" />}
-              onClickCard={() => onClickDevice(METRIC_ENUM.TEMPERATURE)}
-            />
-
-            <MetricCard
-              title={"55%"}
-              Icon={<Droplets className="w-4 h-4 text-muted-foreground" />}
-              onClickCard={() => onClickDevice(METRIC_ENUM.HUMIDITY)}
-            />
-
-            <MetricCard
-              title={"140dB"}
-              Icon={<VolumeX className="w-4 h-4 text-muted-foreground" />}
-              onClickCard={() => onClickDevice(METRIC_ENUM.NOISE)}
-            />
-
-            <MetricCard
-              title={"70um"}
-              Icon={<Wind className="w-4 h-4 text-muted-foreground" />}
-              onClickCard={() => onClickDevice(METRIC_ENUM.DUST)}
-            />
+          <div className="grid grid-cols-2 gap-4">{children}</div>
+          <div className="py-2">
+            <Button
+              variant="light"
+              size={"sm"}
+              onClick={() => navigate("/customer/chat")}
+            >
+              문의하기
+            </Button>
           </div>
         </Card>
       ) : (
@@ -154,9 +165,27 @@ const DeviceView = ({ data, onClickDevice }: DeviceViewProps) => {
   );
 };
 
-const PetsView = () => {
-  const [data, setData] = useState(false);
+interface PetsViewProps {
+  petId?: string;
+}
+
+const PetsView = ({ petId }: PetsViewProps) => {
   const navigate = useNavigate();
+
+  const {
+    data: petDetail,
+    isLoading: petDetailLoading,
+    refetch: petDetailRefetch,
+  } = useQuery({
+    queryKey: ["getPetDetail", petId],
+    queryFn: () => getPetDetail({ pathParams: { petId: petId } }),
+    enabled: !!petId,
+  });
+
+  if (!!petId && petDetailLoading) {
+    return <LoadingComponent />;
+  }
+
   return (
     <div
       className="space-y-4 rounded-lg overflow-hidden"
@@ -165,7 +194,7 @@ const PetsView = () => {
       }}
     >
       <Card className="p-4">
-        {data ? (
+        {petDetail ? (
           <>
             <div className="text-md text-left font-bold text-foreground mb-4">
               반려동물 정보
@@ -173,25 +202,27 @@ const PetsView = () => {
 
             {/* 반려동물 카드 */}
             <PetCard
-              name={"댕댕이"}
-              race={BREED_ENUM.DOG}
-              gender={GENDER_ENUM.MALE}
-              id={"123"}
-              buttonTitle={"상세보기"}
-              onClickBtn={() => null}
+              name={petDetail?.data?.name || "-"}
+              race={petDetail?.data?.breed.name || "-"}
+              gender={petDetail?.data?.gender || GENDER_ENUM.UNKNOWN}
+              image={petDetail?.data?.profileImageUrl}
+              id={petDetail?.data?.id || "-"}
+              buttonTitle={"관리로 이동"}
+              onClickBtn={() => navigate("/customer/pets-manage")}
             />
 
+            {/*TODO 추후 반려동물 지표 추가 되었을때 작업 예정 25.07.23*/}
             {/* 센서 정보 */}
-            <div className="grid grid-cols-2 gap-4 mt-4">
-              <MetricCard
-                title={"행동상태"}
-                Icon={<DogAction className="w-4 h-4 text-muted-foreground" />}
-              />
-              <MetricCard
-                title={"행동상태"}
-                Icon={<Laugh className="w-4 h-4 text-muted-foreground" />}
-              />
-            </div>
+            {/*<div className="grid grid-cols-2 gap-4 mt-4">*/}
+            {/*  <MetricCard*/}
+            {/*    title={"행동상태"}*/}
+            {/*    Icon={<DogAction className="w-4 h-4 text-muted-foreground" />}*/}
+            {/*  />*/}
+            {/*  <MetricCard*/}
+            {/*    title={"행동상태"}*/}
+            {/*    Icon={<Laugh className="w-4 h-4 text-muted-foreground" />}*/}
+            {/*  />*/}
+            {/*</div>*/}
           </>
         ) : (
           <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -212,7 +243,12 @@ const PetsView = () => {
   );
 };
 
-const UsageView = () => {
+interface UserViewProps {
+  joinedAt?: string;
+  usingTime?: string;
+}
+
+const UsageView = ({ joinedAt, usingTime }: UserViewProps) => {
   const {
     data: myInfo,
     refetch,
@@ -268,7 +304,7 @@ const UsageView = () => {
                   </div>
                   <div>
                     <Text size="sm" bold>
-                      -
+                      {joinedAt ? joinedAt : "-"}
                     </Text>
                   </div>
                 </div>
@@ -280,7 +316,7 @@ const UsageView = () => {
                   </div>
                   <div>
                     <Text size="xl" bold className="text-blue-700">
-                      -
+                      {usingTime ? usingTime : "-"}
                     </Text>
                   </div>
                 </div>
@@ -300,11 +336,6 @@ const UsageView = () => {
   );
 };
 
-const tabItems: TabItem[] = [
-  { value: "반려동물 정보", label: "반려동물 정보", content: <PetsView /> },
-  { value: "이용 정보", label: "이용 정보", content: <UsageView /> },
-];
-
 const CustomerHomePage = () => {
   const [activeTab, setActiveTab] = useState("반려동물 정보");
 
@@ -312,13 +343,88 @@ const CustomerHomePage = () => {
 
   const [isMetricDrawerOpen, setIsMetricDrawerOpen] = useState(false);
 
+  const [nodeId, setNodeId] = useState<number>();
+
   const { updateHeaderShow } = useHeader();
 
-  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const {
+    data: nodeList,
+    refetch: nodeListRefetch,
+    isLoading: isNodeListLoading,
+  } = useQuery({
+    queryKey: ["getNodeCustomerUsing"],
+    queryFn: () => getNodeCustomerUsing(),
+  });
+
+  const {
+    data: nodeDetail,
+    refetch: nodeDetailRefetch,
+    isLoading: isNodeDetailoading,
+  } = useQuery({
+    queryKey: ["getNodeCustomerUsing", nodeId],
+    queryFn: () =>
+      getNodeCustomerUsingDetail({
+        pathParams: {
+          nodeId: nodeId || -1,
+        },
+      }),
+    enabled: !!nodeId,
+  });
+
+  const tabItems: TabItem[] = [
+    {
+      value: "반려동물 정보",
+      label: "반려동물 정보",
+      content: <PetsView petId={nodeDetail?.data?.usageInfo.pet.id} />,
+    },
+    {
+      value: "이용 정보",
+      label: "이용 정보",
+      content: (
+        <UsageView
+          usingTime={
+            nodeDetail?.data?.usageInfo.checkInTime
+              ? calculateDuration(nodeDetail?.data?.usageInfo.checkInTime)
+              : "-"
+          }
+          joinedAt={
+            nodeDetail?.data?.usageInfo.checkInTime
+              ? displayDateTime(nodeDetail?.data?.usageInfo.checkInTime)
+              : "-"
+          }
+        />
+      ),
+    },
+  ];
+
+  const parsedMetricTypeIcon = (metricType: METRIC_ENUM) => {
+    switch (metricType) {
+      case METRIC_ENUM.TEMPERATURE:
+        return <Temperature width={16} height={16} />;
+      case METRIC_ENUM.HUMIDITY:
+        return <Humidity width={16} height={16} />;
+      case METRIC_ENUM.NOISE:
+        return <Noise width={16} height={16} />;
+      case METRIC_ENUM.DUST:
+        return <AirQuality width={16} height={16} />;
+    }
+  };
+
+  useEffect(() => {
+    if (nodeList?.data && nodeList.data[0] && nodeList.data[0].id) {
+      setNodeId(nodeList.data[0].id);
+    }
+  }, [nodeList]);
 
   useEffect(() => {
     updateHeaderShow(false);
   }, [updateHeaderShow]);
+
+  if (isNodeListLoading || isNodeDetailoading) {
+    <LoadingComponent fullScreen={true} />;
+  }
 
   return (
     <div className="bg-background">
@@ -331,21 +437,35 @@ const CustomerHomePage = () => {
             className="w-[110px] h-[60px] object-contain"
           />
         </div>
-        <Bell
-          className="w-6 h-6 text-muted-foreground"
-          onClick={() => navigate("/customer/alert")}
-        />
+        {/*TODO 알림 API 수정 이후 추가 예정 25.07.24*/}
+        {/*<Bell*/}
+        {/*  className="w-6 h-6 text-muted-foreground"*/}
+        {/*  onClick={() => navigate("/customer/alert")}*/}
+        {/*/>*/}
       </div>
 
       {/* 메인 컨텐츠 */}
       <div className="space-y-6">
         <DeviceView
-          data={false}
-          onClickDevice={(selctMetricType: METRIC_ENUM) => {
-            setIsMetricDrawerOpen(true);
-            setSelectMetric(selctMetricType);
-          }}
-        />
+          streamingUrl={nodeDetail?.data?.streamingUrl}
+          houseName={nodeDetail?.data?.house.displayName}
+          isLoading={isNodeListLoading}
+        >
+          {nodeDetail?.data?.sensors.map((metric) => {
+            return (
+              <MetricCard
+                metricType={metric.metricType}
+                nodeId={nodeId}
+                Icon={parsedMetricTypeIcon(metric.metricType)}
+                onClickCard={() => {
+                  setIsMetricDrawerOpen(true);
+                  setSelectMetric(metric.metricType);
+                }}
+                isError={metric.connected}
+              />
+            );
+          })}
+        </DeviceView>
 
         <div className="mt-2">
           {/* 탭 메뉴 */}
@@ -358,14 +478,24 @@ const CustomerHomePage = () => {
           />
         </div>
       </div>
-      {isMetricDrawerOpen && selectMetric && (
-        <CustomerMetricDrawer
-          open={isMetricDrawerOpen}
-          onClose={() => setIsMetricDrawerOpen(false)}
-          type={selectMetric}
-          title={"지표"}
-        />
-      )}
+
+      {/*TODO 드롭모달 로딩 개선(아래에서만 로딩이 나오고 있음 -> 전체화면으로 변경) 25.07.23*/}
+      {nodeDetail?.data?.usageInfo &&
+        isMetricDrawerOpen &&
+        selectMetric &&
+        !!nodeId && (
+          <CustomerMetricDrawer
+            nodeId={nodeId}
+            initStartDate={nodeDetail?.data?.usageInfo.checkInTime}
+            metricType={selectMetric}
+            open={isMetricDrawerOpen}
+            onClose={() => {
+              setIsMetricDrawerOpen(false);
+            }}
+            type={selectMetric}
+            title={"지표"}
+          />
+        )}
     </div>
   );
 };
