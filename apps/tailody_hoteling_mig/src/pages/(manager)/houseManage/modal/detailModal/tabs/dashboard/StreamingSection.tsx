@@ -6,10 +6,12 @@ import { Button, Card, Text } from "@repo/ui";
 import * as React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Hls, { ErrorTypes, Events } from "hls.js";
+import { HouseDetailTabValues } from "@/pages/(manager)/houseManage/modal/detailModal/HouseDetailModal.tsx";
 
 interface StreamingSectionProps {
   isLoading: boolean;
   streamUrl?: string | null;
+  onClickBottomBtn: () => void;
 }
 
 type StreamStatus =
@@ -26,7 +28,11 @@ interface StreamError {
   message: string;
 }
 
-const StreamingSection = ({ isLoading, streamUrl }: StreamingSectionProps) => {
+const StreamingSection = ({
+  isLoading,
+  streamUrl,
+  onClickBottomBtn,
+}: StreamingSectionProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const [streamStatus, setStreamStatus] = useState<StreamStatus>("idle");
@@ -93,54 +99,6 @@ const StreamingSection = ({ isLoading, streamUrl }: StreamingSectionProps) => {
 
     const health = Math.min(100, (bufferLength / 10) * 100); // 10초를 100%로 계산
     setBufferInfo({ length: bufferLength, health });
-  }, []);
-
-  // HLS 에러 처리
-  const handleHlsError = useCallback((event: any, data: any) => {
-    console.error("[HLS] Error:", data);
-
-    const errorInfo: StreamError = {
-      type: data.type,
-      details: data.details,
-      message: data.reason || "Unknown error",
-    };
-
-    setError(errorInfo);
-
-    if (data.fatal) {
-      switch (data.type) {
-        case ErrorTypes.NETWORK_ERROR:
-          console.log("[HLS] 네트워크 에러 - 재시도 중...");
-          setStreamStatus("loading");
-
-          // 3초 후 재시도
-          setTimeout(() => {
-            if (hlsRef.current) {
-              hlsRef.current.startLoad();
-            }
-          }, 3000);
-          break;
-
-        case ErrorTypes.MEDIA_ERROR:
-          console.log("[HLS] 미디어 에러 - 복구 시도 중...");
-          setStreamStatus("loading");
-
-          if (hlsRef.current) {
-            hlsRef.current.recoverMediaError();
-          }
-          break;
-
-        default:
-          console.error("[HLS] 복구 불가능한 에러");
-          setStreamStatus("error");
-
-          if (hlsRef.current) {
-            hlsRef.current.destroy();
-            hlsRef.current = null;
-          }
-          break;
-      }
-    }
   }, []);
 
   // HLS 스트림 초기화 - 의존성 최소화
@@ -695,6 +653,13 @@ const StreamingSection = ({ isLoading, streamUrl }: StreamingSectionProps) => {
                 )}
               </>
             )}
+            <Button
+              variant="light"
+              size="sm"
+              onClick={() => onClickBottomBtn()}
+            >
+              상세보기
+            </Button>
           </div>
         </div>
 

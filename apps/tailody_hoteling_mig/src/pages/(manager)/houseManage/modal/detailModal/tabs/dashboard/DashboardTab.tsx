@@ -32,6 +32,7 @@ const DashboardTab = ({ nodeId, onChangeTab }: DashboardTabProps) => {
       <StreamingSection
         isLoading={isNodeDetailLoading}
         streamUrl={nodeDetail?.data?.streamingUrl}
+        onClickBottomBtn={() => onChangeTab("pet-manage")}
       />
 
       {/* 상단 우측: 현재 입실 반려동물 */}
