@@ -394,6 +394,7 @@ const EnvCard = ({
     <Card
       className="env-card"
       status={isSuccess ? "success" : "error"}
+      style={{ maxHeight: "80px" }}
       isLoading={
         isNodeSpecifiDataLoading &&
         isActive &&

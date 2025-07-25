@@ -17,11 +17,15 @@ const getMetricLabel = (alertType: NOTICE_ENUM) => {
   }
 };
 
-const AlertSection = () => {
+interface AlertSectionProps {
+  nodeId: number;
+}
+
+const AlertSection = ({ nodeId }: AlertSectionProps) => {
   const { data: notificationList, isLoading: isNotificationListLoading } =
     useQuery({
-      queryKey: ["getNotifications"],
-      queryFn: () => getNotifications({ read: false }),
+      queryKey: ["getNotifications", nodeId],
+      queryFn: () => getNotifications({ read: false, nodeId: nodeId }),
     });
   return (
     <Card
@@ -35,7 +39,7 @@ const AlertSection = () => {
       </div>
 
       <div className="flex-1 px-4 pb-4 min-h-0 overflow-y-auto">
-        <div className="space-y-3 h-full w-full">
+        <div className="space-y-3 h-full w-full" style={{ maxHeight: "300px" }}>
           {!!notificationList?.data &&
           notificationList.data.content?.length > 0 ? (
             notificationList?.data?.content.map((alert) => (
