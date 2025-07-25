@@ -458,11 +458,13 @@ const ManagerChatManagePage = () => {
                       >
                         <div className="flex-1 flex flex-col justify-start items-start gap-2">
                           <div>
-                            <Text variant="label">{item.customer.name}</Text>
+                            <Text variant="label">
+                              {!!item.customer ? item.customer.name : "미정"}
+                            </Text>
                           </div>
                           <div>
                             <Text variant="secondary" className="font-medium">
-                              {`담당자 : ${item.manager.id ? item.manager.name : "미정"}`}
+                              {`담당자 : ${!!item.manager ? item.manager.name : "미정"}`}
                             </Text>
                           </div>
                         </div>
