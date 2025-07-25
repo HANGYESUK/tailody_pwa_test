@@ -167,11 +167,14 @@ const NotificationItem = (props: GetNotificationsContent) => {
         return "경고";
       case NOTICE_ENUM.CRITICAL:
         return "위험";
+      case NOTICE_ENUM.PERSISTENT_WARNING:
+        return "지속 경고";
+      case NOTICE_ENUM.RESOLVED:
+        return "조치 완료";
       default:
         return "알 수 없음";
     }
   };
-
   const parsedNoticeToStatus = (alertType: NOTICE_ENUM) => {
     switch (alertType) {
       case NOTICE_ENUM.INFO:
@@ -180,8 +183,12 @@ const NotificationItem = (props: GetNotificationsContent) => {
         return "warning";
       case NOTICE_ENUM.CRITICAL:
         return "error";
-      default:
+      case NOTICE_ENUM.PERSISTENT_WARNING:
+        return "warning";
+      case NOTICE_ENUM.RESOLVED:
         return "success";
+      default:
+        return "error";
     }
   };
 
@@ -208,10 +215,23 @@ const NotificationItem = (props: GetNotificationsContent) => {
           border: "border-red-100",
           text: "text-red-500",
         };
-      default:
+      case NOTICE_ENUM.PERSISTENT_WARNING:
+        return {
+          bg: "bg-yellow-100",
+          border: "border-yellow-100",
+          text: "text-yellow-500",
+        };
+      case NOTICE_ENUM.RESOLVED:
         return {
           bg: "bg-blue-100",
           border: "border-blue-100",
+          text: "text-blue-500",
+        };
+
+      default:
+        return {
+          bg: "bg-gray-100",
+          border: "border-gray-100",
           text: "text-blue-500",
         };
     }
