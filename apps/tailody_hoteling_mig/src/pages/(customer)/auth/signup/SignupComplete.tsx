@@ -44,8 +44,8 @@ const CustomerSignUpComplete = () => {
           {/*>*/}
           {/*  랜딩페이지로 이동*/}
           {/*</Button>*/}
-          <Button onClick={() => navigate("/")} size={"lg"}>
-            로그인 하러가기
+          <Button onClick={() => navigate("/customer/home")} size={"lg"}>
+            대시보드 화면으로 이동
           </Button>
         </div>
       </div>
