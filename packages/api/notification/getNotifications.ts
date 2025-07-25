@@ -10,7 +10,7 @@ import {
 import { APIResponse } from "@api/@types";
 
 export interface GetNotificationsQueryParams {
-  nodeId?: string;
+  nodeId?: number;
   metricType?: METRIC_ENUM;
   controlType?: CONTROL_ENUM;
   read?: boolean;

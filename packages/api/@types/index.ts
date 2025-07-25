@@ -7,3 +7,4 @@ export * from "./api";
 export * from "./chat";
 export * from "./admin/user";
 export * from "./usages";
+export * from "./detection";
