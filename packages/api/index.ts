@@ -2,6 +2,7 @@ export * from "./@fileUpload/index";
 export * from "./admin/index";
 export * from "./auth/index";
 export * from "./chat/index";
+export * from "./detection/index";
 export * from "./group/index";
 export * from "./house-usages/index";
 export * from "./houses/index";

@@ -59,7 +59,7 @@ const DashboardTab = ({ nodeId, onChangeTab }: DashboardTabProps) => {
       />
 
       {/* 하단 우측: 최근 알림 */}
-      <AlertSection />
+      <AlertSection nodeId={nodeId} />
     </div>
   );
 };

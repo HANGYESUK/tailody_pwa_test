@@ -27,7 +27,7 @@ import {
 } from "@repo/api";
 import { useNavigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import CustomerMetricDrawer from "@/pages/(customer)/user/home/components/CustomerMetricDrawer.tsx";
+import CustomerMetricDrawer from "@/pages/(customer)/user/home/components/metric/CustomerMetricDrawer.tsx";
 import CustomerHomeStreamingSection from "@/pages/(customer)/user/home/components/StreamSection.tsx";
 import displayDateTime from "@/utils/displayDateTime.ts";
 import { calculateDuration } from "@/utils/calculageDuration.ts";
@@ -58,19 +58,35 @@ const MetricCard = ({
       enabled: !!metricType && !!nodeId,
     });
 
+  const getUnitByMetricType = (value?: number, metricType?: METRIC_ENUM) => {
+    if (!value) return "-";
+
+    const fixValue = value.toFixed(1);
+
+    switch (metricType) {
+      case METRIC_ENUM.TEMPERATURE:
+        return `${fixValue}°C`;
+      case METRIC_ENUM.HUMIDITY:
+        return `${fixValue}%`;
+      case METRIC_ENUM.NOISE:
+        return `${fixValue}dB`;
+      case METRIC_ENUM.DUST:
+        return `${fixValue}μg/m³`;
+      default:
+        return "-";
+    }
+  };
+
   return (
     <div
-      className="flex items-center justify-between p-3 rounded-lg border-0"
-      style={{
-        backgroundColor: "rgba(218, 218, 218, 0.25)",
-        boxShadow: "0px 1px 3px rgba(0, 0, 0, 0.25)",
-      }}
+      className="flex items-center justify-between p-3 bg-gray-100 rounded-lg border-0 shadow-md"
       onClick={onClickCard}
     >
       <div className="flex items-center gap-2">
         <div>{Icon}</div>
         <Text className="text-sm text-muted-foreground">
-          {nodeSpecificData?.data?.value.toFixed(1) || "-"}
+          {getUnitByMetricType(nodeSpecificData?.data?.value, metricType) ||
+            "-"}
         </Text>
       </div>
       <div className="flex items-center gap-2">
@@ -347,7 +363,7 @@ const CustomerHomePage = () => {
 
   const { updateHeaderShow } = useHeader();
 
-  const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const {
     data: nodeList,
@@ -437,11 +453,10 @@ const CustomerHomePage = () => {
             className="w-[110px] h-[60px] object-contain"
           />
         </div>
-        {/*TODO 알림 API 수정 이후 추가 예정 25.07.24*/}
-        {/*<Bell*/}
-        {/*  className="w-6 h-6 text-muted-foreground"*/}
-        {/*  onClick={() => navigate("/customer/alert")}*/}
-        {/*/>*/}
+        <Bell
+          className="w-6 h-6 text-muted-foreground"
+          onClick={() => navigate("/customer/alert")}
+        />
       </div>
 
       {/* 메인 컨텐츠 */}

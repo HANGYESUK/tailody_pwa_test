@@ -74,6 +74,15 @@ const CustomerUsageInfoPage = () => {
     enabled: !!nodeId,
   });
 
+  const {
+    data: myInfo,
+    refetch,
+    isLoading,
+  } = useQuery({
+    queryKey: ["getMyInfo"],
+    queryFn: getMyInfo,
+  });
+
   const navigate = useNavigate();
 
   const { mutateAsync: modifiedMyinfo, isPending: isModifiPending } =
@@ -182,11 +191,18 @@ const CustomerUsageInfoPage = () => {
   };
 
   useEffect(() => {
+    if (myInfo?.success && myInfo.data) {
+      reset({
+        name: myInfo.data.name,
+        phoneNumber: myInfo.data.phoneNumber,
+        emergencyContact: myInfo.data.emergencyContact,
+      });
+    }
+  }, [myInfo]);
+
+  useEffect(() => {
     if (nodeDetail?.success && nodeDetail.data) {
       reset({
-        name: nodeDetail.data?.usageInfo.userInfo.name,
-        phoneNumber: nodeDetail.data.usageInfo.userInfo.phoneNumber,
-        emergencyContact: nodeDetail.data.usageInfo.userInfo.phoneNumber,
         joinDate: displayDateTime(nodeDetail.data.usageInfo.checkInTime),
         usageTime: calculateDuration(nodeDetail.data.usageInfo.checkInTime),
       });
@@ -223,13 +239,7 @@ const CustomerUsageInfoPage = () => {
               휴대전화 번호
             </Text>
             <Input
-              {...register("phoneNumber", {
-                required: "휴대전화 번호는 필수 입력입니다.",
-                pattern: {
-                  value: /^010\d{8}$/,
-                  message: "올바른 휴대전화 번호를 입력해주세요.",
-                },
-              })}
+              {...register("phoneNumber")}
               disabled={true}
               status={getInputError("phoneNumber")}
               placeholder="휴대전화 번호를 입력해 주세요"
