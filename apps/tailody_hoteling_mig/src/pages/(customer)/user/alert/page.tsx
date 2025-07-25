@@ -11,14 +11,14 @@ import {
 import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import useHeader from "@/hook/useHeader.ts";
 import {
+  CONTROL_ENUM,
   deleteNotification,
   getNotifications,
+  METRIC_ENUM,
   putReadNotification,
 } from "@repo/api";
-import { METRIC_ENUM, CONTROL_ENUM } from "@repo/api";
-import mockNotificationData from "@/constants/NOTIFICATION_MOCKDATA.ts";
-import CustomerAlertItem from "@/pages/(customer)/user/alert/components/CustomerAlertItem.tsx";
-import { AlertData } from "@/@types/alert.ts";
+import { useMyGroups } from "@/hook/useMyGroups.ts";
+import NotificationItem from "@/components/feature/notification/NotificationItem.tsx";
 
 // 스켈레톤 UI를 위한 배열
 const SKELETON_ARR = [0, 1, 2, 3, 4];
@@ -47,21 +47,18 @@ const CustomerAlertListPage = () => {
   });
 
   const {
-    data: notificationsData,
+    data: recentNotifications,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    isLoading: notificationsLoading,
-    refetch,
+    isLoading: isRecentNotificationsLoading,
+    refetch: recentNotificationsRefetch,
   } = useInfiniteQuery({
-    queryKey: ["infiniteNotifications", searchQuery],
+    queryKey: ["infiniteNotifications"],
     queryFn: async ({ pageParam = 0 }) => {
       const response = await getNotifications({
-        nodeId: searchQuery.nodeId as string,
-        metricType: searchQuery.metricType as METRIC_ENUM,
-        controlType: searchQuery.controlType as CONTROL_ENUM,
         page: pageParam,
-        size: PAGE_SIZE,
+        size: 10,
       });
       return response.data;
     },
@@ -69,6 +66,7 @@ const CustomerAlertListPage = () => {
       if (lastPage) {
         return lastPage?.last ? undefined : lastPage?.pageNumber + 1;
       }
+      return undefined;
     },
     initialPageParam: 0,
   });
@@ -83,7 +81,7 @@ const CustomerAlertListPage = () => {
           message: "메세지 확인 완료",
           type: "success",
         });
-        refetch();
+        recentNotificationsRefetch();
       },
     });
 
@@ -96,138 +94,17 @@ const CustomerAlertListPage = () => {
           message: "메세지 삭제 완료",
           type: "success",
         });
-        refetch();
+        recentNotificationsRefetch();
       },
     });
 
-  // 샘플 알림 데이터
-  const alertData: AlertData[] = [
-    {
-      id: 1, // 알림 id값
-      message: "온도 상한 위험 초과", // 알림 title
-      currentStatus: "발생", // 현재 알림 단계(발생, 조치, 완료)
-      isRead: false, // 읽음 상태
-      stages: [
-        // 알림 단계별 상세 내용
-        {
-          status: "발생", // 알림 단계
-          time: "방금 · 12:30", // 알림 발생 시간
-          // 알림 메세지
-          description:
-            "온도 센서가 위험 수준(30°C)을 초과했습니다. 즉시 확인이 필요합니다.",
-          completed: true, // 해당 단계 발생 여부
-        },
-        {
-          status: "조치",
-          time: "",
-          description: "온도 조절 시스템 점검 및 조치 예정",
-          completed: false,
-        },
-        {
-          status: "완료",
-          time: "",
-          description: "온도가 정상 범위로 복구됨",
-          completed: false,
-        },
-      ],
-    },
-    {
-      id: 2,
-      message: "온도 상한 위험 초과",
-      currentStatus: "조치",
-      isRead: true,
-      stages: [
-        {
-          status: "발생",
-          time: "11:30",
-          description: "온도 센서가 위험 수준(31°C)을 초과했습니다.",
-          completed: true,
-        },
-        {
-          status: "조치",
-          time: "12:00",
-          description:
-            "기술팀이 현장에 출동하여 온도 조절 시스템을 점검 중입니다.",
-          completed: true,
-        },
-        {
-          status: "완료",
-          time: "",
-          description: "온도가 정상 범위로 복구됨",
-          completed: false,
-        },
-      ],
-    },
-    {
-      id: 3,
-      message: "온도 상한 위험 초과",
-      currentStatus: "완료",
-      isRead: false,
-      stages: [
-        {
-          status: "발생",
-          time: "2시간 전 · 10:30",
-          description: "온도 센서가 위험 수준(29°C)을 초과했습니다.",
-          completed: true,
-        },
-        {
-          status: "조치",
-          time: "1시간 전 · 11:30",
-          description: "냉각 시스템을 재시작하여 온도 조절을 시작했습니다.",
-          completed: true,
-        },
-        {
-          status: "완료",
-          time: "30분 전 · 12:00",
-          description: "온도가 정상 범위(24°C)로 복구되었습니다.",
-          completed: true,
-        },
-      ],
-    },
-    {
-      id: 4,
-      message: "습도 하한 위험 초과",
-      currentStatus: "발생",
-      isRead: false,
-      stages: [
-        {
-          status: "발생",
-          time: "방금 · 12:35",
-          description:
-            "습도가 적정 수준(30%) 이하로 떨어졌습니다. 현재 습도: 25%",
-          completed: true,
-        },
-        {
-          status: "조치",
-          time: "",
-          description: "가습기 시스템 점검 및 작동 예정",
-          completed: false,
-        },
-        {
-          status: "완료",
-          time: "",
-          description: "습도가 정상 범위로 복구됨",
-          completed: false,
-        },
-      ],
-    },
-  ];
+  // 모든 알림 데이터 합치기
+  const allNotifications = useMemo(() => {
+    if (!recentNotifications) return [];
+    return recentNotifications.pages.flatMap((page) => page?.content || []);
+  }, [recentNotifications]);
 
-  // Flatten notification data from all pages
-
-  const allNotifications = mockNotificationData;
-
-  // const allNotifications = useMemo(() => {
-  //   if (!notificationsData) return [];
-  //   return notificationsData.pages.flatMap((page.tsx) => page.tsx?.content || []);
-  // }, [notificationsData]);
-
-  // Loading state
-  const isLoading = useMemo(() => {
-    return notificationsLoading;
-  }, [notificationsLoading]);
-
-  // Intersection Observer for infinite scroll
+  // 최근 알림 무한 스크롤
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -252,12 +129,12 @@ const CustomerAlertListPage = () => {
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   useEffect(() => {
-    refetch();
+    recentNotificationsRefetch();
   }, [searchQuery]);
 
   // Render notification list
   const renderNotificationList = () => {
-    if (isLoading || isReadNotiPending || isDelNotiPending) {
+    if (isRecentNotificationsLoading || isReadNotiPending || isDelNotiPending) {
       return SKELETON_ARR.map((index) => (
         <Card key={index} skeletonProps={{ height: 82 }} isLoading={true}>
           <CardContent className="py-2 px-4">
@@ -287,49 +164,11 @@ const CustomerAlertListPage = () => {
 
     return (
       <>
-        {alertData.map((alert) => {
-          return <CustomerAlertItem alert={alert} key={alert.id} />;
+        {allNotifications.map((alert) => {
+          return <NotificationItem {...alert} key={alert.id} />;
         })}
       </>
     );
-
-    // return allNotifications.map((alert, index) => (
-    //   <Card
-    //     key={`${alert.id}-${index}`}
-    //     status={getCardStatus(alert.type)}
-    //     onClick={async () => await readNotification(`${alert.id}`)}
-    //   >
-    //     <CardContent className="py-2 px-4">
-    //       <div className="flex items-center justify-between mb-2">
-    //         <CardTitle>
-    //           <Text className={"font-bold"}>
-    //             {parsedSourceType(alert.sourceType)}
-    //           </Text>
-    //         </CardTitle>
-    //         <IoMdClose
-    //           className="text-gray-400 cursor-pointer"
-    //           onClick={(e) => {
-    //             e.stopPropagation();
-    //             deleNotification(`${alert.id}`);
-    //           }}
-    //         />
-    //       </div>
-    //       <CardDescription className="text-sm text-gray-700 whitespace-pre-line">
-    //         <Text variant={"secondary"} className={"text-xs"}>
-    //           {alert.message}
-    //         </Text>
-    //       </CardDescription>
-    //       <div className="flex items-center justify-between mt-1">
-    //         <p className="text-xs text-gray-500">
-    //           {displayDateTime(alert.createdAt)}
-    //         </p>
-    //         <p className="text-xs text-gray-500">
-    //           {alert.read ? "읽음" : "읽지않음"}
-    //         </p>
-    //       </div>
-    //     </CardContent>
-    //   </Card>
-    // ));
   };
 
   return (
