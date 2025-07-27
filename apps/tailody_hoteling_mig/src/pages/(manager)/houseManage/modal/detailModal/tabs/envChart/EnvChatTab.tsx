@@ -2,27 +2,12 @@ import { Card, Text } from "@repo/ui";
 import React from "react";
 import EnvChart from "./EnvChart.tsx";
 import { METRIC_ENUM } from "@repo/api";
-import { useQuery } from "@tanstack/react-query";
-import { getNodeDetail, getNodeDetailByGroupId } from "@repo/api";
-import { useAllGroups } from "@/hook/useAllGroups.ts";
 
 interface EnvChatTabProps {
   nodeId: number;
 }
 
 const EnvChatTab = ({ nodeId }: EnvChatTabProps) => {
-  const { selectedGroup } = useAllGroups();
-
-  const { data: nodeDetail, isLoading: isNodeDetailLoading } = useQuery({
-    queryKey: ["getNodeDetailByGroupId", nodeId, selectedGroup],
-    queryFn: () =>
-      getNodeDetailByGroupId({
-        pathParams: { nodeId },
-        queryParams: { groupId: selectedGroup?.id || -1 },
-      }),
-    enabled: selectedGroup?.id !== undefined,
-  });
-
   return (
     <div className="grid grid-cols-2 gap-4 h-full min-h-0">
       {/* 온도 상태 */}
