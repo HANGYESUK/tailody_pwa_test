@@ -14,6 +14,7 @@ import { postPhoneLogin } from "@repo/api";
 import { useNavigate } from "react-router";
 import { Link } from "react-router-dom";
 import useHeader from "@/hook/useHeader.ts";
+import { Loader2 } from "lucide-react";
 
 interface LoginFormType {
   isSavedId: boolean;
@@ -41,7 +42,7 @@ const CustomerLoginPage = () => {
     },
   });
 
-  const { mutateAsync: loginMutate } = useMutation({
+  const { mutateAsync: loginMutate, isPending } = useMutation({
     mutationFn: postPhoneLogin,
   });
 
@@ -121,14 +122,20 @@ const CustomerLoginPage = () => {
             {/*  defaultChecked={!!localStorage.getItem("userId")}*/}
             {/*/>*/}
 
-            <Button size={"lg"} type="submit" form={"loginForm"}>
-              로그인
+            <Button
+              size={"lg"}
+              type="submit"
+              form={"loginForm"}
+              isLoading={isPending}
+            >
+              {isPending ? <Loader2 className={"animate-spin"} /> : "로그인"}
             </Button>
 
             <Button
               size={"lg"}
               variant={"outline"}
               onClick={() => navigate("/customer/auth/signup")}
+              isLoading={isPending}
             >
               회원가입
             </Button>

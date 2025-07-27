@@ -6,6 +6,11 @@ export type PostDetectionControlPathParams = {
   detectionId: string;
 };
 
+export type PostDetectionControlBodyParams = {
+  status: DETECTION_STATUS_ENUM;
+  comment: string;
+};
+
 export type PostDetectionControlResponse = {
   id: string;
   nodeId: number;
@@ -22,12 +27,14 @@ export type PostDetectionControlResponse = {
 };
 export default async function postDetectionControl({
   pathParams,
+  bodyParams,
 }: RequestParamsType<
   PostDetectionControlPathParams,
-  unknown,
+  PostDetectionControlBodyParams,
   unknown
 >): Promise<APIResponse<PostDetectionControlResponse>> {
   return apiClient.post<PostDetectionControlResponse>(
     `/api/v1/anomaly-detections/${pathParams?.detectionId}/control`,
+    bodyParams,
   );
 }

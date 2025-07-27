@@ -10,9 +10,13 @@ import displayDateTime from "@/utils/displayDateTime.ts";
 
 interface EscalationAlertItemProps {
   detectionId: string;
+  onClick?: () => void;
 }
 
-const EscalationAlertItem = ({ detectionId }: EscalationAlertItemProps) => {
+const EscalationAlertItem = ({
+  detectionId,
+  onClick,
+}: EscalationAlertItemProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const {

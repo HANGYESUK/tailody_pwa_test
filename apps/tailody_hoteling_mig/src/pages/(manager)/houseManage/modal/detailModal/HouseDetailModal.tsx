@@ -8,6 +8,7 @@ import PetManageTab from "@/pages/(manager)/houseManage/modal/detailModal/tabs/p
 import AlertManageTab from "@/pages/(manager)/houseManage/modal/detailModal/tabs/alertManage/AlertManageTab.tsx";
 import UsageHistoryTab from "@/pages/(manager)/houseManage/modal/detailModal/tabs/usageHistory/UsageHistoryTab.tsx";
 import ControlManageTab from "@/pages/(manager)/houseManage/modal/detailModal/tabs/controlManage/ControlManageTab.tsx";
+import DetectionTab from "@/pages/(manager)/houseManage/modal/detailModal/tabs/detection/DetectionTab.tsx";
 
 export interface HouseDetailModalProps {
   open: boolean;
@@ -41,6 +42,7 @@ const HouseDetailModal = ({
     petManage: "pet-manage",
     alertManage: "alert-manage",
     usageHistory: "usage-history",
+    detection: "detection",
   };
 
   // 기본 탭 설정 (URL 파라미터 또는 dashboard)
@@ -72,6 +74,7 @@ const HouseDetailModal = ({
       "alert-manage": "alertManage",
       "usage-history": "usageHistory",
       "house-control": "houseControl",
+      detection: "detection",
     };
 
     const urlSegment = tabToUrlMapping[tabValue] || "dashboard";
@@ -117,6 +120,11 @@ const HouseDetailModal = ({
       value: "usage-history",
       label: "이용내역",
       content: <UsageHistoryTab houseId={houseId} />,
+    },
+    {
+      value: "detection",
+      label: "이상치 감지",
+      content: <DetectionTab nodeId={nodeId} />,
     },
   ];
 
