@@ -19,4 +19,5 @@ export type {
 export type {
   PostDetectionControlResponse,
   PostDetectionControlPathParams,
+  PostDetectionControlBodyParams,
 } from "./postDetectionControl";
