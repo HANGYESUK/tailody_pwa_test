@@ -21,9 +21,9 @@ import RequestConfirmModal, {
 export interface REQUEST_SEARCH_FORM_TYPE {
   startDate?: string | null;
   endDate?: string | null;
-  requesterId?: number | null;
+  phoneNumber?: string | null;
+  name?: string | null;
   status?: USAGES_REQUEST_STATUS_ENUM | null;
-  petId?: string | null;
 }
 const ManagerRequestManagePage = () => {
   const { selectedGroup } = useAllGroups();
@@ -36,9 +36,6 @@ const ManagerRequestManagePage = () => {
   // react-hook-form 설정
   const { handleSubmit, register, reset } = useForm<REQUEST_SEARCH_FORM_TYPE>({
     mode: "onSubmit",
-    defaultValues: {
-      status: USAGES_REQUEST_STATUS_ENUM.PENDING,
-    },
   });
 
   // 검색 바
@@ -196,7 +193,7 @@ const ManagerRequestManagePage = () => {
       title: "사용자 이름",
       render: (data) => (
         <div className="text-sm font-medium text-gray-900">
-          {data.groupName}
+          {data.requesterName}
         </div>
       ),
     },
@@ -204,7 +201,7 @@ const ManagerRequestManagePage = () => {
       key: "phoneNumber",
       title: "연락처",
       render: (data) => (
-        <div className="text-sm text-gray-900">{data.requesterName}</div>
+        <div className="text-sm text-gray-900">{data.groupName}</div>
       ),
     },
     {
@@ -353,16 +350,16 @@ const ManagerRequestManagePage = () => {
     reset({
       startDate: null,
       endDate: null,
-      requesterId: null,
+      name: null,
       status: null,
-      petId: null,
+      phoneNumber: null,
     });
     setSearchQuery({
       startDate: null,
       endDate: null,
-      requesterId: null,
+      name: null,
       status: null,
-      petId: null,
+      phoneNumber: null,
     });
     setPage(0); // 초기화 시 첫 페이지로 이동
   };
@@ -392,14 +389,14 @@ const ManagerRequestManagePage = () => {
               label: "사용자 휴대전화",
               type: "input",
               config: {
-                ...register("requesterId"),
+                ...register("phoneNumber"),
               },
             },
             name: {
-              label: "반려동물 아이디",
+              label: "이름",
               type: "input",
               config: {
-                ...register("petId"),
+                ...register("name"),
               },
             },
           }}
