@@ -12,6 +12,7 @@ import {
   Condition,
   DETECTION_STATUS_ENUM,
   getDetections,
+  GetDetectionsContent,
   postDetectionControl,
 } from "@repo/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -105,6 +106,19 @@ const DetectionTab = ({ nodeId }: DetectionTabProps) => {
     },
   });
 
+  const handleClickDetection = (detection: GetDetectionsContent) => {
+    if (detection.status === DETECTION_STATUS_ENUM.RESOLVED) {
+      toastMessage({
+        message: "이미 조치완료된 감지입니다.",
+        type: "warning",
+      });
+    } else {
+      setValue("name", detection.conditionName);
+      setValue("detectionId", detection.id);
+      setIsFormVisible(true);
+    }
+  };
+
   // 폼 초기화
   const resetForm = () => {
     reset();
@@ -151,18 +165,21 @@ const DetectionTab = ({ nodeId }: DetectionTabProps) => {
             ) : detections?.data && detections?.data?.content?.length > 0 ? (
               <>
                 {detections?.data?.content.map((detection) => (
-                  <div
-                    onClick={() => {
-                      setValue("name", detection.conditionName);
-                      setValue("detectionId", detection.id);
-                      setIsFormVisible(true);
-                    }}
-                    className={`${watch("detectionId") === detection.id ? "border border-primary rounded" : ""}`}
-                  >
-                    <EscalationAlertItem
-                      key={detection.id}
-                      detectionId={detection.id}
-                    />
+                  <div className={"flex justify-between items-center"}>
+                    <div className={"flex-1"}>
+                      <EscalationAlertItem
+                        key={detection.id}
+                        detectionId={detection.id}
+                      />
+                    </div>
+                    <div>
+                      <Button
+                        variant={"ghost"}
+                        onClick={() => handleClickDetection(detection)}
+                      >
+                        조치
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </>

@@ -110,7 +110,6 @@ const EnvSection = ({ nodeId, onClickBottomBtn }: EnvSectionProps) => {
         // 받아온 데이터 처리
         if (data?.data) {
           const metricDataArr = data.data.data.metrics;
-          let hasErrors = false;
 
           metricDataArr.forEach((metric) => {
             if (metric.stat_type === "avg") {
@@ -119,15 +118,11 @@ const EnvSection = ({ nodeId, onClickBottomBtn }: EnvSectionProps) => {
                 isError: !!data?.data?.errorMessage,
                 value: metric.value,
               });
-            } else if (!metric.value) {
-              hasErrors = true;
             }
           });
           toastMessage({
-            message: hasErrors
-              ? "일부 센서 데이터 업데이트에 실패했습니다."
-              : "데이터를 최신화 했습니다.",
-            type: hasErrors ? "warning" : "success",
+            message: "데이터를 최신화 했습니다.",
+            type: "success",
           });
         } else {
           // 응답은 성공했지만 데이터가 없는 경우
@@ -394,7 +389,6 @@ const EnvCard = ({
     <Card
       className="env-card"
       status={isSuccess ? "success" : "error"}
-      style={{ maxHeight: "80px" }}
       isLoading={
         isNodeSpecifiDataLoading &&
         isActive &&

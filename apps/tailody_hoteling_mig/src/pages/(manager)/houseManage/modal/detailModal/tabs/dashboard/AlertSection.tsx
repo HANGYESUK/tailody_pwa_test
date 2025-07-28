@@ -1,19 +1,39 @@
 import { Badge, Card, Text } from "@repo/ui";
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getNotifications } from "@repo/api";
+import { DETECTION_STATUS_ENUM, getNotifications } from "@repo/api";
 import { NOTICE_ENUM } from "@repo/api";
 
-const getMetricLabel = (alertType: NOTICE_ENUM) => {
+const parsedNoticeToString = (alertType: NOTICE_ENUM) => {
+  switch (alertType) {
+    case NOTICE_ENUM.INFO:
+      return "일반";
+    case NOTICE_ENUM.WARNING:
+      return "경고";
+    case NOTICE_ENUM.CRITICAL:
+      return "위험";
+    case NOTICE_ENUM.PERSISTENT_WARNING:
+      return "지속 경고";
+    case NOTICE_ENUM.RESOLVED:
+      return "조치 완료";
+    default:
+      return "알 수 없음";
+  }
+};
+const parsedNoticeToStatus = (alertType: NOTICE_ENUM) => {
   switch (alertType) {
     case NOTICE_ENUM.INFO:
       return "success";
-    case NOTICE_ENUM.CRITICAL:
-      return "error";
     case NOTICE_ENUM.WARNING:
       return "warning";
-    default:
+    case NOTICE_ENUM.CRITICAL:
+      return "error";
+    case NOTICE_ENUM.PERSISTENT_WARNING:
+      return "warning";
+    case NOTICE_ENUM.RESOLVED:
       return "success";
+    default:
+      return "error";
   }
 };
 
@@ -53,8 +73,8 @@ const AlertSection = ({ nodeId }: AlertSectionProps) => {
                       {alert.message}
                     </Text>
                   </div>
-                  <Badge status={getMetricLabel(alert.type)}>
-                    {alert.type}
+                  <Badge status={parsedNoticeToStatus(alert.type)}>
+                    {parsedNoticeToString(alert.type)}
                   </Badge>
                 </div>
                 <div className="flex items-start justify-between mb-2 flex-shrink-0 ml-2">
