@@ -1,5 +1,6 @@
 // web-manage/src/interceptors/webManageInterceptors.ts
 import { InterceptorManager, APIResponse } from "@repo/api";
+import { toastMessage } from "@repo/ui";
 import {
   AxiosError,
   AxiosInstance,
@@ -29,6 +30,18 @@ const shouldRetry = (error: AxiosError): boolean => {
   return !status || (status >= 500 && status <= 599);
 };
 
+const isTimeoutError = (error: AxiosError): boolean => {
+  return error.code === "ECONNABORTED" || error.message.includes("timeout");
+};
+
+const isNetworkError = (error: AxiosError): boolean => {
+  return (
+    !error.response ||
+    error.code === "NETWORK_ERROR" ||
+    error.message.includes("Network Error")
+  );
+};
+
 const delay = (ms: number): Promise<void> => {
   return new Promise((resolve) => setTimeout(resolve, ms));
 };
@@ -51,6 +64,7 @@ const refreshTokenAsync = async (): Promise<string | null> => {
         headers: {
           "Refresh-Token": `Bearer ${previousRefreshToken}`,
         },
+        timeout: 10000, // 토큰 갱신 요청에도 타임아웃 설정
       },
     );
 
@@ -79,6 +93,43 @@ const handleLogout = (): void => {
   window.location.href = "/";
 };
 
+const showNetworkErrorToast = (): void => {
+  if (toastMessage) {
+    toastMessage({
+      message: "네트워크 오류가 있습니다. 새로고침을 진행해주세요.",
+      type: "error",
+    });
+  }
+};
+
+const showTimeoutErrorToast = (): void => {
+  if (toastMessage) {
+    toastMessage({
+      message: `요청 시간이 초과되었습니다. \n다시 시도해주세요.`,
+      type: "error",
+    });
+  }
+};
+
+// HLS/스트리밍 관련 URL 패턴들
+const HLS_RELATED_PATTERNS = [
+  // "/streaming",
+  // "/hls",
+  // "/live",
+  "/broadcast",
+  "/m3u8",
+  ".m3u8",
+  ".ts",
+];
+
+// URL이 HLS/스트리밍 관련인지 확인하는 함수
+const isHlsRelatedRequest = (url?: string): boolean => {
+  if (!url) return false;
+  return HLS_RELATED_PATTERNS.some((pattern) =>
+    url.toLowerCase().includes(pattern.toLowerCase()),
+  );
+};
+
 export const setupWebManageInterceptors = (): InterceptorManager => {
   return {
     request: {
@@ -87,6 +138,18 @@ export const setupWebManageInterceptors = (): InterceptorManager => {
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
         }
+
+        // HLS 관련 요청이 아닌 경우에만 기본 타임아웃 설정
+        if (!config.timeout && !isHlsRelatedRequest(config.url)) {
+          config.timeout = 30000; // 30초 기본 타임아웃
+        }
+
+        // HLS 관련 요청인 경우 타임아웃 제거 또는 매우 큰 값으로 설정
+        if (isHlsRelatedRequest(config.url)) {
+          config.timeout = 0; // 타임아웃 비활성화
+          // 또는 config.timeout = 300000; // 5분 등 긴 시간으로 설정
+        }
+
         return config;
       },
       onRejected: (error: unknown) => Promise.reject(error),
@@ -115,8 +178,66 @@ export const setupWebManageInterceptors = (): InterceptorManager => {
           throw error;
         }
 
+        // 타임아웃 에러 처리 - 토스트만 표시하고 재시도 없음
+        if (isTimeoutError(error)) {
+          // refresh 토큰 요청이나 HLS 관련 요청이 아닌 경우에만 토스트 메시지 표시
+          if (
+            !originalRequest.url?.includes("/auth/refresh") &&
+            !isHlsRelatedRequest(originalRequest.url)
+          ) {
+            showTimeoutErrorToast();
+          }
+          throw error; // 재시도 없이 에러 throw
+        }
+
+        // 네트워크 오류 처리 (타임아웃 제외)
+        if (isNetworkError(error)) {
+          // refresh 토큰 요청이나 HLS 관련 요청이 아닌 경우에만 토스트 메시지 표시
+          if (
+            !originalRequest.url?.includes("/auth/refresh") &&
+            !isHlsRelatedRequest(originalRequest.url)
+          ) {
+            showNetworkErrorToast();
+          }
+
+          // 네트워크 오류의 경우 재시도 로직 적용
+          if (!originalRequest._retry) {
+            let retryCount = 0;
+            originalRequest._retry = true;
+            const config = { retryCount: 3 };
+
+            while (retryCount < config.retryCount) {
+              try {
+                await delay(retryCount + 1);
+
+                if (!axiosInstance) {
+                  throw new Error("Axios instance not set");
+                }
+
+                return axiosInstance.request(originalRequest);
+              } catch (retryError) {
+                retryCount++;
+                if (retryCount === config.retryCount) {
+                  // 마지막 재시도도 실패한 경우 네트워크 오류 토스트 다시 표시
+                  if (isNetworkError(retryError as AxiosError)) {
+                    showNetworkErrorToast();
+                  }
+                  throw retryError;
+                }
+              }
+            }
+          }
+
+          throw error;
+        }
+
+        console.error("[originalRequest._retry]", originalRequest._retry);
+
         // 401 에러 및 토큰 갱신 처리
-        if (error.response?.status === 401 && !originalRequest._retry) {
+        if (
+          (error.response?.status === 401 || error.response?.status === 403) &&
+          !originalRequest._retry
+        ) {
           // refresh 요청 자체가 실패한 경우
           if (originalRequest.url?.includes("/auth/refresh")) {
             handleLogout();
@@ -170,9 +291,14 @@ export const setupWebManageInterceptors = (): InterceptorManager => {
             refreshSubscribers = [];
             throw refreshError;
           }
+        } else if (
+          (error.response?.status === 401 || error.response?.status === 403) &&
+          originalRequest._retry
+        ) {
+          handleLogout();
         }
 
-        // 서버 에러에 대한 재시도 로직
+        // 서버 에러에 대한 재시도 로직 (네트워크 오류가 아닌 경우)
         if (shouldRetry(error) && !originalRequest._retry) {
           let retryCount = 0;
           originalRequest._retry = true;
