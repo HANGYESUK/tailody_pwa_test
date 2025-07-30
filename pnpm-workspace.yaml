@@ -1,6 +1,6 @@
 packages:
   - "apps/admin"
-  - "apps/tailody_hoteling_mig/"
+  - "apps/tailody_hoteling/"
   - "apps/pet_monitoring/*"
   - "packages/*"
 
