@@ -3,7 +3,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 import { Skeleton } from "./skeleton";
-import { Loader2 } from "lucide-react"; // 프로그레스 아이콘 사용
+import { Loader2 } from "lucide-react";
 
 const buttonVariants = cva(
   "outline-none w-full flex items-center justify-center whitespace-nowrap rounded-xl text-base font-semibold [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -25,10 +25,11 @@ const buttonVariants = cva(
           "bg-blue-50 text-primary font-bold hover:bg-blue-100 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-default",
       },
       size: {
-        xl: "h-16 px-8 text-lg",
-        lg: "h-14 px-6 text-base",
-        md: "h-12 px-4 py-2",
+        xs: "h-8 px-3 text-sm", // 새로 추가된 xs 사이즈
         sm: "h-11 px-4 py-2",
+        md: "h-12 px-4 py-2",
+        lg: "h-14 px-6 text-base",
+        xl: "h-16 px-8 text-lg",
       },
     },
     defaultVariants: {
@@ -76,6 +77,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     if (isLoading) {
       // 버튼 크기에 따른 높이 값 매핑
       const heightClass = {
+        xs: "h-8", // xs 사이즈 추가
         sm: "h-11",
         md: "h-12",
         lg: "h-14",
@@ -96,6 +98,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     // 버튼의 스피너 크기 설정
     const spinnerSize = {
+      xs: 14, // xs 사이즈 추가
       sm: 16,
       md: 18,
       lg: 20,

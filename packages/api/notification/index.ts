@@ -8,9 +8,9 @@ export { default as deleteNotification } from "./deleteNotification";
 export { default as getNotifications } from "./getNotifications";
 export { default as putReadNotification } from "./putReadNotification";
 
-export type { DeleteNotificationParams as DeleteConditionParams } from "./deleteCondition";
+export type { DeleteConditionPathParams } from "./deleteCondition";
 export type {
-  GetConditionsParams,
+  GetConditionsPathParams,
   GetConditionsResponse,
   Condition,
 } from "./getConditions";
@@ -19,23 +19,26 @@ export type {
   GetDetailConditionsResponse,
 } from "./getDetailCondition";
 export type {
-  PatchModifiedConditionParams as PatchModifiedConditionsParams,
-  PatchModifiedConditionResponse as PatchModifiedConditionsResponse,
+  PatchModifiedConditionPathParams,
+  PatchModifiedConditionBodyParams,
+  PatchModifiedConditionResponse,
 } from "./patchModifiedConditions";
 export type {
-  PatchModifiedConditionParams as PatchToggleConditionParams,
-  PatchModifiedConditionResponse as PatchToggleConditionResponse,
+  PatchToggleConditionPathParams,
+  PatchToggleConditionBodyParams,
+  PatchToggleoConditionResponse,
 } from "./patchToggleCondition";
 export type {
-  PostRegConditionParams,
+  PostRegConditionPathParams,
+  PostRegConditionBodyParams,
   PostRegConditionResponse,
 } from "./postRegCondition";
 
 // Notification types
-export type { DeleteNotificationParams } from "./deleteNotification";
+export type { DeleteNotificationPathParams } from "./deleteNotification";
 export type {
   GetNotificationsQueryParams,
   GetNotificationsContent,
   GetNotificationsResponse,
 } from "./getNotifications";
-export type { PutReadNotificationParams } from "./putReadNotification";
+export type { PutReadNotificationPathParams } from "./putReadNotification";

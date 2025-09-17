@@ -1,4 +1,5 @@
 import {
+  Paws,
   Sidebar,
   SidebarContent,
   SidebarGroup,
@@ -13,13 +14,11 @@ import {
   useSidebar,
 } from "@repo/ui";
 import {
-  Bell,
-  Calendar,
   House,
   HouseIcon,
   Inbox,
   MessageSquare,
-  Settings,
+  Timer,
   User,
 } from "lucide-react";
 import { useLocation } from "react-router";
@@ -66,11 +65,23 @@ const SideNavbar = () => {
       active: location.pathname.includes("house-manage"),
     },
     {
-      title: "요청 관리",
-      url: "/manager/request-manage",
-      icon: Bell,
-      active: location.pathname.includes("request-manage"),
+      title: "스케줄 관리",
+      url: "/manager/schedule-manage",
+      icon: Timer,
+      active: location.pathname.includes("schedule-manage"),
     },
+    {
+      title: "반려동물 관리",
+      url: "/manager/pet-manage",
+      icon: Paws,
+      active: location.pathname.includes("pet-manage"),
+    },
+    // {
+    //   title: "요청 관리",
+    //   url: "/manager/request-manage",
+    //   icon: Bell,
+    //   active: location.pathname.includes("request-manage"),
+    // },
     {
       title: "지점정보 관리",
       url: "/manager/branchInfo-manage",

@@ -432,8 +432,10 @@ const ManagerDashboardPage = () => {
         throw new Error("Group ID is required");
       }
       const response = await getNotifications({
-        page: pageParam,
-        size: 10,
+        pathParams: {
+          page: pageParam,
+          size: 10,
+        },
         // groupId가 필요한 경우 추가
         // groupId: selectedGroup.id,
       });

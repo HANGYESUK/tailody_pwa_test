@@ -86,8 +86,9 @@ const AlertManageTab = ({ nodeId }: AlertManageTabProps) => {
   const { mutateAsync: modifiedCondition, isPending: isModifyIsPending } =
     useMutation({
       mutationFn: (params: {
-        pathParams: { nodeId: string; conditionId: string };
+        pathParams: { nodeId: number; conditionId: string };
         bodyParams: {
+          nodeId: number;
           name: string;
           metricType: METRIC_ENUM;
           metadata: {
@@ -97,7 +98,11 @@ const AlertManageTab = ({ nodeId }: AlertManageTabProps) => {
             severity: string;
           };
         };
-      }) => patchModifiedCondition(params),
+      }) =>
+        patchModifiedCondition({
+          pathParams: params.pathParams,
+          bodyParams: params.bodyParams,
+        }),
       onSuccess: () => {
         toastMessage({
           message: "알림 설정이 수정되었습니다",
@@ -141,8 +146,8 @@ const AlertManageTab = ({ nodeId }: AlertManageTabProps) => {
   const { mutateAsync: regCondition, isPending: isCreateIsPending } =
     useMutation({
       mutationFn: (params: {
-        pathParams: { nodeId: string };
         bodyParams: {
+          nodeId: number;
           name: string;
           metricType: METRIC_ENUM;
           metadata: {
@@ -247,10 +252,11 @@ const AlertManageTab = ({ nodeId }: AlertManageTabProps) => {
       try {
         await modifiedCondition({
           pathParams: {
-            nodeId: nodeId.toString(),
+            nodeId: editingItem.nodeIds[0] || 0,
             conditionId: editingItem.id,
           },
           bodyParams: {
+            nodeId,
             name: formData.name,
             metricType: formData.type,
             metadata: {
@@ -268,10 +274,8 @@ const AlertManageTab = ({ nodeId }: AlertManageTabProps) => {
       // 추가
       try {
         await regCondition({
-          pathParams: {
-            nodeId: nodeId.toString(),
-          },
           bodyParams: {
+            nodeId: nodeId,
             name: formData.name,
             metricType: formData.type,
             metadata: {

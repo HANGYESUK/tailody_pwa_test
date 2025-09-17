@@ -1,20 +1,19 @@
 import { apiClient } from "../httpsClient";
 import { CONDITION_OPTION_TYPE } from "../@types/metric";
-import { APIResponse } from "@api/@types";
+import { APIResponse, RequestParamsType } from "@api/@types";
 
-export interface PostRegConditionParams {
-  pathParams: {
-    nodeId: string;
-  };
-  bodyParams: {
-    name: string;
-    metricType: string;
-    metadata: {
-      thresholdValue: number;
-      thresholdType: CONDITION_OPTION_TYPE;
-      unit: string;
-      severity: string;
-    };
+export interface PostRegConditionPathParams {
+  nodeId: string;
+}
+
+export interface PostRegConditionBodyParams {
+  name: string;
+  metricType: string;
+  metadata: {
+    thresholdValue: number;
+    thresholdType: CONDITION_OPTION_TYPE;
+    unit: string;
+    severity: string;
   };
 }
 
@@ -38,9 +37,13 @@ export type PostRegConditionResponse = {
 export default async function postRegCondition({
   pathParams,
   bodyParams,
-}: PostRegConditionParams): Promise<APIResponse<PostRegConditionResponse>> {
+}: RequestParamsType<
+  PostRegConditionPathParams,
+  PostRegConditionBodyParams,
+  unknown
+>): Promise<APIResponse<PostRegConditionResponse>> {
   return apiClient.post<PostRegConditionResponse>(
-    `/api/v1/anomalies/conditions/nodes/${pathParams.nodeId}`,
+    `/api/v1/anomalies/conditions/nodes/${pathParams?.nodeId}`,
     { ...bodyParams },
   );
 }
