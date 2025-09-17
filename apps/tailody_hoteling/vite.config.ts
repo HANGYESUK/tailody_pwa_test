@@ -14,7 +14,7 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    include: ["@repo/ui"],
+    include: ["@repo/ui", "@repo/api"],
   },
   build: {
     commonjsOptions: {
