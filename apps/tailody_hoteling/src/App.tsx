@@ -1,4 +1,5 @@
 import "@repo/ui/dist/index.css";
+import "react-calendar-timeline/dist/style.css";
 import "./App.css";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -33,6 +34,8 @@ import CustomerFindPassword from "@/pages/(customer)/auth/login/FindPassword.tsx
 import { ConnectionProvider } from "@/context/ConnectionContext.tsx";
 import CustomerSignupPetRegister from "@/pages/(customer)/auth/signup/pet-register/page.tsx";
 import CustomerSignUpComplete from "@/pages/(customer)/auth/signup/SignupComplete.tsx";
+import ManagerPetManagePage from "@/pages/(manager)/(user)/petManage/page.tsx";
+import ManagerScheduleManagePage from "@/pages/(manager)/(user)/scheduleManage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -149,6 +152,10 @@ function App() {
                   <Routes>
                     <Route path="home" element={<ManagerDashboardPage />} />
                     <Route
+                      path="schedule-manage"
+                      element={<ManagerScheduleManagePage />}
+                    />
+                    <Route
                       path="house-manage"
                       element={<ManagerHouseManagePage />}
                     />
@@ -159,6 +166,18 @@ function App() {
                     <Route
                       path="house-manage/detail/:tab"
                       element={<ManagerHouseManagePage />}
+                    />
+                    <Route
+                      path="pet-manage"
+                      element={<ManagerPetManagePage />}
+                    />
+                    <Route
+                      path="pet-manage/detail"
+                      element={<ManagerPetManagePage />}
+                    />
+                    <Route
+                      path="pet-manage/detail/:tab"
+                      element={<ManagerPetManagePage />}
                     />
                     <Route
                       path="user-manage"
