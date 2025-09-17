@@ -231,7 +231,6 @@ const EnvSection = ({ nodeId, onClickBottomBtn }: EnvSectionProps) => {
               );
             })
             .map((sensor) => {
-              console.log("[ENV DATA]", nodeData.envData);
               return (
                 <EnvCard
                   key={sensor.metricType}
