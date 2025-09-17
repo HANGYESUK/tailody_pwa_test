@@ -57,8 +57,10 @@ const CustomerAlertListPage = () => {
     queryKey: ["infiniteNotifications"],
     queryFn: async ({ pageParam = 0 }) => {
       const response = await getNotifications({
-        page: pageParam,
-        size: 10,
+        pathParams: {
+          page: pageParam,
+          size: 10,
+        },
       });
       return response.data;
     },

@@ -1,12 +1,10 @@
 import { apiClient } from "../httpsClient";
 import { CONDITION_OPTION_TYPE } from "../@types/metric";
-import { APIResponse } from "@api/@types";
+import { APIResponse, RequestParamsType } from "@api/@types";
 
 export interface GetDetailConditionsPathParams {
-  pathParams: {
-    nodeId: string;
-    conditionId: string;
-  };
+  nodeId: string;
+  conditionId: string;
 }
 
 export interface GetDetailConditionsResponse {
@@ -28,10 +26,10 @@ export interface GetDetailConditionsResponse {
 
 export default async function getDetailConditions({
   pathParams,
-}: GetDetailConditionsPathParams): Promise<
+}: RequestParamsType<GetDetailConditionsPathParams, unknown, unknown>): Promise<
   APIResponse<GetDetailConditionsResponse>
 > {
   return apiClient.get<GetDetailConditionsResponse>(
-    `/api/v1/anomalies/conditions/nodes/${pathParams.nodeId}/conditions/${pathParams.conditionId}`,
+    `/api/v1/anomalies/conditions/nodes/${pathParams?.nodeId}/conditions/${pathParams?.conditionId}`,
   );
 }

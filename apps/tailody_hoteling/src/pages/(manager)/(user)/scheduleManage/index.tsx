@@ -1,5 +1,4 @@
 // src/components/index.tsx (수정된 메인 페이지)
-import { useTimeline } from "@/hook/useTimeline.ts";
 import FunctionLayout from "@/components/layout/FunctionLayout.tsx";
 import { Badge, Button, CustomTabs, Legend, Text } from "@repo/ui";
 import SearchLayout from "@/components/layout/SearchLayout.tsx";
@@ -149,16 +148,6 @@ const ManagerScheduleManagePage = () => {
       }
     });
   };
-
-  const {
-    groups,
-    items,
-    visibleTimeStart,
-    visibleTimeEnd,
-    viewLevel,
-    changeViewLevel,
-    ticksConfig,
-  } = useTimeline();
 
   return (
     <div>

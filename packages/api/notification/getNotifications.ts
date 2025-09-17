@@ -7,7 +7,7 @@ import {
   SOURCE_ENUM,
   NOTIFICATION_STATUS_ENUM,
 } from "../@types/notification";
-import { APIResponse } from "@api/@types";
+import { APIResponse, RequestParamsType } from "@api/@types";
 
 export interface GetNotificationsQueryParams {
   nodeId?: number;
@@ -44,9 +44,11 @@ export type GetNotificationsResponse = {
   last: boolean;
 };
 
-export default async function getNotifications(
-  queryParams?: GetNotificationsQueryParams,
-): Promise<APIResponse<GetNotificationsResponse>> {
+export default async function getNotifications({
+  queryParams,
+}: RequestParamsType<unknown, unknown, GetNotificationsQueryParams>): Promise<
+  APIResponse<GetNotificationsResponse>
+> {
   return apiClient.get<GetNotificationsResponse>(`/api/v1/notifications`, {
     params: queryParams,
   });

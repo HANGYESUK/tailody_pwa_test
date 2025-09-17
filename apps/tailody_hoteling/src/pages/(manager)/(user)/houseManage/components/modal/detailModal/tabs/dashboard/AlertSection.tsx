@@ -45,7 +45,8 @@ const AlertSection = ({ nodeId }: AlertSectionProps) => {
   const { data: notificationList, isLoading: isNotificationListLoading } =
     useQuery({
       queryKey: ["getNotifications", nodeId],
-      queryFn: () => getNotifications({ read: false, nodeId: nodeId }),
+      queryFn: () =>
+        getNotifications({ queryParams: { read: false, nodeId: nodeId } }),
     });
   return (
     <Card
