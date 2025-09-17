@@ -7,6 +7,7 @@ export * from "./dialog";
 export * from "./drawer";
 export * from "./dropDown-menu";
 export * from "./input";
+export * from "./legend";
 export * from "./text";
 export * from "./popover";
 export * from "./radio-group";

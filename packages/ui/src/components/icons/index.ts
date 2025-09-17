@@ -1,6 +1,8 @@
 export { default as AirQuality } from "./AirQuality";
 export { default as Check } from "./Check";
+export { default as Cookie } from "./Cookie";
 export { default as DogAction } from "./DogAction";
+export { default as DogTraining } from "./DogTraining";
 export { default as Down } from "./Down";
 export { default as Edit } from "./Edit";
 export { default as EnvChart } from "./EnvChart";
@@ -15,6 +17,8 @@ export { default as OutlinePets } from "./OutlinePets";
 export { default as Paw } from "./Paw";
 export { default as Paws } from "./Paws";
 export { default as Reset } from "./Reset";
+export { default as Rest } from "./Rest";
 export { default as Temperature } from "./Temperature";
 export { default as User } from "./User";
+export { default as WalkDog } from "./WalkDog";
 export { default as XCircle } from "./XCircle";
