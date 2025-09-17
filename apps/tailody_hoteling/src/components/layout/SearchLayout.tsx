@@ -14,9 +14,10 @@ interface SearchLayoutProps {
    */
   searchQueryProps: {
     [key: string]: {
-      label: string;
-      type: "input" | "select" | "Date";
-      config: InputProps | SelectProps | DateInputProps;
+      label?: string;
+      type?: "input" | "select" | "Date";
+      config?: InputProps | SelectProps | DateInputProps;
+      render?: () => ReactNode;
     };
   };
 
@@ -58,11 +59,17 @@ const SearchLayout = ({
                 <Text className={"font-semibold text-gray-700"}>
                   {data.label}
                 </Text>
-                <FormFieldRenderer
-                  title={data.label}
-                  type={data.type}
-                  config={data.config}
-                />
+                {data.render
+                  ? data.render()
+                  : !!data.type &&
+                    !!data.label &&
+                    !!data.config && (
+                      <FormFieldRenderer
+                        title={data.label}
+                        type={data.type}
+                        config={data.config}
+                      />
+                    )}
               </div>
             ))}
             {children}
