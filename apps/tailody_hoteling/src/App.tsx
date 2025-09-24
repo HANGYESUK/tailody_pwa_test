@@ -15,7 +15,7 @@ import ManagerHouseManagePage from "@/pages/(manager)/(user)/houseManage/page.ts
 import CustomerHomePage from "@/pages/(customer)/user/home/page.tsx";
 import CustomerUsageInfoPage from "@/pages/(customer)/user/usage-info/page.tsx";
 import CustomerPetDetailPage from "@/pages/(customer)/user/pet-manage/detail/page.tsx";
-import CustomerPetManagePage from "@/pages/(customer)/user/pet-manage/page.tsx";
+import CustomerPetManagePage from "@/pages/(customer)/user/pet-manage-mig/page.tsx";
 import CustomerAlertListPage from "@/pages/(customer)/user/alert/page.tsx";
 import ManagerDashboardPage from "@/pages/(manager)/(user)/dashboard/page.tsx";
 import ManagerUserManagePage from "@/pages/(manager)/(user)/userManage/page.tsx";
@@ -36,6 +36,10 @@ import CustomerSignupPetRegister from "@/pages/(customer)/auth/signup/pet-regist
 import CustomerSignUpComplete from "@/pages/(customer)/auth/signup/SignupComplete.tsx";
 import ManagerPetManagePage from "@/pages/(manager)/(user)/petManage/page.tsx";
 import ManagerScheduleManagePage from "@/pages/(manager)/(user)/scheduleManage";
+import CustomerMyPage from "@/pages/(customer)/user/mypage/page.tsx";
+import UsageHistoryPage from "@/pages/(customer)/user/usage-history/page.tsx";
+import ScheduleManagePage from "@/pages/(customer)/user/schedule-manage/page.tsx";
+import CustomerReservationPage from "@/pages/(customer)/user/reservation/page.tsx";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -108,11 +112,11 @@ function App() {
                     <Route path="home" element={<CustomerHomePage />} />
                     <Route path="alert" element={<CustomerAlertListPage />} />
                     <Route
-                      path="pets-manage"
+                      path="pet-manage"
                       element={<CustomerPetManagePage />}
                     />
                     <Route
-                      path="pets-manage/detail"
+                      path="pet-manage/detail"
                       element={<CustomerPetDetailPage />}
                     />
                     <Route
@@ -129,6 +133,27 @@ function App() {
                     <Route
                       path="for-use/complete"
                       element={<CustomerForUseCompletePage />}
+                    />
+
+                    {/*마이페이지*/}
+                    <Route path="mypage" element={<CustomerMyPage />} />
+
+                    {/*이용내역*/}
+                    <Route
+                      path="usage-history"
+                      element={<UsageHistoryPage />}
+                    />
+
+                    {/*예약관리*/}
+                    <Route
+                      path="schedule-manage"
+                      element={<ScheduleManagePage />}
+                    />
+
+                    {/*예약프로세스*/}
+                    <Route
+                      path="reservation"
+                      element={<CustomerReservationPage />}
                     />
 
                     <Route path="chat" element={<CustomerChatPage />} />

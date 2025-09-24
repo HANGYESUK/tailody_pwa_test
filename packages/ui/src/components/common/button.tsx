@@ -22,7 +22,7 @@ const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-default",
         light:
-          "bg-blue-50 text-primary font-bold hover:bg-blue-100 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-default",
+          "bg-primary-50 text-primary font-bold hover:bg-primary-100 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-default",
       },
       size: {
         xs: "h-8 px-3 text-sm", // 새로 추가된 xs 사이즈

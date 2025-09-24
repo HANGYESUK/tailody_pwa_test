@@ -17,12 +17,51 @@ import {
   METRIC_ENUM,
   putReadNotification,
 } from "@repo/api";
-import { useMyGroups } from "@/hook/useMyGroups.ts";
-import NotificationItem from "@/components/feature/notification/Notification.tsx";
+import { useBottomNavStore } from "@/stores/useBottomNavStore.ts";
+import AlertItem from "@/pages/(customer)/user/alert/components/CustomerAlertItem.tsx";
+import { Alert } from "@/pages/(customer)/user/alert/@types";
 
 // 스켈레톤 UI를 위한 배열
 const SKELETON_ARR = [0, 1, 2, 3, 4];
 const PAGE_SIZE = 10;
+
+const mockAlerts: Alert[] = [
+  {
+    id: "1",
+    type: "timeline",
+    startTime: "2025-09-15 10:34",
+    endTime: "2025-09-20 10:34",
+    duration: "3시간 20분",
+    status: "walk",
+    manager: "OOO",
+    note: "공원에서 즐거운 시간을 보냈습니다.",
+  },
+  {
+    id: "2",
+    type: "count",
+    startTime: "2025-10-12 오전 8시 10분",
+    duration: "10.3분",
+    status: "play",
+    manager: "ㅁㅁㅁ",
+    note: "다른 강아지와 재미있게 놀았습니다. - 건강 상태 매우 양호",
+  },
+  {
+    id: "3",
+    type: "count",
+    startTime: "2025-10-12 오전 8시 10분",
+    status: "training",
+    manager: "OOO",
+    note: "OO 훈련 컨설팅 - 특출함 30%향상",
+  },
+  {
+    id: "4",
+    type: "count",
+    startTime: "2025-10-12 오전 8시 10분",
+    status: "snack",
+    manager: "ㅁㅁㅁ",
+    note: "간식급여 - 오늘 할당량 채움",
+  },
+];
 
 type SearchQueryType = {
   nodeId: string | null;
@@ -39,6 +78,8 @@ const CustomerAlertListPage = () => {
     metricType: null,
     controlType: null,
   });
+
+  const { hideBottomNavbar } = useBottomNavStore();
 
   useHeader({
     showBack: true,
@@ -134,6 +175,10 @@ const CustomerAlertListPage = () => {
     recentNotificationsRefetch();
   }, [searchQuery]);
 
+  useEffect(() => {
+    hideBottomNavbar();
+  }, []);
+
   // Render notification list
   const renderNotificationList = () => {
     if (isRecentNotificationsLoading || isReadNotiPending || isDelNotiPending) {
@@ -156,7 +201,7 @@ const CustomerAlertListPage = () => {
       ));
     }
 
-    if (!allNotifications.length) {
+    if (!mockAlerts.length) {
       return (
         <div className="w-full flex flex-col items-center justify-center p-8 mt-6">
           <Text className="text-center text-neutral-500">알림이 없습니다.</Text>
@@ -166,8 +211,8 @@ const CustomerAlertListPage = () => {
 
     return (
       <>
-        {allNotifications.map((alert) => {
-          return <NotificationItem {...alert} key={alert.id} />;
+        {mockAlerts.map((alert) => {
+          return <AlertItem alert={alert} key={alert.id} />;
         })}
       </>
     );

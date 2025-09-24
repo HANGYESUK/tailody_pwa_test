@@ -4,11 +4,6 @@
   text-align: center;
 }
 
-.manager-content {
-  background-color: #f3f4f6;
-  overflow-y: auto !important;
-  overflow-x: hidden;
-}
 /* 전체 컨테이너의 overflow 설정 오버라이드 */
 .group\/sidebar-wrapper {
   overflow: visible !important;

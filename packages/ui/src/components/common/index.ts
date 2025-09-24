@@ -10,6 +10,7 @@ export * from "./input";
 export * from "./legend";
 export * from "./text";
 export * from "./popover";
+export * from "./progress";
 export * from "./radio-group";
 export * from "./select";
 export * from "./tabs";

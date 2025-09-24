@@ -4,7 +4,7 @@ import { cn } from "../../lib/utils";
 import { Skeleton } from "./skeleton";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center border font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
   {
     variants: {
       variant: {
@@ -15,6 +15,7 @@ const badgeVariants = cva(
         destructive:
           "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
         outline: "text-primary",
+        light: "border-transparent bg-primary-50 text-primary",
       },
       size: {
         sm: "px-2 py-0.5 text-xs",
@@ -22,10 +23,15 @@ const badgeVariants = cva(
         lg: "px-3 py-1 text-sm",
         xl: "px-4 py-1.5 text-sm",
       },
+      shape: {
+        rounded: "rounded-full",
+        square: "rounded-md",
+      },
     },
     defaultVariants: {
       variant: "default",
       size: "md",
+      shape: "rounded",
     },
   },
 );
@@ -44,6 +50,7 @@ function Badge({
   className,
   variant,
   size,
+  shape,
   status,
   isLoading = false,
   skeletonProps,
@@ -59,10 +66,13 @@ function Badge({
       xl: "px-2 py-3 min-w-28",
     };
 
+    const skeletonShapeClass =
+      shape === "square" ? "rounded-md" : "rounded-full";
+
     return (
       <Skeleton
         className={cn(
-          "rounded-full",
+          skeletonShapeClass,
           skeletonSizeClasses[size || "md"],
           skeletonProps?.className,
         )}
@@ -75,7 +85,7 @@ function Badge({
   return (
     <div
       className={cn(
-        badgeVariants({ variant, size }),
+        badgeVariants({ variant, size, shape }),
         {
           "bg-danger-500": status === "error",
           "bg-success-500": status === "success",

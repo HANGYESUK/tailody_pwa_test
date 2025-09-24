@@ -15,8 +15,18 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["default", "secondary", "destructive", "outline"],
+      options: ["default", "secondary", "destructive", "outline", "light"],
       description: "The visual style variant of the badge",
+    },
+    shape: {
+      control: "select",
+      options: ["rounded", "square"],
+      description: "The shape of the badge",
+    },
+    size: {
+      control: "select",
+      options: ["sm", "md", "lg", "xl"],
+      description: "The size of the badge",
     },
     status: {
       control: "select",
@@ -73,8 +83,158 @@ export const Outline: Story = {
   },
 };
 
+export const Light: Story = {
+  args: {
+    variant: "light",
+    children: "Light",
+  },
+};
+
+// Shape Variants
+export const SquareShape: Story = {
+  args: {
+    shape: "square",
+    children: "Square Badge",
+  },
+};
+
+export const RoundedShape: Story = {
+  args: {
+    shape: "rounded",
+    children: "Rounded Badge",
+  },
+};
+
+export const ShapeComparison: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap gap-2 items-center">
+        <span className="text-sm font-medium mr-2">Rounded:</span>
+        <Badge shape="rounded">Default</Badge>
+        <Badge variant="secondary" shape="rounded">
+          Secondary
+        </Badge>
+        <Badge variant="destructive" shape="rounded">
+          Destructive
+        </Badge>
+        <Badge variant="outline" shape="rounded">
+          Outline
+        </Badge>
+        <Badge variant="light" shape="rounded">
+          Light
+        </Badge>
+      </div>
+      <div className="flex flex-wrap gap-2 items-center">
+        <span className="text-sm font-medium mr-2">Square:</span>
+        <Badge shape="square">Default</Badge>
+        <Badge variant="secondary" shape="square">
+          Secondary
+        </Badge>
+        <Badge variant="destructive" shape="square">
+          Destructive
+        </Badge>
+        <Badge variant="outline" shape="square">
+          Outline
+        </Badge>
+        <Badge variant="light" shape="square">
+          Light
+        </Badge>
+      </div>
+    </div>
+  ),
+};
+
+export const AllShapeSizes: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap gap-2 items-center">
+        <span className="text-sm font-medium mr-2">Rounded Sizes:</span>
+        <Badge shape="rounded" size="sm">
+          Small
+        </Badge>
+        <Badge shape="rounded" size="md">
+          Medium
+        </Badge>
+        <Badge shape="rounded" size="lg">
+          Large
+        </Badge>
+        <Badge shape="rounded" size="xl">
+          Extra Large
+        </Badge>
+      </div>
+      <div className="flex flex-wrap gap-2 items-center">
+        <span className="text-sm font-medium mr-2">Square Sizes:</span>
+        <Badge shape="square" size="sm">
+          Small
+        </Badge>
+        <Badge shape="square" size="md">
+          Medium
+        </Badge>
+        <Badge shape="square" size="lg">
+          Large
+        </Badge>
+        <Badge shape="square" size="xl">
+          Extra Large
+        </Badge>
+      </div>
+    </div>
+  ),
+};
+
 export const WithIcon: Story = {
   args: {
+    children: (
+      <>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="mr-1"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <path d="m8 12 3 3 5-5" />
+        </svg>
+        Verified
+      </>
+    ),
+  },
+};
+
+export const SquareWithIcon: Story = {
+  args: {
+    shape: "square",
+    children: (
+      <>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="mr-1"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <path d="m8 12 3 3 5-5" />
+        </svg>
+        Verified
+      </>
+    ),
+  },
+};
+
+export const LightWithIcon: Story = {
+  args: {
+    variant: "light",
     children: (
       <>
         <svg
@@ -105,6 +265,7 @@ export const AllVariants: Story = {
       <Badge variant="secondary">Secondary</Badge>
       <Badge variant="destructive">Destructive</Badge>
       <Badge variant="outline">Outline</Badge>
+      <Badge variant="light">Light</Badge>
     </div>
   ),
 };
@@ -122,6 +283,29 @@ export const StatusIndicators: Story = {
         Inactive
       </Badge>
       <Badge variant="outline">Draft</Badge>
+      <Badge variant="light">Light</Badge>
+    </div>
+  ),
+};
+
+export const SquareStatusIndicators: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-2">
+      <Badge variant="default" status="success" shape="square">
+        Active
+      </Badge>
+      <Badge variant="default" status="warning" shape="square">
+        Pending
+      </Badge>
+      <Badge variant="default" status="error" shape="square">
+        Inactive
+      </Badge>
+      <Badge variant="outline" shape="square">
+        Draft
+      </Badge>
+      <Badge variant="light" shape="square">
+        Light
+      </Badge>
     </div>
   ),
 };
@@ -131,6 +315,22 @@ export const Loading: Story = {
   args: {
     children: "Loading Badge",
     isLoading: true,
+  },
+};
+
+export const LoadingSquare: Story = {
+  args: {
+    children: "Loading Square Badge",
+    isLoading: true,
+    shape: "square",
+  },
+};
+
+export const LoadingLight: Story = {
+  args: {
+    children: "Loading Light Badge",
+    isLoading: true,
+    variant: "light",
   },
 };
 
@@ -146,6 +346,31 @@ export const LoadingVariants: Story = {
       </Badge>
       <Badge variant="outline" isLoading>
         Outline
+      </Badge>
+      <Badge variant="light" isLoading>
+        Light
+      </Badge>
+    </div>
+  ),
+};
+
+export const LoadingSquareVariants: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-2">
+      <Badge isLoading shape="square">
+        Default
+      </Badge>
+      <Badge variant="secondary" isLoading shape="square">
+        Secondary
+      </Badge>
+      <Badge variant="destructive" isLoading shape="square">
+        Destructive
+      </Badge>
+      <Badge variant="outline" isLoading shape="square">
+        Outline
+      </Badge>
+      <Badge variant="light" isLoading shape="square">
+        Light
       </Badge>
     </div>
   ),
@@ -167,6 +392,43 @@ export const LoadingWithStatus: Story = {
   ),
 };
 
+export const LoadingShapeComparison: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap gap-2 items-center">
+        <span className="text-sm font-medium mr-2">Rounded Loading:</span>
+        <Badge isLoading shape="rounded">
+          Default
+        </Badge>
+        <Badge variant="secondary" isLoading shape="rounded">
+          Secondary
+        </Badge>
+        <Badge status="success" isLoading shape="rounded">
+          Success
+        </Badge>
+        <Badge variant="light" isLoading shape="rounded">
+          Light
+        </Badge>
+      </div>
+      <div className="flex flex-wrap gap-2 items-center">
+        <span className="text-sm font-medium mr-2">Square Loading:</span>
+        <Badge isLoading shape="square">
+          Default
+        </Badge>
+        <Badge variant="secondary" isLoading shape="square">
+          Secondary
+        </Badge>
+        <Badge status="success" isLoading shape="square">
+          Success
+        </Badge>
+        <Badge variant="light" isLoading shape="square">
+          Light
+        </Badge>
+      </div>
+    </div>
+  ),
+};
+
 export const CustomSkeletonAppearance: Story = {
   render: () => (
     <div className="flex flex-col gap-4">
@@ -174,8 +436,12 @@ export const CustomSkeletonAppearance: Story = {
         <Badge isLoading skeletonProps={{ className: "bg-blue-200" }}>
           Custom Color
         </Badge>
-        <Badge isLoading skeletonProps={{ className: "bg-green-200" }}>
-          Another Color
+        <Badge
+          isLoading
+          shape="square"
+          skeletonProps={{ className: "bg-green-200" }}
+        >
+          Square Custom Color
         </Badge>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -185,6 +451,14 @@ export const CustomSkeletonAppearance: Story = {
           skeletonProps={{ className: "animate-pulse" }}
         >
           Custom Animation
+        </Badge>
+        <Badge
+          isLoading
+          variant="light"
+          shape="square"
+          skeletonProps={{ className: "animate-pulse" }}
+        >
+          Light Square Animation
         </Badge>
       </div>
     </div>
@@ -199,6 +473,7 @@ export const LoadingStateComparison: Story = {
         <Badge>Default</Badge>
         <Badge variant="secondary">Secondary</Badge>
         <Badge status="success">Success</Badge>
+        <Badge variant="light">Light</Badge>
       </div>
       <div className="flex flex-wrap gap-2 items-center">
         <span className="text-sm font-medium mr-2">Loading:</span>
@@ -208,6 +483,9 @@ export const LoadingStateComparison: Story = {
         </Badge>
         <Badge status="success" isLoading>
           Success
+        </Badge>
+        <Badge variant="light" isLoading>
+          Light
         </Badge>
       </div>
     </div>
@@ -253,18 +531,47 @@ export const FilterExample: Story = {
 
     return (
       <div className="p-4 border rounded-md max-w-md">
-        <h3 className="mb-2 font-medium">Status Filter</h3>
+        <h3 className="mb-2 font-medium">Status Filter - Rounded</h3>
         <div className="flex flex-wrap gap-2">
           {options.map((option) => (
             <Badge
               key={option.value}
               variant={selectedValue === option.value ? "default" : "outline"}
+              shape="rounded"
               className="cursor-pointer"
             >
               {option.label}
             </Badge>
           ))}
         </div>
+
+        <h3 className="mb-2 mt-4 font-medium">Status Filter - Square</h3>
+        <div className="flex flex-wrap gap-2">
+          {options.map((option) => (
+            <Badge
+              key={option.value}
+              variant={selectedValue === option.value ? "default" : "outline"}
+              shape="square"
+              className="cursor-pointer"
+            >
+              {option.label}
+            </Badge>
+          ))}
+        </div>
+
+        <h3 className="mb-2 mt-4 font-medium">Status Filter - Light</h3>
+        <div className="flex flex-wrap gap-2">
+          {options.map((option) => (
+            <Badge
+              key={option.value}
+              variant={selectedValue === option.value ? "light" : "outline"}
+              className="cursor-pointer"
+            >
+              {option.label}
+            </Badge>
+          ))}
+        </div>
+
         <div className="mt-4">
           <h3 className="mb-2 font-medium">Loading State</h3>
           <div className="flex flex-wrap gap-2">
@@ -283,4 +590,101 @@ export const FilterExample: Story = {
       </div>
     );
   },
+};
+
+// Playground Story for testing all combinations
+export const Playground: Story = {
+  render: () => (
+    <div className="grid grid-cols-2 gap-6 p-4">
+      <div>
+        <h3 className="text-lg font-semibold mb-3">Rounded Badges</h3>
+        <div className="space-y-3">
+          <div className="flex flex-wrap gap-2">
+            <Badge shape="rounded" size="sm">
+              Small
+            </Badge>
+            <Badge shape="rounded" size="md">
+              Medium
+            </Badge>
+            <Badge shape="rounded" size="lg">
+              Large
+            </Badge>
+            <Badge shape="rounded" size="xl">
+              XL
+            </Badge>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Badge shape="rounded" variant="secondary">
+              Secondary
+            </Badge>
+            <Badge shape="rounded" variant="destructive">
+              Destructive
+            </Badge>
+            <Badge shape="rounded" variant="outline">
+              Outline
+            </Badge>
+            <Badge shape="rounded" variant="light">
+              Light
+            </Badge>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Badge shape="rounded" status="success">
+              Success
+            </Badge>
+            <Badge shape="rounded" status="warning">
+              Warning
+            </Badge>
+            <Badge shape="rounded" status="error">
+              Error
+            </Badge>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 className="text-lg font-semibold mb-3">Square Badges</h3>
+        <div className="space-y-3">
+          <div className="flex flex-wrap gap-2">
+            <Badge shape="square" size="sm">
+              Small
+            </Badge>
+            <Badge shape="square" size="md">
+              Medium
+            </Badge>
+            <Badge shape="square" size="lg">
+              Large
+            </Badge>
+            <Badge shape="square" size="xl">
+              XL
+            </Badge>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Badge shape="square" variant="secondary">
+              Secondary
+            </Badge>
+            <Badge shape="square" variant="destructive">
+              Destructive
+            </Badge>
+            <Badge shape="square" variant="outline">
+              Outline
+            </Badge>
+            <Badge shape="square" variant="light">
+              Light
+            </Badge>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Badge shape="square" status="success">
+              Success
+            </Badge>
+            <Badge shape="square" status="warning">
+              Warning
+            </Badge>
+            <Badge shape="square" status="error">
+              Error
+            </Badge>
+          </div>
+        </div>
+      </div>
+    </div>
+  ),
 };

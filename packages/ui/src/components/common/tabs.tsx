@@ -52,7 +52,7 @@ const tabsTriggerVariants = cva(
       variant: {
         default: [
           "px-3 py-1.5 text-gray-400 rounded-md",
-          "data-[state=active]:bg-blue-50 data-[state=active]:text-blue-600 data-[state=active]:shadow-sm",
+          "data-[state=active]:bg-primary-50 data-[state=active]:text-primary-600 data-[state=active]:shadow-sm",
           "hover:text-gray-900",
         ],
         outline: [

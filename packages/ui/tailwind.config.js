@@ -5,6 +5,10 @@ export default {
     "./.storybook/**/*.{js,jsx,ts,tsx}",
   ],
   safelist: [
+    // 테마
+    "customer-theme",
+    "manager-theme",
+
     // 기본 테마 색상
     "bg-border",
     "text-border",
@@ -37,6 +41,13 @@ export default {
     "data-[state=active]:bg-blue-300",
     "data-[state=active]:bg-blue-400",
     "data-[state=active]:bg-blue-500",
+
+    // Orange 색상
+    "bg-orange",
+    "text-orange",
+    "border-orange",
+    "bg-orange-foreground",
+    "text-orange-foreground",
 
     // Secondary 색상
     "bg-secondary",
@@ -98,6 +109,11 @@ export default {
       .map((n) => [`bg-brand-${n}`, `text-brand-${n}`, `border-brand-${n}`])
       .flat(),
 
+    // Orange 색상
+    ...[50, 100, 200, 300, 400, 500, 600, 700]
+      .map((n) => [`bg-orange-${n}`, `text-orange-${n}`, `border-orange-${n}`])
+      .flat(),
+
     // Blue 색상
     ...[50, 100, 200, 300, 400, 500, 600, 700]
       .map((n) => [`bg-blue-${n}`, `text-blue-${n}`, `border-blue-${n}`])
@@ -133,6 +149,17 @@ export default {
       `pr-${i}`,
       `pb-${i}`,
       `pl-${i}`,
+    ]).flat(),
+
+    ...Array.from({ length: 100 }, (_, i) => [
+      `mb-${i}`,
+      `pb-${i}`,
+      `mt-${i}`,
+      `pt-${i}`,
+      `ml-${i}`,
+      `pl-${i}`,
+      `mr-${i}`,
+      `pr-${i}`,
     ]).flat(),
 
     // Border Radius
@@ -173,6 +200,15 @@ export default {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
+          50: "hsl(var(--primary-50))",
+          100: "hsl(var(--primary-100))",
+          200: "hsl(var(--primary-200))",
+          300: "hsl(var(--primary-300))",
+          400: "hsl(var(--primary-400))",
+          500: "hsl(var(--primary-500))",
+          600: "hsl(var(--primary-600))",
+          700: "hsl(var(--primary-700))",
+          800: "hsl(var(--primary-800))",
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
         },
@@ -226,6 +262,16 @@ export default {
           500: "#222222",
           600: "#1F1F1F",
           700: "#181818",
+        },
+        orange: {
+          50: "#FFF5EB",
+          100: "#FFE0BF",
+          200: "#FFC680",
+          300: "#FFB066",
+          400: "#FF9A4D",
+          500: "#FFA84D",
+          600: "#E6953F",
+          700: "#B3712E",
         },
         brand: {
           50: "#e9e9e6",
