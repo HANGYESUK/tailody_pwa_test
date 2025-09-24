@@ -37,7 +37,8 @@ const baseInputStyles = {
     "peer h-12 w-full px-3 py-2 rounded-xl text-foreground transition-colors outline-none",
   text: "text-sm font-medium placeholder:text-muted-foreground",
   border: "bg-background border border-input",
-  focus: "focus:outline-none focus:ring-0 focus:border-2 focus:border-ring",
+  focus:
+    "focus:outline-none focus:ring-1 focus:ring-[hsl(var(--primary))] focus:border-[hsl(var(--primary))]",
   states: "disabled:bg-muted disabled:text-muted-foreground",
   caret: "caret-ring",
 } as const;

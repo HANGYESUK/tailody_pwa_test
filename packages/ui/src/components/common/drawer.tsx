@@ -84,7 +84,7 @@ const Drawer = ({
   return (
     <DrawerRoot open={open} onOpenChange={onOpenChange}>
       <VisuallyHidden asChild>
-        <DrawerPrimitive.Title>Drawer</DrawerPrimitive.Title>
+        <DrawerPrimitive.Title>{title}</DrawerPrimitive.Title>
       </VisuallyHidden>
 
       <DrawerContent
@@ -96,9 +96,6 @@ const Drawer = ({
         ) : (
           <section className="flex flex-col items-center justify-start overflow-y-auto">
             <Down className="mb-3 h-6 w-6 text-[#bbbbbb]" />
-
-            <h3 className="mb-6 w-full text-lg font-bold">{title}</h3>
-
             <ul className="flex w-full flex-col items-start justify-center gap-3">
               {drawerList?.map(({ icon: Icon, label, onClick }, i) => (
                 <li key={i} className="w-full">

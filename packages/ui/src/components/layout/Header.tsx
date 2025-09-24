@@ -125,15 +125,14 @@ const Header: React.FC<HeaderProps> = ({
 
   // 테마별 스타일 클래스
   const themeClasses = {
-    light: "bg-white text-gray-900 border-gray-200",
-    dark: "bg-gray-900 text-white border-gray-700",
+    light: "bg-white text-gray-900",
+    dark: "bg-gray-900 text-white",
   };
 
   // 기본 헤더 클래스
   const baseHeaderClasses = `
     ${fixed ? "fixed top-0 left-0 right-0 z-999" : "relative"}
     ${themeClasses[theme]}
-    border-b
     transition-all duration-200
   `;
 
@@ -213,7 +212,7 @@ const Header: React.FC<HeaderProps> = ({
             {title && (
               <Text
                 variant={`${isMobile ? "default" : "label"}`}
-                className="truncate"
+                className="truncate font-semibold"
               >
                 {title}
               </Text>
