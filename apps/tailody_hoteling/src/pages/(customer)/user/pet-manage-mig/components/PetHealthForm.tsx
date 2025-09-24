@@ -1,14 +1,11 @@
 // PetSocialityForm.tsx
 import React, { useState } from "react";
-import { Button, Text, Progress, Badge, TextArea } from "@repo/ui";
+import { Badge, Button, Progress, Text, TextArea } from "@repo/ui";
 import { SocialityData } from "@/pages/(customer)/user/pet-manage-mig/components/PetForm.tsx";
-import { SCHEDULE_STATUS_ENUM } from "@/pages/(manager)/(user)/scheduleManage/types.ts";
-
-type OnBackFallBack = () => void;
 
 interface PetSocialityFormProps {
   onSubmit: (data: SocialityData) => void;
-  onBack: (fallback: OnBackFallBack, step: number) => void;
+  onBack: () => void;
   initialData: SocialityData;
 }
 

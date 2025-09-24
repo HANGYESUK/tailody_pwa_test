@@ -2,6 +2,8 @@ import {
   ACTIVE_ENUM,
   Pet,
   STATUS_ENUM,
+  UsageHistory,
+  UserInfo,
 } from "@/pages/(customer)/user/mypage/type";
 
 export const mockUserInfo: UserInfo = {

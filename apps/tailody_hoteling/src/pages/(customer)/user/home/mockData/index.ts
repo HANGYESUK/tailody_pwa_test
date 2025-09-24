@@ -1,9 +1,10 @@
 // Mock 데이터
+
 import {
   ACTIVE_ENUM,
   Pet,
   STATUS_ENUM,
-} from "@/pages/(customer)/user/pet-manage/@types";
+} from "@/pages/(customer)/user/mypage/type";
 
 const mockPets: Pet[] = [
   {
