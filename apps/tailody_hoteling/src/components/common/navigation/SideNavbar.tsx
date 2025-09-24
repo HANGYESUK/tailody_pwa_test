@@ -97,7 +97,10 @@ const SideNavbar = () => {
   ];
 
   return (
-    <Sidebar collapsible="icon" className="h-screen border-r border-gray-200">
+    <Sidebar
+      collapsible="icon"
+      className="h-screen border-r border-gray-200 bg-white"
+    >
       <SidebarHeader className="relative">
         <SidebarHeaderContent />
       </SidebarHeader>
