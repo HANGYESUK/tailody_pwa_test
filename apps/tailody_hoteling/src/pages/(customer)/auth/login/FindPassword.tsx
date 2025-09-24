@@ -1,15 +1,22 @@
-import React from "react";
+import React, { useEffect } from "react";
 import useHeader from "@/hook/useHeader.ts";
 import { Button, Text } from "@repo/ui";
 import { useNavigate } from "react-router-dom";
+import { useBottomNavStore } from "@/stores/useBottomNavStore.ts";
 
 const CustomerFindPassword = () => {
   const navigate = useNavigate();
+
+  const { hideBottomNavbar } = useBottomNavStore();
 
   useHeader({
     title: "비밀번호 찾기",
     showBack: false,
   });
+
+  useEffect(() => {
+    hideBottomNavbar();
+  }, []);
 
   return (
     <article className="flex h-full flex-col justify-between">

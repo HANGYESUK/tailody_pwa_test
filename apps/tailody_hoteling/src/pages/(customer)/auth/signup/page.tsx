@@ -14,10 +14,11 @@ import {
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import useHeader from "@/hook/useHeader.ts";
 import { postPhoneLogin, postRegisterUserByPhone } from "@repo/api";
 import { useInputError } from "@/hook/useInputError.ts";
+import { useBottomNavStore } from "@/stores/useBottomNavStore.ts";
 
 interface SignupForm {
   phone: string;
@@ -62,6 +63,8 @@ export default function CustomerSignUpPage() {
     title: selectedTerm ? selectedTerm : "회원가입",
     onBack: () => (selectedTerm ? setSelectedTerm(null) : navigate(-1)),
   });
+
+  const { hideBottomNavbar } = useBottomNavStore();
 
   const {
     register,
@@ -160,6 +163,10 @@ export default function CustomerSignUpPage() {
     hasSpecialChar: /[!@#$%^&*]/,
     noKorean: /[ㄱ-ㅎㅏ-ㅣ가-힣]/,
   };
+
+  useEffect(() => {
+    hideBottomNavbar();
+  }, [navigate]);
 
   return (
     <form id="signupForm" onSubmit={handleSubmit(handleSignUp)}>
