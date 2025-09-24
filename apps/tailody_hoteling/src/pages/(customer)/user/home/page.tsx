@@ -1,516 +1,392 @@
-import {
-  AirQuality,
-  Button,
-  Card,
-  CustomTabs,
-  Humidity,
-  LoadingComponent,
-  Noise,
-  TabItem,
-  Temperature,
-  Text,
-  User,
-} from "@repo/ui";
+import { Badge, Button, Text } from "@repo/ui";
 import * as React from "react";
 import { ReactNode, useEffect, useState } from "react";
-import { Bell, ChevronRight } from "lucide-react";
+import { Bell, ChevronDown, ChevronUp, Home } from "lucide-react";
 import useHeader from "@/hook/useHeader.ts";
 import PetCard from "@/components/common/card/PetCard.tsx";
 import {
-  GENDER_ENUM,
-  getMyInfo,
-  getNodeCustomerUsing,
-  getNodeCustomerUsingDetail,
-  getNodeSpecificData,
-  getPetDetail,
-  METRIC_ENUM,
-} from "@repo/api";
-import { useNavigate } from "react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import CustomerMetricDrawer from "@/pages/(customer)/user/home/components/metric/CustomerMetricDrawer.tsx";
-import CustomerHomeStreamingSection from "@/pages/(customer)/user/home/components/StreamSection.tsx";
-import convertStringToDate from "@/utils/convertStringToDate.ts";
-import { calculateDuration } from "@/utils/calculateDuration.ts";
+  ACTIVE_ENUM,
+  Pet,
+  STATUS_ENUM,
+} from "@/pages/(customer)/user/home/@types";
+import { mockPets } from "@/pages/(manager)/(user)/petManage/mockData";
+import Avatar from "@/components/common/Avatar.tsx";
+import { useLocation, useNavigate } from "react-router";
+import { useBottomNavStore } from "@/stores/useBottomNavStore.ts";
 
-interface MetricCardProps {
-  metricType: METRIC_ENUM;
-  nodeId?: number;
-  Icon: ReactNode;
-  isError: boolean;
-  onClickCard?: () => void;
+export interface DetailInfoProps {
+  label: ReactNode;
+  value: ReactNode;
+  descriptionLabel?: ReactNode;
+  descriptionValue?: ReactNode;
 }
 
-const MetricCard = ({
-  metricType,
-  nodeId,
-  Icon,
-  isError,
-  onClickCard,
-}: MetricCardProps) => {
-  const { data: nodeSpecificData, isLoading: isNodeSpecifiDataLoading } =
-    useQuery({
-      queryKey: ["nodeSpecificData", metricType, nodeId],
-      refetchInterval: 30000, // 30초마다 업데이트
-      queryFn: () =>
-        getNodeSpecificData({
-          pathParams: { nodeId: nodeId || -1, metricType },
-        }),
-      enabled: !!metricType && !!nodeId,
-    });
-
-  const getUnitByMetricType = (value?: number, metricType?: METRIC_ENUM) => {
-    if (!value) return "-";
-
-    const fixValue = value.toFixed(1);
-
-    switch (metricType) {
-      case METRIC_ENUM.TEMPERATURE:
-        return `${fixValue}°C`;
-      case METRIC_ENUM.HUMIDITY:
-        return `${fixValue}%`;
-      case METRIC_ENUM.NOISE:
-        return `${fixValue}dB`;
-      case METRIC_ENUM.DUST:
-        return `${fixValue}μg/m³`;
-      default:
-        return "-";
-    }
-  };
-
+export const DetailInfo = ({
+  label,
+  value,
+  descriptionLabel,
+  descriptionValue,
+}: DetailInfoProps) => {
   return (
-    <div
-      className="flex items-center justify-between p-3 bg-gray-100 rounded-lg border-0 shadow-md"
-      onClick={onClickCard}
-    >
-      <div className="flex items-center gap-2">
-        <div>{Icon}</div>
-        <Text className="text-sm text-muted-foreground">
-          {getUnitByMetricType(nodeSpecificData?.data?.value, metricType) ||
-            "-"}
+    <div className={"text-left"}>
+      <div className="mb-2 text-neutral-400">
+        <Text bold className={"text-neutral-300 "}>
+          {label}
         </Text>
       </div>
-      <div className="flex items-center gap-2">
-        <div className="flex items-center gap-2">
-          <div
-            className={`p-1 rounded-lg ${!nodeSpecificData?.success ? "bg-danger-500" : "bg-success-500"}`}
-          />
-          <ChevronRight
-            width={20}
-            height={20}
-            className={"text-muted-foreground"}
-          />
-        </div>
+      <div className="bg-neutral-50 py-1 px-2 ml-2 mt-2 mb-3 rounded">
+        <Text size={"sm"} bold className={"text-neutral-300 "}>
+          {value}
+        </Text>
       </div>
     </div>
   );
 };
 
-interface DeviceViewProps {
-  streamingUrl?: string;
-  houseName?: string;
-  isLoading: boolean;
-  children?: ReactNode;
+interface LocationInfo {
+  name: string;
+  address: string;
 }
 
-const DeviceView = ({
-  streamingUrl,
-  houseName,
-  isLoading,
-  children,
-}: DeviceViewProps) => {
-  const navigate = useNavigate();
+interface Schedule {
+  입소일시: string;
+  퇴소일시: string;
+  이용시간: string;
+}
 
-  if (isLoading) {
-    return <LoadingComponent />;
-  }
-
-  return (
-    <div className="space-y-6">
-      {streamingUrl ? (
-        <Card className="p-4">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-semibold text-foreground">
-              {houseName}
-            </h3>
-          </div>
-
-          {/* 이미지 */}
-          <CustomerHomeStreamingSection
-            isLoading={isLoading}
-            streamUrl={streamingUrl}
-          />
-
-          {/* 센서 데이터 */}
-          <div className="grid grid-cols-2 gap-4">{children}</div>
-          <div className="py-2">
-            <Button
-              variant="light"
-              size={"sm"}
-              onClick={() => navigate("/customer/chat")}
-            >
-              문의하기
-            </Button>
-          </div>
-        </Card>
-      ) : (
-        <Card className="p-6">
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <p className="text-foreground text-base mb-8">
-              매장에서 이용 절차를 진행해주세요.
-            </p>
-            <div className="w-full flex flex-col items-center gap-2">
-              <Button
-                variant="outline"
-                size={"sm"}
-                onClick={() => navigate("/customer/for-use")}
-              >
-                이용 신청하기
-              </Button>
-              <Button
-                variant="light"
-                size={"sm"}
-                onClick={() => navigate("/customer/chat")}
-              >
-                문의하기
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
-    </div>
-  );
+const mockSchedule: Schedule = {
+  입소일시: "2025.09.12. 09:00",
+  퇴소일시: "2025.09.12. 13:00",
+  이용시간: "출석",
 };
 
-interface PetsViewProps {
-  petId?: string;
-}
-
-const PetsView = ({ petId }: PetsViewProps) => {
-  const navigate = useNavigate();
-
-  const {
-    data: petDetail,
-    isLoading: petDetailLoading,
-    refetch: petDetailRefetch,
-  } = useQuery({
-    queryKey: ["getPetDetail", petId],
-    queryFn: () => getPetDetail({ pathParams: { petId: petId } }),
-    enabled: !!petId,
-  });
-
-  if (!!petId && petDetailLoading) {
-    return <LoadingComponent />;
-  }
-
-  return (
-    <div
-      className="space-y-4 rounded-lg overflow-hidden"
-      style={{
-        boxShadow: "0px 1px 3px rgba(0, 0, 0, 0.25)",
-      }}
-    >
-      <Card className="p-4">
-        {petDetail ? (
-          <>
-            <div className="text-md text-left font-bold text-foreground mb-4">
-              반려동물 정보
-            </div>
-
-            {/* 반려동물 카드 */}
-            <PetCard
-              name={petDetail?.data?.name || "-"}
-              race={petDetail?.data?.breed.name || "-"}
-              gender={petDetail?.data?.gender || GENDER_ENUM.UNKNOWN}
-              image={petDetail?.data?.profileImageUrl}
-              id={petDetail?.data?.id || "-"}
-              buttonTitle={"관리로 이동"}
-              onClickBtn={() => navigate("/customer/pets-manage")}
-            />
-
-            {/*TODO 추후 반려동물 지표 추가 되었을때 작업 예정 25.07.23*/}
-            {/* 센서 정보 */}
-            {/*<div className="grid grid-cols-2 gap-4 mt-4">*/}
-            {/*  <MetricCard*/}
-            {/*    title={"행동상태"}*/}
-            {/*    Icon={<DogAction className="w-4 h-4 text-muted-foreground" />}*/}
-            {/*  />*/}
-            {/*  <MetricCard*/}
-            {/*    title={"행동상태"}*/}
-            {/*    Icon={<Laugh className="w-4 h-4 text-muted-foreground" />}*/}
-            {/*  />*/}
-            {/*</div>*/}
-          </>
-        ) : (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <p className="text-foreground text-base mb-8">
-              매장에서 이용 절차를 진행해주세요.
-            </p>
-            <Button
-              variant="outline"
-              size={"sm"}
-              onClick={() => navigate("/customer/pets-manage")}
-            >
-              반려동물 관리만 하기
-            </Button>
-          </div>
-        )}
-      </Card>
-    </div>
-  );
+const mockLocation: LocationInfo = {
+  name: "이용중인 지점",
+  address: "테일로디 강남점 / 서울 특별시 강남대로 3 2층",
 };
 
-interface UserViewProps {
-  joinedAt?: string;
-  usingTime?: string;
-}
+// 유틸리티 함수
+const getSpeciesKorean = (species: Pet["species"]): string => {
+  switch (species) {
+    case "dog":
+      return "강아지";
+    case "cat":
+      return "고양이";
+    case "etc":
+      return "기타";
+    default:
+      return "알 수 없음";
+  }
+};
 
-const UsageView = ({ joinedAt, usingTime }: UserViewProps) => {
-  const {
-    data: myInfo,
-    refetch,
-    isLoading,
-  } = useQuery({
-    queryKey: ["getMyInfo"],
-    queryFn: getMyInfo,
+const getSexKorean = (sex: Pet["sex"]): string => {
+  return sex === "M" ? "수컷" : "암컷";
+};
+
+const getStatusColor = (status?: STATUS_ENUM): string => {
+  switch (status) {
+    case STATUS_ENUM.REST:
+      return "text-blue-600 bg-blue-50";
+    case STATUS_ENUM.FEEDING:
+      return "text-green-600 bg-green-50";
+    case STATUS_ENUM.WALK:
+      return "text-danger-600 bg-danger-50";
+    default:
+      return "text-gray-600 bg-gray-50";
+  }
+};
+
+const getStatusText = (status?: STATUS_ENUM): string => {
+  switch (status) {
+    case STATUS_ENUM.REST:
+      return "휴식중";
+    case STATUS_ENUM.FEEDING:
+      return "대기중";
+    case STATUS_ENUM.WALK:
+      return "산책중";
+    default:
+      return "일과중";
+  }
+};
+
+const getActiveColor = (active: ACTIVE_ENUM): string => {
+  return active === ACTIVE_ENUM.USAGE
+    ? "text-green-600 bg-green-50"
+    : "text-red-600 bg-red-50";
+};
+
+const formatLastSeen = (lastSeen?: string): string => {
+  if (!lastSeen) return "정보 없음";
+  const date = new Date(lastSeen);
+  return date.toLocaleDateString("ko-KR", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
   });
-
-  const navigate = useNavigate();
-
-  return (
-    <div
-      className="space-y-4 rounded-lg overflow-hidden"
-      style={{
-        boxShadow: "0px 1px 3px rgba(0, 0, 0, 0.25)",
-      }}
-    >
-      <Card className="p-4">
-        <div className="text-md text-left font-bold text-foreground mb-4">
-          이용 정보
-        </div>
-
-        <div className="flex-1 px-4 pb-2 min-h-0 overflow-y-auto">
-          <div className="text-center">
-            <div className="relative mx-auto pb-4 flex items-center justify-start gap-2 border-b border-gray-100">
-              <div className="bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center border-4 border-white shadow-lg flex-shrink-0">
-                <User className="w-8 h-8 text-muted-foreground" />
-              </div>
-              <div className="flex-col gap-1 items-center justify-start text-left">
-                <div>
-                  <Text size="sm" bold className="mb-4">
-                    사용자
-                  </Text>
-                </div>
-                <div>
-                  <Text variant="secondary" size="sm">
-                    {myInfo?.data?.phoneNumber
-                      ? myInfo?.data?.phoneNumber
-                      : "-"}
-                  </Text>
-                </div>
-              </div>
-            </div>
-
-            <div className="my-2 px-4 text-left">
-              <div className="flex-col justify-between gap-2">
-                <div className="flex-col flex-1 justify-start items-center">
-                  <div>
-                    <Text size="sm" variant={"secondary"} bold>
-                      입실시간
-                    </Text>
-                  </div>
-                  <div>
-                    <Text size="sm" bold>
-                      {joinedAt ? joinedAt : "-"}
-                    </Text>
-                  </div>
-                </div>
-                <div className="flex-col justify-start rounded-lg mt-2">
-                  <div>
-                    <Text size="sm" className="text-blue-600 mb-1" bold>
-                      이용 시간
-                    </Text>
-                  </div>
-                  <div>
-                    <Text size="xl" bold className="text-blue-700">
-                      {usingTime ? usingTime : "-"}
-                    </Text>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <Button
-          variant="outline"
-          size={"sm"}
-          onClick={() => navigate("/customer/usage-info")}
-        >
-          사용자 관리로 이동
-        </Button>
-      </Card>
-    </div>
-  );
 };
 
 const CustomerHomePage = () => {
-  const [activeTab, setActiveTab] = useState("반려동물 정보");
-
-  const [selectMetric, setSelectMetric] = useState<METRIC_ENUM>();
-
-  const [isMetricDrawerOpen, setIsMetricDrawerOpen] = useState(false);
-
-  const [nodeId, setNodeId] = useState<number>();
-
-  const { updateHeaderShow } = useHeader();
+  const [isUsing, setIsUsing] = useState<boolean>(true);
+  const [expandedPetId, setExpandedPetId] = useState<string | null>(null);
+  const [selectedPetId, setSelectedPetId] = useState<string>("1");
+  const location = useLocation();
 
   const navigate = useNavigate();
 
-  const {
-    data: nodeList,
-    refetch: nodeListRefetch,
-    isLoading: isNodeListLoading,
-  } = useQuery({
-    queryKey: ["getNodeCustomerUsing"],
-    queryFn: () => getNodeCustomerUsing(),
-  });
+  const { updateHeaderShow } = useHeader();
+  const { showBottomNavbar } = useBottomNavStore();
 
-  const {
-    data: nodeDetail,
-    refetch: nodeDetailRefetch,
-    isLoading: isNodeDetailoading,
-  } = useQuery({
-    queryKey: ["getNodeCustomerUsing", nodeId],
-    queryFn: () =>
-      getNodeCustomerUsingDetail({
-        pathParams: {
-          nodeId: nodeId || -1,
-        },
-      }),
-    enabled: !!nodeId,
-  });
+  // 이용 상태 토글
+  const toggleUsageStatus = (): void => {
+    setIsUsing(!isUsing);
+    setExpandedPetId(null); // 상태 변경 시 상세 정보 닫기
+  };
 
-  const tabItems: TabItem[] = [
-    {
-      value: "반려동물 정보",
-      label: "반려동물 정보",
-      content: <PetsView petId={nodeDetail?.data?.usageInfo.pet.id} />,
-    },
-    {
-      value: "이용 정보",
-      label: "이용 정보",
-      content: (
-        <UsageView
-          usingTime={
-            nodeDetail?.data?.usageInfo.checkInTime
-              ? calculateDuration(nodeDetail?.data?.usageInfo.checkInTime)
-              : "-"
-          }
-          joinedAt={
-            nodeDetail?.data?.usageInfo.checkInTime
-              ? convertStringToDate(nodeDetail?.data?.usageInfo.checkInTime)
-              : "-"
-          }
-        />
-      ),
-    },
-  ];
-
-  const parsedMetricTypeIcon = (metricType: METRIC_ENUM) => {
-    switch (metricType) {
-      case METRIC_ENUM.TEMPERATURE:
-        return <Temperature width={16} height={16} />;
-      case METRIC_ENUM.HUMIDITY:
-        return <Humidity width={16} height={16} />;
-      case METRIC_ENUM.NOISE:
-        return <Noise width={16} height={16} />;
-      case METRIC_ENUM.DUST:
-        return <AirQuality width={16} height={16} />;
+  // 카드 확장/축소 토글
+  const toggleExpansion = (petId: string): void => {
+    if (isUsing) {
+      setExpandedPetId(expandedPetId === petId ? null : petId);
+      setSelectedPetId(petId);
     }
   };
 
-  useEffect(() => {
-    if (nodeList?.data && nodeList.data[0] && nodeList.data[0].id) {
-      setNodeId(nodeList.data[0].id);
-    }
-  }, [nodeList]);
+  // 활동 상태 토글
+  const togglePetActive = (petId: string): void => {
+    // 실제 구현에서는 서버 API 호출
+    console.log(`Toggle active status for pet ${petId}`);
+  };
+
+  // 현재 선택된 펫 찾기
+  const selectedPet = mockPets.find((pet) => pet.id === selectedPetId);
 
   useEffect(() => {
     updateHeaderShow(false);
   }, [updateHeaderShow]);
 
-  if (isNodeListLoading || isNodeDetailoading) {
-    <LoadingComponent fullScreen={true} />;
-  }
+  useEffect(() => {
+    showBottomNavbar();
+  }, [location]);
+
+  // 반려동물 카드 컴포넌트
+  const PetCard: React.FC<{ pet: Pet }> = ({ pet }): JSX.Element => {
+    const isExpanded = expandedPetId === pet.id;
+
+    return (
+      <div className="bg-white rounded-lg border border-gray-200 mb-4">
+        <div
+          onClick={() => toggleExpansion(pet.id)}
+          className="w-full p-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
+          aria-label={`${pet.name} 상세정보 ${isExpanded ? "닫기" : "열기"}`}
+          aria-expanded={isExpanded}
+        >
+          <div className="flex items-center gap-2 space-x-3">
+            <Avatar
+              size={"xs"}
+              image="https://i.pinimg.com/736x/56/6e/4c/566e4c68de2c9f06596fd24c11b45d40.jpg"
+            />
+            <div className="text-left">
+              <div className="flex items-center space-x-2">
+                <h3 className="font-semibold text-gray-900">{pet.name}</h3>
+                <span className="text-sm text-gray-600">{pet.breed}</span>
+              </div>
+              <p className="text-sm text-gray-500">
+                {getSpeciesKorean(pet.species)} · {getSexKorean(pet.sex)} ·{" "}
+                {pet.age}세 · {pet.weight}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center space-x-2">
+            {/* 상태 배지들 */}
+            <div className="flex flex-col space-y-1">
+              {pet.status && (
+                <Badge className={`${getStatusColor(pet.status)}`}>
+                  {getStatusText(pet.status)}
+                </Badge>
+              )}
+            </div>
+            {isExpanded ? (
+              <ChevronUp className="w-5 h-5 text-gray-400" aria-hidden="true" />
+            ) : (
+              <ChevronDown
+                className="w-5 h-5 text-gray-400"
+                aria-hidden="true"
+              />
+            )}
+          </div>
+        </div>
+
+        {/* 상세 정보 (확장 시 표시) */}
+        {isExpanded && (
+          <div className="grid grid-cols-2 gap-10 mx-4 my-2 text-left">
+            {/* 좌측 컬럼 */}
+            <div>
+              <Text bold className="text-lg mb-4 ">
+                사회성 및 상황
+              </Text>
+
+              <div className="space-y-6 ml-2 mt-2">
+                <DetailInfo
+                  label="공격성"
+                  value="산책을 다른 강아지들과 잘 어울려서 지냅니다."
+                  descriptionLabel="관찰 의견"
+                />
+
+                <DetailInfo
+                  label="사교성"
+                  value="산책을 다른 강아지들과 잘 어울려서 지냅니다."
+                  descriptionLabel="관찰 의견"
+                  descriptionValue="다른 강아지들을 향해 으르렁 거림 다수 발견."
+                />
+
+                <DetailInfo
+                  label="활동성"
+                  value="산책을 다른 강아지들과 잘 어울려서 지냅니다."
+                  descriptionLabel="관찰 의견"
+                  descriptionValue="다른 강아지들을 향해 으르렁 거림 다수 발견."
+                />
+              </div>
+            </div>
+
+            {/* 우측 컬럼 */}
+            <div>
+              <Text bold className="text-lg mb-4 ">
+                건강 정보
+              </Text>
+
+              <div className="space-y-6 ml-2 mt-2">
+                <DetailInfo
+                  label="관절 질환"
+                  value="산책을 다른 강아지들과 잘 어울려서 지냅니다."
+                  descriptionLabel="관찰 의견"
+                />
+
+                <DetailInfo
+                  label="피부 질환"
+                  value="산책을 다른 강아지들과 잘 어울려서 지냅니다."
+                  descriptionLabel="관찰 의견"
+                  descriptionValue="다른 강아지들을 향해 으르렁 거림 다수 발견."
+                />
+
+                <DetailInfo
+                  label="복용약"
+                  value="산책을 다른 강아지들과 잘 어울려서 지냅니다."
+                  descriptionLabel="관찰 의견"
+                  descriptionValue="다른 강아지들을 향해 으르렁 거림 다수 발견."
+                />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // 이용 정보 컴포넌트
+  const UsageInfo: React.FC<{ schedule: Schedule }> = ({
+    schedule,
+  }): JSX.Element => (
+    <div className="bg-white rounded-lg b text-left">
+      <div className={"mb-4"}>
+        <Text bold size={"lg"} className=" text-gray-900">
+          이용정보
+        </Text>
+      </div>
+      <div className="space-y-3 px-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div className={"flex flex-col gap-1"}>
+            <Text bold className=" text-neutral-700">
+              입소 일시
+            </Text>
+            <Text className="text-sm text-neutral-500">
+              {schedule.입소일시}
+            </Text>
+          </div>
+          <div className={"flex flex-col gap-1"}>
+            <Text bold className="text-gray-700">
+              퇴소 일시
+            </Text>
+            <Text className="text-sm text-gray-600">{schedule.퇴소일시}</Text>
+          </div>
+        </div>
+        <div className={"flex flex-col gap-1"}>
+          <Text bold className="text-gray-700">
+            이용시간
+          </Text>
+          <Text bold className="text-primary">
+            퇴소 일시
+          </Text>
+        </div>
+      </div>
+    </div>
+  );
+
+  // 미이용 상태 화면
+  const renderNoUsageScreen = (): JSX.Element => (
+    <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
+      <div className="mb-8">
+        <h2 className="text-xl font-medium text-gray-800 mb-2">
+          이용중인 훈련이 없습니다.
+        </h2>
+        <p className="text-gray-500 text-sm">먼저 예약을 진행해 주세요.</p>
+      </div>
+      <Button
+        size={"sm"}
+        className={"w-1/2"}
+        onClick={toggleUsageStatus}
+        aria-label="호텔 예약하기"
+      >
+        호텔 예약하기
+      </Button>
+    </div>
+  );
 
   return (
-    <div className="bg-background">
+    <div className="min-h-screen flex flex-col">
       {/* 헤더 */}
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-2">
-          <img
-            src="/images/logo_small.png"
-            alt="logo"
-            className="w-[110px] h-[60px] object-contain"
-          />
-        </div>
-        <Bell
-          className="w-6 h-6 text-muted-foreground"
-          onClick={() => navigate("/customer/alert")}
-        />
-      </div>
-
-      {/* 메인 컨텐츠 */}
-      <div className="space-y-6">
-        <DeviceView
-          streamingUrl={nodeDetail?.data?.streamingUrl}
-          houseName={nodeDetail?.data?.house.displayName}
-          isLoading={isNodeListLoading}
-        >
-          {nodeDetail?.data?.sensors.map((metric) => {
-            return (
-              <MetricCard
-                metricType={metric.metricType}
-                nodeId={nodeId}
-                Icon={parsedMetricTypeIcon(metric.metricType)}
-                onClickCard={() => {
-                  setIsMetricDrawerOpen(true);
-                  setSelectMetric(metric.metricType);
-                }}
-                isError={metric.connected}
-              />
-            );
-          })}
-        </DeviceView>
-
-        <div className="mt-2">
-          {/* 탭 메뉴 */}
-          <CustomTabs
-            items={tabItems}
-            activeTab={activeTab}
-            onChange={setActiveTab}
-            backgroundColor={"white"}
-            size={"lg"}
+      <div className="mt-2 bg-white flex items-center justify-between">
+        <Text bold className="text-primary text-2xl">
+          tailody
+        </Text>
+        <div aria-label="알림" className="p-2">
+          <Bell
+            className="w-6 h-6 text-gray-600"
+            aria-hidden="true"
+            onClick={() => navigate("/customer/alert")}
           />
         </div>
       </div>
+      {/* 메인 콘텐츠 */}
+      {!isUsing ? (
+        renderNoUsageScreen()
+      ) : (
+        <div className="space-y-4 mt-6">
+          {/* 이용중인 지점 정보 */}
+          <div className="bg-gray-100 rounded-lg p-3 flex items-center justify-start gap-2 space-x-2">
+            <Home width={28} className="text-neutral-400" aria-hidden="true" />
+            <div className={"flex flex-col items-start gap-2"}>
+              <Text bold className="text-neutral-400">
+                {mockLocation.name}
+              </Text>
+              <Text size={"sm"} className="font-semibold text-gray-500">
+                {mockLocation.address}
+              </Text>
+            </div>
+          </div>
 
-      {/*TODO 드롭모달 로딩 개선(아래에서만 로딩이 나오고 있음 -> 전체화면으로 변경) 25.07.23*/}
-      {nodeDetail?.data?.usageInfo &&
-        isMetricDrawerOpen &&
-        selectMetric &&
-        !!nodeId && (
-          <CustomerMetricDrawer
-            nodeId={nodeId}
-            initStartDate={nodeDetail?.data?.usageInfo.checkInTime}
-            metricType={selectMetric}
-            open={isMetricDrawerOpen}
-            onClose={() => {
-              setIsMetricDrawerOpen(false);
-            }}
-            type={selectMetric}
-            title={"지표"}
-          />
-        )}
+          {/* 반려동물 관리 섹션 */}
+          <div className={"text-left"}>
+            <div className={"mb-4"}>
+              <Text bold size={"lg"} className=" text-gray-900">
+                반려동물 관리
+              </Text>
+            </div>
+            <PetCard key={mockPets[0].id} pet={mockPets[0]} />
+          </div>
+          <UsageInfo schedule={mockSchedule} />
+        </div>
+      )}
     </div>
   );
 };
